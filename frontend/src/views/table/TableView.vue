@@ -168,6 +168,7 @@
  */
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import request from '@/api'
 
 // ---------- 搜索表单 ----------
 const searchForm = reactive({
@@ -182,51 +183,39 @@ const tableLoading = ref(false)
 const tableData = ref([])
 const selectedRows = ref([])
 
-// 模拟数据源
-const mockData = Array.from({ length: 35 }, (_, i) => ({
-  id: i + 1,
-  name: `项目 ${String.fromCharCode(65 + (i % 26))}${Math.floor(i / 26) + 1}`,
-  category: ['科技', '教育', '金融', '医疗'][i % 4],
-  amount: `¥${(Math.random() * 50000 + 1000).toFixed(0)}`,
-  status: ['已完成', '进行中', '待审核'][i % 3],
-  statusType: ['success', '', 'warning'][i % 3],
-  date: `2024-0${(i % 9) + 1}-${String((i % 28) + 1).padStart(2, '0')}`
-}))
-
-const pagination = reactive({ page: 1, size: 10, total: mockData.length })
+const pagination = reactive({ page: 1, size: 10, total: 0 })
 
 /** 分页获取数据 */
-function fetchData() {
+async function fetchData() {
   tableLoading.value = true
-  setTimeout(() => {
-    const start = (pagination.page - 1) * pagination.size
-    tableData.value = mockData.slice(start, start + pagination.size)
+  try {
+    const params = {
+      page: pagination.page,
+      size: pagination.size,
+      keyword: searchForm.keyword || undefined,
+      category: searchForm.category || undefined,
+      status: searchForm.status || undefined
+    }
+    const res = await request.get('/table/list', { params })
+    pagination.total = res.data.total
+    tableData.value = res.data.rows || []
+  } catch (e) {
+    // 请求失败时保持空列表
+  } finally {
     tableLoading.value = false
-  }, 300)
+  }
 }
 
 /** 搜索 */
 function handleSearch() {
   pagination.page = 1
-  let filtered = [...mockData]
-  if (searchForm.keyword) {
-    filtered = filtered.filter(d => d.name.includes(searchForm.keyword))
-  }
-  if (searchForm.category) {
-    filtered = filtered.filter(d => d.category === searchForm.category)
-  }
-  if (searchForm.status) {
-    filtered = filtered.filter(d => d.status === searchForm.status)
-  }
-  pagination.total = filtered.length
-  tableData.value = filtered.slice(0, pagination.size)
+  fetchData()
 }
 
 /** 重置搜索 */
 function handleReset() {
   Object.assign(searchForm, { keyword: '', category: '', dateRange: null, status: '' })
   pagination.page = 1
-  pagination.total = mockData.length
   fetchData()
 }
 
@@ -281,37 +270,26 @@ async function handleSubmit() {
   if (!valid) return
 
   submitLoading.value = true
-  setTimeout(() => {
+  try {
+    const payload = {
+      name: formData.name,
+      category: formData.category,
+      amount: parseFloat(formData.amount),
+      status: formData.status,
+      date: formData.date
+    }
     if (editingId.value) {
-      const item = mockData.find(d => d.id === editingId.value)
-      if (item) {
-        Object.assign(item, {
-          name: formData.name,
-          category: formData.category,
-          amount: `¥${formData.amount}`,
-          status: formData.status,
-          statusType: formData.status === '已完成' ? 'success' : formData.status === '待审核' ? 'warning' : '',
-          date: formData.date
-        })
-      }
+      await request.put('/table', { ...payload, id: editingId.value })
       ElMessage.success('编辑成功')
     } else {
-      mockData.unshift({
-        id: mockData.length + 1,
-        name: formData.name,
-        category: formData.category,
-        amount: `¥${formData.amount}`,
-        status: formData.status,
-        statusType: formData.status === '已完成' ? 'success' : formData.status === '待审核' ? 'warning' : '',
-        date: formData.date
-      })
+      await request.post('/table', payload)
       ElMessage.success('新增成功')
     }
-    pagination.total = mockData.length
     dialogVisible.value = false
-    submitLoading.value = false
     fetchData()
-  }, 500)
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 /** 删除单条 */
@@ -320,10 +298,8 @@ function handleDelete(row) {
     `确定要删除「${row.name}」吗？此操作不可恢复。`,
     '删除确认',
     { confirmButtonText: '确定删除', cancelButtonText: '取消', type: 'warning' }
-  ).then(() => {
-    const idx = mockData.findIndex(d => d.id === row.id)
-    if (idx > -1) mockData.splice(idx, 1)
-    pagination.total = mockData.length
+  ).then(async () => {
+    await request.delete(`/table/${row.id}`)
     ElMessage.success('删除成功')
     fetchData()
   }).catch(() => {})
@@ -336,12 +312,9 @@ function handleBatchDelete() {
     `确定要删除选中的 ${count} 条数据吗？此操作不可恢复。`,
     '批量删除',
     { confirmButtonText: '确定删除', cancelButtonText: '取消', type: 'warning' }
-  ).then(() => {
-    const ids = new Set(selectedRows.value.map(r => r.id))
-    for (let i = mockData.length - 1; i >= 0; i--) {
-      if (ids.has(mockData[i].id)) mockData.splice(i, 1)
-    }
-    pagination.total = mockData.length
+  ).then(async () => {
+    const ids = selectedRows.value.map(r => r.id)
+    await request.delete('/table/batch', { data: ids })
     selectedRows.value = []
     ElMessage.success(`已删除 ${count} 条数据`)
     fetchData()

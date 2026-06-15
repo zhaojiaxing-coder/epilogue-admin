@@ -183,6 +183,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
+import request from '@/api'
 
 const route = useRoute()
 const router = useRouter()
@@ -235,22 +236,28 @@ function handleExceed() {
 }
 
 // ---------- 编辑模式数据回填 ----------
-onMounted(() => {
+onMounted(async () => {
   if (isEdit.value) {
-    // 模拟从后端加载已有数据
-    Object.assign(form, {
-      name: '智能数据分析平台',
-      category: '科技',
-      description: '基于大数据和 AI 技术的智能数据分析平台，支持多维度数据可视化与实时监控。',
-      price: 50000,
-      stock: 100,
-      owner: '张三',
-      phone: '13800138000',
-      priority: 'high',
-      status: true,
-      effectiveDate: '2024-06-01',
-      deadline: '2024-12-31'
-    })
+    try {
+      const res = await request.get(`/table/${route.params.id}`)
+      const data = res.data
+      Object.assign(form, {
+        name: data.name || '',
+        category: data.category || '',
+        description: data.description || '',
+        price: data.amount || null,
+        stock: data.stock || null,
+        owner: data.owner || '',
+        phone: data.phone || '',
+        priority: data.priority || 'medium',
+        status: data.status === '已完成',
+        effectiveDate: data.date || '',
+        deadline: data.deadline || ''
+      })
+    } catch (e) {
+      ElMessage.error('加载数据失败')
+      router.push('/table')
+    }
   }
 })
 
@@ -260,11 +267,26 @@ async function handleSubmit() {
   if (!valid) return
 
   submitLoading.value = true
-  setTimeout(() => {
-    ElMessage.success(isEdit.value ? '修改成功' : '创建成功')
-    submitLoading.value = false
+  try {
+    const payload = {
+      name: form.name,
+      category: form.category,
+      description: form.description,
+      amount: form.price,
+      status: form.status ? '已完成' : '进行中',
+      date: form.effectiveDate
+    }
+    if (isEdit.value) {
+      await request.put('/table', { ...payload, id: route.params.id })
+      ElMessage.success('修改成功')
+    } else {
+      await request.post('/table', payload)
+      ElMessage.success('创建成功')
+    }
     router.push('/table')
-  }, 800)
+  } finally {
+    submitLoading.value = false
+  }
 }
 </script>
 
