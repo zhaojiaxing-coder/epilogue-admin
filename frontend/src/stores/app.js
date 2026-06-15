@@ -1,8 +1,33 @@
 /**
- * 应用全局状态 — 侧边栏折叠、标签页管理
+ * 应用全局状态 — 侧边栏折叠、标签页管理、主题切换
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+
+// 主题色配置表
+const themeConfig = {
+  blue: {
+    primary: '#5B8DEF',
+    primaryLight: '#7BA5F5',
+    primaryDark: '#4A7BDF',
+    primaryBg: 'rgba(91, 141, 239, 0.08)',
+    name: '浅蓝'
+  },
+  indigo: {
+    primary: '#6366F1',
+    primaryLight: '#818CF8',
+    primaryDark: '#4F46E5',
+    primaryBg: 'rgba(99, 102, 241, 0.08)',
+    name: '靛蓝'
+  },
+  emerald: {
+    primary: '#10B981',
+    primaryLight: '#34D399',
+    primaryDark: '#059669',
+    primaryBg: 'rgba(16, 185, 129, 0.08)',
+    name: '墨绿'
+  }
+}
 
 export const useAppStore = defineStore('app', () => {
   // ---------- 侧边栏折叠状态 ----------
@@ -59,6 +84,40 @@ export const useAppStore = defineStore('app', () => {
     activeTab.value = '/dashboard'
   }
 
+  // ---------- 主题切换 ----------
+  const currentTheme = ref(localStorage.getItem('theme') || 'blue')
+
+  /** 应用主题色到 CSS 变量 */
+  function applyTheme(themeKey) {
+    const theme = themeConfig[themeKey] || themeConfig.blue
+    const root = document.documentElement
+    root.style.setProperty('--color-primary', theme.primary)
+    root.style.setProperty('--color-primary-light', theme.primaryLight)
+    root.style.setProperty('--color-primary-dark', theme.primaryDark)
+    root.style.setProperty('--color-primary-bg', theme.primaryBg)
+    root.style.setProperty('--el-color-primary', theme.primary)
+    root.style.setProperty('--el-color-primary-light-3', theme.primaryLight)
+    root.style.setProperty('--el-color-primary-dark-2', theme.primaryDark)
+  }
+
+  /** 切换主题 */
+  function setTheme(themeKey) {
+    currentTheme.value = themeKey
+    localStorage.setItem('theme', themeKey)
+    applyTheme(themeKey)
+  }
+
+  /** 获取当前主题配置 */
+  const themeInfo = computed(() => themeConfig[currentTheme.value])
+
+  /** 获取所有可选主题 */
+  const themeOptions = computed(() =>
+    Object.entries(themeConfig).map(([key, val]) => ({ key, ...val }))
+  )
+
+  // 初始化时应用主题
+  applyTheme(currentTheme.value)
+
   return {
     sidebarCollapsed,
     toggleSidebar,
@@ -67,6 +126,10 @@ export const useAppStore = defineStore('app', () => {
     addTab,
     removeTab,
     closeOtherTabs,
-    closeAllTabs
+    closeAllTabs,
+    currentTheme,
+    themeInfo,
+    themeOptions,
+    setTheme
   }
 })

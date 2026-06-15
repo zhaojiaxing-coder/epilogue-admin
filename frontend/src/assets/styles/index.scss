@@ -195,3 +195,67 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- 毛玻璃卡片 ---------- */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.glass-search {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- 骨架屏增强 ---------- */
+.stat-card-skeleton {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  box-shadow: var(--shadow-card);
+}
+
+.skeleton-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+}
+
+.skeleton-text {
+  height: 14px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  width: 60%;
+}
+
+.skeleton-number {
+  height: 28px;
+  border-radius: 4px;
+  width: 80%;
+}
+
+.chart-skeleton-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.chart-skeleton {
+  height: 260px;
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 900px) {
+  .chart-skeleton-row {
+    grid-template-columns: 1fr;
+  }
+}

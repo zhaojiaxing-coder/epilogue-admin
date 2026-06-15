@@ -1,135 +1,239 @@
 <!--
-  数据看板页 — 统计卡片 + 简易图表 + 最新数据表格
+  数据看板页 — 骨架屏加载 + 数字滚动动画 + 渐变图标 + 左右两栏布局 + 毛玻璃效果
 -->
 <template>
   <div class="page-container">
-    <!-- 统计卡片 -->
-    <div class="stat-cards">
-      <div class="stat-card" v-for="card in statCards" :key="card.label">
-        <div class="stat-card__icon" :style="{ background: card.bg }">
-          <el-icon :size="22" :color="card.color"><component :is="card.icon" /></el-icon>
-        </div>
-        <div class="stat-card__info">
-          <div class="stat-card__label">{{ card.label }}</div>
-          <div class="stat-card__value">
-            <span class="stat-card__number">{{ card.value }}</span>
-            <span class="stat-card__trend" :class="card.trend > 0 ? 'up' : 'down'">
-              <el-icon :size="12"><component :is="card.trend > 0 ? 'CaretTop' : 'CaretBottom'" /></el-icon>
-              {{ Math.abs(card.trend) }}%
-            </span>
+    <!-- ========== 骨架屏加载态 ========== -->
+    <template v-if="loading">
+      <div class="stat-cards">
+        <div v-for="i in 4" :key="i" class="stat-card-skeleton">
+          <div class="skeleton skeleton-icon"></div>
+          <div style="flex:1">
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-number"></div>
           </div>
         </div>
       </div>
-    </div>
+      <div class="chart-skeleton-row">
+        <div class="skeleton chart-skeleton"></div>
+        <div class="skeleton chart-skeleton"></div>
+      </div>
+      <div class="skeleton chart-skeleton" style="height:200px"></div>
+    </template>
 
-    <!-- 图表区域 -->
-    <div class="chart-row">
-      <!-- 柱状图 -->
-      <div class="chart-card">
-        <div class="chart-card__header">
-          <span class="chart-card__title">月度访问量</span>
-          <span class="chart-card__sub">单位：次</span>
-        </div>
-        <div class="bar-chart">
-          <div class="bar-item" v-for="bar in barData" :key="bar.month">
-            <div class="bar-value">{{ bar.value }}</div>
-            <div class="bar-fill-wrapper">
-              <div
-                class="bar-fill"
-                :style="{ height: (bar.value / maxBarValue * 100) + '%' }"
-              ></div>
+    <!-- ========== 真实内容 ========== -->
+    <template v-else>
+      <!-- 统计卡片 -->
+      <div class="stat-cards">
+        <div
+          v-for="card in statCards"
+          :key="card.label"
+          class="stat-card glass-card"
+        >
+          <div
+            class="stat-card__icon"
+            :style="{ background: `linear-gradient(135deg, ${card.gradient[0]}, ${card.gradient[1]})` }"
+          >
+            <el-icon :size="22" color="#fff"><component :is="card.icon" /></el-icon>
+          </div>
+          <div class="stat-card__info">
+            <div class="stat-card__label">{{ card.label }}</div>
+            <div class="stat-card__value">
+              <span class="stat-card__number">{{ card.displayValue }}</span>
+              <span class="stat-card__trend" :class="card.trend > 0 ? 'up' : 'down'">
+                <el-icon :size="12"><component :is="card.trend > 0 ? 'CaretTop' : 'CaretBottom'" /></el-icon>
+                {{ Math.abs(card.trend) }}%
+              </span>
             </div>
-            <div class="bar-label">{{ bar.month }}</div>
           </div>
         </div>
       </div>
 
-      <!-- 折线图区域 -->
-      <div class="chart-card">
-        <div class="chart-card__header">
-          <span class="chart-card__title">用户增长趋势</span>
-          <span class="chart-card__sub">单位：人</span>
+      <!-- 图表 + 活动 左右两栏 -->
+      <div class="dashboard-grid">
+        <!-- 左侧：图表区 -->
+        <div class="dashboard-grid__left">
+          <!-- 柱状图 -->
+          <div class="chart-card glass-card">
+            <div class="chart-card__header">
+              <span class="chart-card__title">月度访问量</span>
+              <span class="chart-card__sub">单位：次</span>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-item" v-for="bar in barData" :key="bar.month">
+                <div class="bar-value">{{ bar.value.toLocaleString() }}</div>
+                <div class="bar-fill-wrapper">
+                  <div
+                    class="bar-fill"
+                    :style="{ height: (bar.value / maxBarValue * 100) + '%' }"
+                  ></div>
+                </div>
+                <div class="bar-label">{{ bar.month }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 折线图 -->
+          <div class="chart-card glass-card">
+            <div class="chart-card__header">
+              <span class="chart-card__title">用户增长趋势</span>
+              <span class="chart-card__sub">单位：人</span>
+            </div>
+            <div class="line-chart">
+              <svg viewBox="0 0 400 160" class="line-svg">
+                <defs>
+                  <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--color-primary)" stop-opacity="0.2" />
+                    <stop offset="100%" stop-color="var(--color-primary)" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <polygon :points="areaPoints" fill="url(#lineGrad)" />
+                <polyline
+                  :points="linePoints"
+                  fill="none"
+                  stroke="var(--color-primary)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle
+                  v-for="(point, idx) in lineDots"
+                  :key="idx"
+                  :cx="point.x"
+                  :cy="point.y"
+                  r="4"
+                  fill="#fff"
+                  stroke="var(--color-primary)"
+                  stroke-width="2.5"
+                />
+              </svg>
+              <div class="line-labels">
+                <span v-for="m in lineMonths" :key="m">{{ m }}</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="line-chart">
-          <svg viewBox="0 0 400 160" class="line-svg">
-            <defs>
-              <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#5B8DEF" stop-opacity="0.2" />
-                <stop offset="100%" stop-color="#5B8DEF" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <polygon :points="areaPoints" fill="url(#lineGrad)" />
-            <polyline :points="linePoints" fill="none" stroke="#5B8DEF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-            <circle
-              v-for="(point, idx) in lineDots"
-              :key="idx"
-              :cx="point.x"
-              :cy="point.y"
-              r="4"
-              fill="#fff"
-              stroke="#5B8DEF"
-              stroke-width="2.5"
-            />
-          </svg>
-          <div class="line-labels">
-            <span v-for="m in lineMonths" :key="m">{{ m }}</span>
+
+        <!-- 右侧：最近活动 -->
+        <div class="dashboard-grid__right">
+          <div class="chart-card glass-card activity-card">
+            <div class="chart-card__header">
+              <span class="chart-card__title">最近活动</span>
+              <el-tag size="small" round>实时</el-tag>
+            </div>
+            <el-timeline class="activity-timeline">
+              <el-timeline-item
+                v-for="item in activities"
+                :key="item.id"
+                :timestamp="item.time"
+                :type="item.type"
+                placement="top"
+                size="large"
+              >
+                <span class="activity-content">{{ item.content }}</span>
+                <span class="activity-user">{{ item.user }}</span>
+              </el-timeline-item>
+            </el-timeline>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- 最新数据表格 -->
-    <div class="table-container">
-      <div class="toolbar">
-        <span class="toolbar__title">最新数据</span>
-        <el-button type="primary" size="small">查看更多</el-button>
+      <!-- 最新数据表格 -->
+      <div class="table-container glass-card">
+        <div class="toolbar">
+          <span class="toolbar__title">最新数据</span>
+          <el-button type="primary" size="small" round>查看更多</el-button>
+        </div>
+        <el-table :data="recentData" stripe style="width: 100%">
+          <el-table-column type="index" label="#" width="60" align="center" />
+          <el-table-column prop="name" label="名称" min-width="150" show-overflow-tooltip />
+          <el-table-column prop="category" label="分类" width="120">
+            <template #default="{ row }">
+              <el-tag :type="row.tagType" size="small" effect="plain">{{ row.category }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="amount" label="金额" width="120" sortable />
+          <el-table-column prop="status" label="状态" width="100">
+            <template #default="{ row }">
+              <el-tag :type="row.statusType" size="small" effect="plain">{{ row.status }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="date" label="日期" width="140" />
+        </el-table>
       </div>
-      <el-table :data="recentData" stripe style="width: 100%">
-        <el-table-column type="index" label="#" width="60" align="center" />
-        <el-table-column prop="name" label="名称" min-width="150" />
-        <el-table-column prop="category" label="分类" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.tagType" size="small">{{ row.category }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="amount" label="金额" width="120" sortable />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.statusType" size="small" effect="plain">{{ row.status }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="date" label="日期" width="140" />
-      </el-table>
-    </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+/**
+ * 数据看板 — 组合式 API
+ * 骨架屏加载 → 数字滚动动画 → 图表渲染
+ */
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 
-// 统计卡片数据
-const statCards = [
-  { label: '总用户数', value: '12,846', trend: 12.5, icon: 'UserFilled', color: '#5B8DEF', bg: 'rgba(91,141,239,0.1)' },
-  { label: '订单总量', value: '8,234', trend: 8.2, icon: 'ShoppingCart', color: '#67C23A', bg: 'rgba(103,194,58,0.1)' },
-  { label: '销售额', value: '¥56.8万', trend: -3.1, icon: 'Coin', color: '#E6A23C', bg: 'rgba(230,162,60,0.1)' },
-  { label: '转化率', value: '24.6%', trend: 15.8, icon: 'TrendCharts', color: '#F56C6C', bg: 'rgba(245,108,108,0.1)' }
-]
+// ---------- 加载状态 ----------
+const loading = ref(true)
 
-// 柱状图数据
+// ---------- 统计卡片数据 ----------
+const statCards = reactive([
+  {
+    label: '总用户数', value: 12846, trend: 12.5, displayValue: 0,
+    icon: 'UserFilled', gradient: ['#5B8DEF', '#7BA5F5']
+  },
+  {
+    label: '订单总量', value: 8234, trend: 8.2, displayValue: 0,
+    icon: 'ShoppingCart', gradient: ['#67C23A', '#85CE61']
+  },
+  {
+    label: '销售额', value: 568000, trend: -3.1, displayValue: 0,
+    icon: 'Coin', gradient: ['#E6A23C', '#F0C27A']
+  },
+  {
+    label: '转化率', value: 24.6, trend: 15.8, displayValue: 0,
+    icon: 'TrendCharts', gradient: ['#F56C6C', '#F89898']
+  }
+])
+
+// ---------- 数字滚动动画 ----------
+let animFrameIds = []
+
+/** easeOutCubic 缓动函数 */
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3)
+}
+
+/** 启动单个数字的递增动画 */
+function animateNumber(card, duration = 1200) {
+  const target = card.value
+  const startTime = performance.now()
+
+  function step(currentTime) {
+    const elapsed = currentTime - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    const eased = easeOutCubic(progress)
+    card.displayValue = Math.round(target * eased)
+
+    if (progress < 1) {
+      animFrameIds.push(requestAnimationFrame(step))
+    } else {
+      card.displayValue = target
+    }
+  }
+
+  animFrameIds.push(requestAnimationFrame(step))
+}
+
+// ---------- 柱状图数据 ----------
 const barData = [
-  { month: '1月', value: 3200 },
-  { month: '2月', value: 2800 },
-  { month: '3月', value: 4500 },
-  { month: '4月', value: 3800 },
-  { month: '5月', value: 5200 },
-  { month: '6月', value: 6100 },
-  { month: '7月', value: 5800 },
-  { month: '8月', value: 7200 }
+  { month: '1月', value: 3200 }, { month: '2月', value: 2800 },
+  { month: '3月', value: 4500 }, { month: '4月', value: 3800 },
+  { month: '5月', value: 5200 }, { month: '6月', value: 6100 },
+  { month: '7月', value: 5800 }, { month: '8月', value: 7200 }
 ]
-
 const maxBarValue = Math.max(...barData.map(b => b.value))
 
-// 折线图数据
+// ---------- 折线图数据 ----------
 const lineMonths = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月']
 const lineValues = [120, 280, 450, 620, 890, 1100, 1450, 1680]
 const maxLine = Math.max(...lineValues)
@@ -148,10 +252,21 @@ const linePoints = computed(() =>
 
 const areaPoints = computed(() => {
   const dots = lineDots.value
-  return `${dots[0].x},${H - PAD} ` + dots.map(d => `${d.x},${d.y}`).join(' ') + ` ${dots[dots.length - 1].x},${H - PAD}`
+  return `${dots[0].x},${H - PAD} ` +
+    dots.map(d => `${d.x},${d.y}`).join(' ') +
+    ` ${dots[dots.length - 1].x},${H - PAD}`
 })
 
-// 最新数据表格
+// ---------- 最近活动 ----------
+const activities = [
+  { id: 1, content: '新增了项目「智能数据分析平台」', user: '管理员', time: '10 分钟前', type: 'primary' },
+  { id: 2, content: '更新了用户权限配置', user: '系统', time: '30 分钟前', type: 'success' },
+  { id: 3, content: '完成了月度数据报表导出', user: '张三', time: '1 小时前', type: 'warning' },
+  { id: 4, content: '审核通过了项目「在线教育系统」', user: '李四', time: '2 小时前', type: 'success' },
+  { id: 5, content: '系统自动备份数据库完成', user: '系统', time: '3 小时前', type: 'info' }
+]
+
+// ---------- 最新数据表格 ----------
 const recentData = [
   { name: '项目 Alpha', category: '科技', amount: '¥12,500', status: '已完成', tagType: '', statusType: 'success', date: '2024-06-01' },
   { name: '项目 Beta', category: '教育', amount: '¥8,200', status: '进行中', tagType: 'warning', statusType: '', date: '2024-06-03' },
@@ -159,9 +274,29 @@ const recentData = [
   { name: '项目 Delta', category: '医疗', amount: '¥15,800', status: '已完成', tagType: '', statusType: 'success', date: '2024-06-08' },
   { name: '项目 Epsilon', category: '零售', amount: '¥6,400', status: '已取消', tagType: 'info', statusType: 'info', date: '2024-06-10' }
 ]
+
+// ---------- 生命周期 ----------
+onMounted(() => {
+  // 模拟数据加载
+  setTimeout(() => {
+    loading.value = false
+    // 加载完成后启动数字动画
+    setTimeout(() => {
+      statCards.forEach((card, i) => {
+        setTimeout(() => animateNumber(card, 1200), i * 150)
+      })
+    }, 100)
+  }, 800)
+})
+
+onUnmounted(() => {
+  // 清理所有动画帧
+  animFrameIds.forEach(id => cancelAnimationFrame(id))
+})
 </script>
 
 <style lang="scss" scoped>
+/* ========== 统计卡片 ========== */
 .stat-card {
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
@@ -170,12 +305,33 @@ const recentData = [
   align-items: center;
   gap: var(--spacing-md);
   box-shadow: var(--shadow-card);
-  transition: all 0.3s ease;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
+  overflow: hidden;
+  position: relative;
+
+  // 卡片右上角装饰光晕
+  &::after {
+    content: '';
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--color-primary-bg);
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
 
   &:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(91, 141, 239, 0.15);
+
+    &::after {
+      opacity: 1;
+      transform: scale(1.5);
+    }
   }
 
   &__icon {
@@ -186,9 +342,15 @@ const recentData = [
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
-  &__info { flex: 1; min-width: 0; }
+  &__info {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
 
   &__label {
     font-size: 13px;
@@ -203,10 +365,11 @@ const recentData = [
   }
 
   &__number {
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 700;
     color: var(--color-text);
     font-family: var(--font-family-mono);
+    letter-spacing: -0.5px;
   }
 
   &__trend {
@@ -214,40 +377,69 @@ const recentData = [
     display: flex;
     align-items: center;
     gap: 2px;
+    font-weight: 500;
 
     &.up { color: var(--color-success); }
     &.down { color: var(--color-danger); }
   }
 }
 
-.chart-row {
+/* ========== 左右两栏布局 ========== */
+.dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 360px;
   gap: var(--spacing-md);
   margin-bottom: var(--spacing-md);
+
+  &__left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  &__right {
+    display: flex;
+  }
 }
 
-@media (max-width: 900px) {
-  .chart-row { grid-template-columns: 1fr; }
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
+/* ========== 图表卡片 ========== */
 .chart-card {
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: var(--spacing-lg);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
 
   &__header {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: var(--spacing-lg);
   }
 
-  &__title { font-size: 15px; font-weight: 600; color: var(--color-text); }
-  &__sub { font-size: 12px; color: var(--color-text-secondary); }
+  &__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  &__sub {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
 }
 
+/* ========== 柱状图 ========== */
 .bar-chart {
   display: flex;
   align-items: flex-end;
@@ -286,7 +478,7 @@ const recentData = [
   width: 100%;
   background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
   border-radius: 6px 6px 0 0;
-  transition: height 0.6s ease;
+  transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   min-height: 4px;
 }
 
@@ -296,8 +488,8 @@ const recentData = [
   margin-top: 6px;
 }
 
+/* ========== 折线图 ========== */
 .line-chart { position: relative; }
-
 .line-svg { width: 100%; height: auto; }
 
 .line-labels {
@@ -307,5 +499,29 @@ const recentData = [
   margin-top: 4px;
 
   span { font-size: 11px; color: var(--color-text-secondary); }
+}
+
+/* ========== 活动时间线 ========== */
+.activity-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-timeline {
+  flex: 1;
+  padding: 8px 0;
+}
+
+.activity-content {
+  font-size: 13px;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.activity-user {
+  font-size: 12px;
+  color: var(--color-text-secondary);
 }
 </style>

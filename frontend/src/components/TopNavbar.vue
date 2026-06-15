@@ -18,6 +18,28 @@
     </div>
 
     <div class="top-navbar__right">
+      <!-- 主题切换 -->
+      <el-dropdown trigger="click" @command="handleThemeChange">
+        <el-tooltip content="主题切换" placement="bottom">
+          <span class="header-icon">
+            <el-icon :size="18"><Brush /></el-icon>
+          </span>
+        </el-tooltip>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="t in appStore.themeOptions"
+              :key="t.key"
+              :command="t.key"
+              :class="{ 'is-active-theme': appStore.currentTheme === t.key }"
+            >
+              <span class="theme-dot" :style="{ background: t.primary }"></span>
+              {{ t.name }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+
       <!-- 全屏切换 -->
       <el-tooltip content="全屏切换" placement="bottom">
         <span class="header-icon" @click="toggleFullscreen">
@@ -61,7 +83,7 @@ import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox } from 'element-plus'
-import { Fold, Expand, FullScreen, Bell, ArrowDown, User, SwitchButton } from '@element-plus/icons-vue'
+import { Fold, Expand, FullScreen, Bell, ArrowDown, User, SwitchButton, Brush } from '@element-plus/icons-vue'
 import BreadcrumbNav from './BreadcrumbNav.vue'
 
 const router = useRouter()
@@ -75,6 +97,11 @@ function toggleFullscreen() {
   } else {
     document.exitFullscreen()
   }
+}
+
+// 主题切换
+function handleThemeChange(themeKey) {
+  appStore.setTheme(themeKey)
 }
 
 // 下拉菜单命令
@@ -177,5 +204,21 @@ function handleCommand(command) {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* 主题色圆点 */
+.theme-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+}
+
+:deep(.is-active-theme) {
+  color: var(--color-primary);
+  font-weight: 500;
 }
 </style>
