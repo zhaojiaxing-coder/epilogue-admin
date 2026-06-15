@@ -1,0 +1,220 @@
+/* ============================================
+   Element Plus 全局样式覆盖
+   ============================================ */
+
+/* ---------- CSS 变量覆盖 ---------- */
+:root {
+  --el-color-primary: #5B8DEF;
+  --el-color-primary-light-3: #7BA5F5;
+  --el-color-primary-light-5: #A3C2F8;
+  --el-color-primary-light-7: #C9DBFB;
+  --el-color-primary-light-8: #DCE8FC;
+  --el-color-primary-light-9: #EEF3FE;
+  --el-color-primary-dark-2: #4A7BDF;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 20px;
+  --el-box-shadow-light: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --el-box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --el-font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* ---------- 按钮 ---------- */
+.el-button {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: all 0.25s ease;
+}
+
+.el-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(91, 141, 239, 0.25);
+}
+
+.el-button:active {
+  transform: translateY(0);
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  border: none;
+}
+
+.el-button--primary:hover {
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+}
+
+/* ---------- 输入框 ---------- */
+.el-input__wrapper {
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px var(--color-border) inset;
+  transition: all 0.25s ease;
+}
+
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--color-primary-light) inset;
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--color-primary) inset, 0 0 0 3px var(--color-primary-bg);
+}
+
+/* ---------- 表格 ---------- */
+.el-table {
+  --el-table-border-color: var(--color-border-light);
+  --el-table-header-bg-color: #FAFBFC;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 13px;
+  height: 48px;
+}
+
+.el-table .el-table__row:hover > td.el-table__cell {
+  background-color: rgba(91, 141, 239, 0.03);
+}
+
+.el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: #FAFBFC;
+}
+
+/* ---------- 分页 ---------- */
+.el-pagination {
+  margin-top: var(--spacing-md);
+  justify-content: flex-end;
+}
+
+.el-pagination .el-pager li.is-active {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 弹窗 ---------- */
+.el-dialog {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-popup);
+}
+
+.el-dialog__header {
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+  border-bottom: 1px solid var(--color-border-light);
+  margin-right: 0;
+}
+
+.el-dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.el-dialog__body {
+  padding: var(--spacing-lg);
+}
+
+.el-dialog__footer {
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  border-top: 1px solid var(--color-border-light);
+}
+
+/* ---------- 卡片 ---------- */
+.el-card {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.el-card__header {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border-light);
+  font-weight: 600;
+}
+
+.el-card__body {
+  padding: var(--spacing-lg);
+}
+
+/* ---------- 菜单 ---------- */
+.el-menu {
+  border-right: none;
+}
+
+/* ---------- 标签页 ---------- */
+.el-tabs__item {
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+
+/* ---------- 下拉菜单 ---------- */
+.el-dropdown-menu {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popup);
+  border: 1px solid var(--color-border-light);
+}
+
+/* ---------- 消息提示 ---------- */
+.el-message {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popup);
+}
+
+/* ---------- 表单标签 ---------- */
+.el-form-item__label {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+/* ---------- 开关 ---------- */
+.el-switch.is-checked .el-switch__core {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* ---------- 单选框/复选框 ---------- */
+.el-checkbox__input.is-checked .el-checkbox__inner {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.el-radio__input.is-checked .el-radio__inner {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* ---------- 日期选择器 ---------- */
+.el-date-editor {
+  --el-date-editor-width: 100%;
+}
+
+/* ---------- 选择器下拉 ---------- */
+.el-select-dropdown__item.is-selected {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ---------- 面包屑 ---------- */
+.el-breadcrumb__inner.is-link {
+  color: var(--color-text-secondary);
+}
+
+.el-breadcrumb__inner.is-link:hover {
+  color: var(--color-primary);
+}
+
+/* ---------- 标签 ---------- */
+.el-tag {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+/* ---------- 头像 ---------- */
+.el-avatar {
+  font-weight: 600;
+}

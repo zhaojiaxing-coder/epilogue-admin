@@ -1,0 +1,181 @@
+<!--
+  顶部导航栏组件
+  包含折叠按钮、面包屑、用户下拉菜单
+-->
+<template>
+  <div class="top-navbar">
+    <div class="top-navbar__left">
+      <!-- 折叠按钮 -->
+      <span class="collapse-btn" @click="appStore.toggleSidebar()">
+        <el-icon :size="20">
+          <Fold v-if="!appStore.sidebarCollapsed" />
+          <Expand v-else />
+        </el-icon>
+      </span>
+
+      <!-- 面包屑导航 -->
+      <BreadcrumbNav />
+    </div>
+
+    <div class="top-navbar__right">
+      <!-- 全屏切换 -->
+      <el-tooltip content="全屏切换" placement="bottom">
+        <span class="header-icon" @click="toggleFullscreen">
+          <el-icon :size="18"><FullScreen /></el-icon>
+        </span>
+      </el-tooltip>
+
+      <!-- 消息通知 -->
+      <el-tooltip content="消息通知" placement="bottom">
+        <span class="header-icon">
+          <el-badge :value="3" :max="99">
+            <el-icon :size="18"><Bell /></el-icon>
+          </el-badge>
+        </span>
+      </el-tooltip>
+
+      <!-- 用户下拉菜单 -->
+      <el-dropdown trigger="click" @command="handleCommand">
+        <span class="user-dropdown">
+          <el-avatar :size="32" icon="UserFilled" />
+          <span class="user-dropdown__name">{{ userStore.userInfo?.nickname || '管理员' }}</span>
+          <el-icon :size="14"><ArrowDown /></el-icon>
+        </span>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="profile">
+              <el-icon><User /></el-icon>个人中心
+            </el-dropdown-item>
+            <el-dropdown-item divided command="logout">
+              <el-icon><SwitchButton /></el-icon>退出登录
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { useRouter } from 'vue-router'
+import { useAppStore } from '@/stores/app'
+import { useUserStore } from '@/stores/user'
+import { ElMessageBox } from 'element-plus'
+import { Fold, Expand, FullScreen, Bell, ArrowDown, User, SwitchButton } from '@element-plus/icons-vue'
+import BreadcrumbNav from './BreadcrumbNav.vue'
+
+const router = useRouter()
+const appStore = useAppStore()
+const userStore = useUserStore()
+
+// 全屏切换
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen()
+  } else {
+    document.exitFullscreen()
+  }
+}
+
+// 下拉菜单命令
+function handleCommand(command) {
+  if (command === 'logout') {
+    ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      userStore.logout()
+      router.push('/login')
+    }).catch(() => {})
+  } else if (command === 'profile') {
+    router.push('/profile')
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.top-navbar {
+  height: var(--header-height);
+  background: var(--color-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-lg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  z-index: 100;
+  position: relative;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+}
+
+/* 折叠按钮 */
+.collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: all 0.25s ease;
+
+  &:hover {
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+  }
+}
+
+/* 头部图标按钮 */
+.header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: all 0.25s ease;
+
+  &:hover {
+    background: var(--color-bg);
+    color: var(--color-primary);
+  }
+}
+
+/* 用户下拉 */
+.user-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  transition: all 0.25s ease;
+
+  &:hover {
+    background: var(--color-bg);
+  }
+
+  &__name {
+    font-size: 14px;
+    color: var(--color-text);
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+</style>
