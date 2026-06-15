@@ -91,4 +91,9 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
+// 路由后置守卫：确保每次导航后重置滚动位置
+router.afterEach(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+})
+
 export default router
