@@ -1,9 +1,11 @@
 package com.epilogue.admin.security.interceptor;
 
 import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.entity.SysUser;
 import com.epilogue.admin.security.context.AuthenticationContextHolder;
 import com.epilogue.admin.security.service.TokenService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,9 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     @Autowired
     private TokenService tokenService;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
@@ -31,17 +36,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         String token = tokenService.extractToken(authHeader);
 
         if (token == null) {
-            response.setStatus(401);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":401,\"msg\":\"未登录或 Token 已过期\"}");
+            writeJsonResponse(response, 401, AjaxResult.error(401, "未登录或 Token 已过期"));
             return false;
         }
 
         SysUser user = tokenService.getUserByToken(token);
         if (user == null) {
-            response.setStatus(401);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":401,\"msg\":\"Token 无效或已过期\"}");
+            writeJsonResponse(response, 401, AjaxResult.error(401, "Token 无效或已过期"));
             return false;
         }
 
@@ -59,5 +60,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                                 Object handler, Exception ex) {
         // 请求结束后清除 ThreadLocal，防止内存泄漏
         AuthenticationContextHolder.clearContext();
+    }
+
+    private void writeJsonResponse(HttpServletResponse response, int status, AjaxResult result)
+            throws Exception {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write(objectMapper.writeValueAsString(result));
     }
 }

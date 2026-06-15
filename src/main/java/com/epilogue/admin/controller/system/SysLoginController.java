@@ -1,5 +1,6 @@
 package com.epilogue.admin.controller.system;
 
+import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.dto.LoginBody;
 import com.epilogue.admin.entity.SysUser;
@@ -8,6 +9,7 @@ import com.epilogue.admin.service.system.ISysUserService;
 import com.epilogue.admin.vo.LoginUserVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -57,7 +59,7 @@ public class SysLoginController {
                 .avatar(user.getAvatar())
                 .email(user.getEmail())
                 .phone(user.getPhone())
-                .role("超级管理员")
+                .role(user.getRole())
                 .createTime(user.getCreateTime() != null ? user.getCreateTime().toString() : "")
                 .build();
 
@@ -68,5 +70,22 @@ public class SysLoginController {
                 .build();
 
         return AjaxResult.success(loginUserVo);
+    }
+
+    /**
+     * 用户登出
+     *
+     * @param request HTTP 请求，用于提取 Token
+     * @return 登出结果
+     */
+    @Operation(summary = "用户登出")
+    @PostMapping("/logout")
+    public AjaxResult logout(HttpServletRequest request) {
+        String authHeader = request.getHeader(Constants.HEADER_AUTHORIZATION);
+        String token = tokenService.extractToken(authHeader);
+        if (token != null) {
+            tokenService.removeToken(token);
+        }
+        return AjaxResult.success("登出成功");
     }
 }

@@ -39,6 +39,9 @@ public class SysUser {
     /** 状态：0=正常，1=停用 */
     private String status;
 
+    /** 角色 */
+    private String role;
+
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;

@@ -40,7 +40,7 @@ public class SysUserController {
                 .avatar(user.getAvatar())
                 .email(user.getEmail())
                 .phone(user.getPhone())
-                .role("超级管理员")
+                .role(user.getRole())
                 .createTime(user.getCreateTime() != null ? user.getCreateTime().toString() : "")
                 .build();
 

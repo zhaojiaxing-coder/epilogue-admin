@@ -1,5 +1,7 @@
 package com.epilogue.admin.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 /**
@@ -12,9 +14,12 @@ import lombok.Data;
 public class TableDataQuery {
 
     /** 当前页码 */
+    @Min(value = 1, message = "页码必须大于等于 1")
     private Integer page = 1;
 
     /** 每页条数 */
+    @Min(value = 1, message = "每页条数必须大于等于 1")
+    @Max(value = 100, message = "每页条数不能超过 100")
     private Integer size = 10;
 
     /** 关键词搜索（名称模糊匹配） */

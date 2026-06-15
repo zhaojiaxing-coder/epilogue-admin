@@ -30,7 +30,9 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BindException.class)
     public AjaxResult handleBindException(BindException e) {
-        String msg = e.getBindingResult().getAllErrors().get(0).getDefaultMessage();
+        String msg = e.getBindingResult().getAllErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .collect(java.util.stream.Collectors.joining("; "));
         log.error("参数校验失败: {}", msg);
         return AjaxResult.error(msg);
     }
