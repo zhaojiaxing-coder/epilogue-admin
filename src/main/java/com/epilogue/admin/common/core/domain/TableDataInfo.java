@@ -1,0 +1,24 @@
+package com.epilogue.admin.common.core.domain;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+/**
+ * 分页响应封装，前端表格组件期望格式: { total: N, rows: [...] }
+ *
+ * @author epilogue
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class TableDataInfo {
+
+    /** 总记录数 */
+    private long total;
+
+    /** 当前页数据列表 */
+    private List<?> rows;
+}

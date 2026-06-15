@@ -1,0 +1,48 @@
+package com.epilogue.admin.config;
+
+import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.security.interceptor.AuthenticationInterceptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * Web MVC 配置：注册认证拦截器 + 上传文件静态资源映射
+ *
+ * @author epilogue
+ */
+@Configuration
+public class WebMvcConfig implements WebMvcConfigurer {
+
+    @Autowired
+    private AuthenticationInterceptor authenticationInterceptor;
+
+    /**
+     * 注册认证拦截器，排除登录、文档等无需认证的路径
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(authenticationInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns(
+                        "/api/login",           // 登录接口
+                        "/swagger-ui/**",       // Knife4j 文档
+                        "/v3/api-docs/**",      // OpenAPI 文档
+                        "/doc.html",            // Knife4j 文档页
+                        "/webjars/**",          // 静态资源
+                        "/profile/**"           // 上传文件访问
+                );
+    }
+
+    /**
+     * 映射上传文件目录到 URL 路径 /profile/**
+     */
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler(Constants.RESOURCE_PREFIX + "/**")
+                .addResourceLocations("file:" + System.getProperty("user.dir") + "/"
+                        + Constants.UPLOAD_PATH + "/");
+    }
+}
