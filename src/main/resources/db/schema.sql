@@ -21,14 +21,15 @@ CREATE TABLE sys_user (
     phone       VARCHAR(20)  DEFAULT NULL COMMENT '手机号',
     avatar      VARCHAR(200) DEFAULT NULL COMMENT '头像URL',
     status      CHAR(1)      DEFAULT '0' COMMENT '状态：0=正常，1=停用',
+    role        VARCHAR(50)  DEFAULT '普通用户' COMMENT '角色',
     create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     del_flag    CHAR(1)      DEFAULT '0' COMMENT '删除标记：0=正常，2=已删除'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统用户表';
 
--- 插入默认管理员（密码 admin123 的 MD5 值）
-INSERT INTO sys_user (username, password, nickname, email, phone, status)
-VALUES ('admin', '0192023a7bbd73250516f069df18b500', '系统管理员', 'admin@example.com', '13800000000', '0');
+-- 插入默认管理员（密码 admin123 的 BCrypt 哈希值）
+INSERT INTO sys_user (username, password, nickname, email, phone, status, role)
+VALUES ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', '系统管理员', 'admin@example.com', '13800000000', '0', '超级管理员');
 
 -- =============================================
 -- 业务数据表（CRUD 演示用）
