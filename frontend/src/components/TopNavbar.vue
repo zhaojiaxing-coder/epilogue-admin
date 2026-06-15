@@ -92,10 +92,14 @@ const userStore = useUserStore()
 
 // 全屏切换
 function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen()
-  } else {
-    document.exitFullscreen()
+  try {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {})
+    } else {
+      document.exitFullscreen().catch(() => {})
+    }
+  } catch (e) {
+    // 浏览器不支持或 iframe 限制时静默失败
   }
 }
 

@@ -23,13 +23,15 @@ request.interceptors.request.use(
 )
 
 // 响应拦截器 — 统一错误处理
+let isRedirectingToLogin = false
+
 request.interceptors.response.use(
   response => {
     const { data } = response
     // 根据后端约定的数据结构判断
     if (data.code && data.code !== 200) {
-      ElMessage.error(data.message || '请求失败')
-      return Promise.reject(new Error(data.message))
+      ElMessage.error(data.msg || '请求失败')
+      return Promise.reject(new Error(data.msg))
     }
     return data
   },
@@ -38,10 +40,13 @@ request.interceptors.response.use(
     if (response) {
       switch (response.status) {
         case 401:
-          ElMessage.error('登录已过期，请重新登录')
-          localStorage.removeItem('token')
-          localStorage.removeItem('userInfo')
-          window.location.href = '/login'
+          if (!isRedirectingToLogin) {
+            isRedirectingToLogin = true
+            ElMessage.error('登录已过期，请重新登录')
+            localStorage.removeItem('token')
+            localStorage.removeItem('userInfo')
+            window.location.href = '/login'
+          }
           break
         case 403:
           ElMessage.error('没有权限访问')
@@ -53,7 +58,7 @@ request.interceptors.response.use(
           ElMessage.error('服务器内部错误')
           break
         default:
-          ElMessage.error(response.data?.message || '网络错误')
+          ElMessage.error(response.data?.msg || '网络错误')
       }
     } else {
       ElMessage.error('网络连接失败，请检查网络')

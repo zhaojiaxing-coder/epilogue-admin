@@ -276,21 +276,27 @@ const recentData = [
 ]
 
 // ---------- 生命周期 ----------
+const timeoutIds = []
+
 onMounted(() => {
   // 模拟数据加载
-  setTimeout(() => {
+  const t1 = setTimeout(() => {
     loading.value = false
     // 加载完成后启动数字动画
-    setTimeout(() => {
+    const t2 = setTimeout(() => {
       statCards.forEach((card, i) => {
-        setTimeout(() => animateNumber(card, 1200), i * 150)
+        const t3 = setTimeout(() => animateNumber(card, 1200), i * 150)
+        timeoutIds.push(t3)
       })
     }, 100)
+    timeoutIds.push(t2)
   }, 800)
+  timeoutIds.push(t1)
 })
 
 onUnmounted(() => {
-  // 清理所有动画帧
+  // 清理所有定时器和动画帧
+  timeoutIds.forEach(id => clearTimeout(id))
   animFrameIds.forEach(id => cancelAnimationFrame(id))
 })
 </script>
