@@ -8,6 +8,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 文件上传工具类
@@ -15,6 +17,19 @@ import java.io.IOException;
  * @author epilogue
  */
 public class FileUploadUtils {
+
+    /** 允许上传的扩展名白名单 */
+    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
+            "jpg", "jpeg", "png", "gif", "pdf", "doc", "docx", "xls", "xlsx", "txt"
+    );
+
+    /** 允许上传的 MIME 类型白名单 */
+    private static final List<String> ALLOWED_CONTENT_TYPES = Arrays.asList(
+            "image/jpeg", "image/png", "image/gif", "application/pdf",
+            "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "text/plain"
+    );
 
     /**
      * 获取默认上传根目录
@@ -31,16 +46,39 @@ public class FileUploadUtils {
      * @throws IOException IO 异常
      */
     public static String upload(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("上传文件不能为空");
+        }
+
         String originalFilename = file.getOriginalFilename();
         String extension = FileUtil.extName(originalFilename);
-        String newFileName = IdUtil.fastSimpleUUID() + "." + extension;
+
+        // 校验扩展名白名单
+        if (extension == null || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase())) {
+            throw new IllegalArgumentException("不支持的文件类型: " + extension);
+        }
+
+        // 校验 MIME 类型
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
+            throw new IllegalArgumentException("不支持的文件格式: " + contentType);
+        }
+
+        // 使用 UUID 作为文件名，防止路径遍历和原始文件名伪造
+        String newFileName = IdUtil.fastSimpleUUID() + "." + extension.toLowerCase();
 
         // 按日期分目录存储: upload/2024/06/15/uuid.jpg
         String datePath = DateUtil.today().replace("-", "/");
         String relativePath = datePath + "/" + newFileName;
         String fullPath = getDefaultBaseDir() + File.separator + relativePath;
 
-        File dest = new File(fullPath);
+        // 规范化路径，防止路径遍历
+        File dest = new File(fullPath).getCanonicalFile();
+        File baseDir = new File(getDefaultBaseDir()).getCanonicalFile();
+        if (!dest.getPath().startsWith(baseDir.getPath())) {
+            throw new SecurityException("非法的文件路径");
+        }
+
         FileUtil.mkParentDirs(dest);
         file.transferTo(dest);
 
