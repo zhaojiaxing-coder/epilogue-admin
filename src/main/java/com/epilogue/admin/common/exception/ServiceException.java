@@ -9,10 +9,10 @@ public class ServiceException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    /** 错误码 */
+    // 错误码
     private int code;
 
-    /** 错误消息 */
+    // 错误消息
     private String message;
 
     public ServiceException(String message) {

@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 系统菜单实体 */
+// 系统菜单实体
 @Data
 @TableName("sys_menu")
 public class SysMenu {

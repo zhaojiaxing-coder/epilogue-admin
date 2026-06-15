@@ -198,12 +198,12 @@ const statCards = reactive([
 // ---------- 数字滚动动画 ----------
 let animFrameIds = []
 
-/** easeOutCubic 缓动函数 */
+// easeOutCubic 缓动函数
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3)
 }
 
-/** 启动单个数字的递增动画 */
+// 启动单个数字的递增动画
 function animateNumber(card, duration = 1200) {
   const target = card.value
   const startTime = performance.now()

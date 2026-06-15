@@ -18,7 +18,7 @@ import java.util.List;
 @Component
 public class RequestLoggingFilter implements Filter {
 
-    /** 排除的静态资源路径前缀 */
+    // 排除的静态资源路径前缀
     private static final List<String> EXCLUDE_PREFIXES = List.of(
             "/profile/",
             "/swagger-ui/",

@@ -5,15 +5,13 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * 操作日志注解，用于标记需要记录审计日志的接口方法。
- */
+// 操作日志注解，用于标记需要记录审计日志的接口方法。
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface OperationLog {
-    /** 模块标题 */
+    // 模块标题
     String title();
 
-    /** 业务类型：QUERY/CREATE/UPDATE/DELETE/UPLOAD/LOGIN/LOGOUT 等 */
+    // 业务类型：QUERY/CREATE/UPDATE/DELETE/UPLOAD/LOGIN/LOGOUT 等
     String businessType() default "OTHER";
 }

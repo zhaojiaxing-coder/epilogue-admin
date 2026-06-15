@@ -12,23 +12,17 @@ public class AuthenticationContextHolder {
 
     private static final ThreadLocal<SysUser> CONTEXT = new ThreadLocal<>();
 
-    /**
-     * 设置当前用户
-     */
+    // 设置当前用户
     public static void setContext(SysUser user) {
         CONTEXT.set(user);
     }
 
-    /**
-     * 获取当前用户
-     */
+    // 获取当前用户
     public static SysUser getContext() {
         return CONTEXT.get();
     }
 
-    /**
-     * 清除当前用户（防止内存泄漏）
-     */
+    // 清除当前用户（防止内存泄漏）
     public static void clearContext() {
         CONTEXT.remove();
     }

@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 参数配置实体 */
+// 参数配置实体
 @Data
 @TableName("sys_config")
 public class SysConfig {

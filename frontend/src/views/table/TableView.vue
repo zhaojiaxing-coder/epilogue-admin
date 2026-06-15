@@ -185,7 +185,7 @@ const selectedRows = ref([])
 
 const pagination = reactive({ page: 1, size: 10, total: 0 })
 
-/** 分页获取数据 */
+// 分页获取数据
 async function fetchData() {
   tableLoading.value = true
   try {
@@ -206,20 +206,20 @@ async function fetchData() {
   }
 }
 
-/** 搜索 */
+// 搜索
 function handleSearch() {
   pagination.page = 1
   fetchData()
 }
 
-/** 重置搜索 */
+// 重置搜索
 function handleReset() {
   Object.assign(searchForm, { keyword: '', category: '', dateRange: null, status: '' })
   pagination.page = 1
   fetchData()
 }
 
-/** 表格选中变化 */
+// 表格选中变化
 function handleSelectionChange(rows) {
   selectedRows.value = rows
 }
@@ -244,14 +244,14 @@ const formRules = {
 
 const dialogTitle = computed(() => editingId.value ? '编辑数据' : '新增数据')
 
-/** 打开新增弹窗 */
+// 打开新增弹窗
 function openAddDialog() {
   editingId.value = null
   Object.assign(formData, { name: '', category: '', amount: '', status: '', date: '' })
   dialogVisible.value = true
 }
 
-/** 打开编辑弹窗 */
+// 打开编辑弹窗
 function openEditDialog(row) {
   editingId.value = row.id
   Object.assign(formData, {
@@ -264,7 +264,7 @@ function openEditDialog(row) {
   dialogVisible.value = true
 }
 
-/** 提交表单 */
+// 提交表单
 async function handleSubmit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -292,7 +292,7 @@ async function handleSubmit() {
   }
 }
 
-/** 删除单条 */
+// 删除单条
 function handleDelete(row) {
   ElMessageBox.confirm(
     `确定要删除「${row.name}」吗？此操作不可恢复。`,
@@ -305,7 +305,7 @@ function handleDelete(row) {
   }).catch(() => {})
 }
 
-/** 批量删除 */
+// 批量删除
 function handleBatchDelete() {
   const count = selectedRows.value.length
   ElMessageBox.confirm(

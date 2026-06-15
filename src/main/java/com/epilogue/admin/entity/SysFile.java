@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 文件管理实体 */
+// 文件管理实体
 @Data
 @TableName("sys_file")
 public class SysFile {

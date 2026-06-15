@@ -12,24 +12,24 @@ import lombok.Data;
 @Builder
 public class TableDataVo {
 
-    /** 主键 ID */
+    // 主键 ID
     private Long id;
 
-    /** 名称 */
+    // 名称
     private String name;
 
-    /** 分类 */
+    // 分类
     private String category;
 
-    /** 金额（格式化字符串，如 "¥12,500"） */
+    // 金额（格式化字符串，如 "¥12,500"）
     private String amount;
 
-    /** 状态文本 */
+    // 状态文本
     private String status;
 
-    /** 状态标签类型：success / warning / "" */
+    // 状态标签类型：success / warning / ""
     private String statusType;
 
-    /** 日期 */
+    // 日期
     private String date;
 }

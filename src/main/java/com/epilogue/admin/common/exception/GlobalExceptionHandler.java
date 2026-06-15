@@ -16,18 +16,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * 业务异常处理
-     */
+    // 业务异常处理
     @ExceptionHandler(ServiceException.class)
     public AjaxResult handleServiceException(ServiceException e) {
         log.error("业务异常: {}", e.getMessage());
         return AjaxResult.error(e.getCode(), e.getMessage());
     }
 
-    /**
-     * 参数校验异常处理
-     */
+    // 参数校验异常处理
     @ExceptionHandler(BindException.class)
     public AjaxResult handleBindException(BindException e) {
         String msg = e.getBindingResult().getAllErrors().stream()
@@ -37,9 +33,7 @@ public class GlobalExceptionHandler {
         return AjaxResult.error(msg);
     }
 
-    /**
-     * 兜底异常处理
-     */
+    // 兜底异常处理
     @ExceptionHandler(Exception.class)
     public AjaxResult handleException(Exception e, HttpServletRequest request) {
         log.error("未处理异常 [{}] {}: ", request.getMethod(), request.getRequestURI(), e);

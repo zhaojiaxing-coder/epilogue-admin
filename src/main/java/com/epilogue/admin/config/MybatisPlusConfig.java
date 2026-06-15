@@ -16,9 +16,7 @@ import org.springframework.context.annotation.Configuration;
 @MapperScan("com.epilogue.admin.mapper")
 public class MybatisPlusConfig {
 
-    /**
-     * MyBatis-Plus 拦截器，注册 MySQL 分页插件
-     */
+    // MyBatis-Plus 拦截器，注册 MySQL 分页插件
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();

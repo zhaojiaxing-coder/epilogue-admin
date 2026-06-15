@@ -13,21 +13,21 @@ import lombok.Data;
 @Data
 public class TableDataQuery {
 
-    /** 当前页码 */
+    // 当前页码
     @Min(value = 1, message = "页码必须大于等于 1")
     private Integer page = 1;
 
-    /** 每页条数 */
+    // 每页条数
     @Min(value = 1, message = "每页条数必须大于等于 1")
     @Max(value = 100, message = "每页条数不能超过 100")
     private Integer size = 10;
 
-    /** 关键词搜索（名称模糊匹配） */
+    // 关键词搜索（名称模糊匹配）
     private String keyword;
 
-    /** 分类筛选 */
+    // 分类筛选
     private String category;
 
-    /** 状态筛选 */
+    // 状态筛选
     private String status;
 }

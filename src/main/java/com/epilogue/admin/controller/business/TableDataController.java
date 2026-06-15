@@ -33,9 +33,7 @@ public class TableDataController extends BaseController {
     @Autowired
     private ITableDataService tableDataService;
 
-    /**
-     * 分页列表查询（支持关键词、分类、状态筛选）
-     */
+    // 分页列表查询（支持关键词、分类、状态筛选）
     @Operation(summary = "分页列表查询")
     @OperationLog(title = "数据管理", businessType = "QUERY")
     @GetMapping("/list")
@@ -67,9 +65,7 @@ public class TableDataController extends BaseController {
         return AjaxResult.success(dataInfo);
     }
 
-    /**
-     * 根据 ID 查询单条记录
-     */
+    // 根据 ID 查询单条记录
     @Operation(summary = "查询单条记录")
     @OperationLog(title = "数据管理", businessType = "QUERY")
     @GetMapping("/{id}")
@@ -81,9 +77,7 @@ public class TableDataController extends BaseController {
         return AjaxResult.success(toVo(entity));
     }
 
-    /**
-     * 新增记录
-     */
+    // 新增记录
     @Operation(summary = "新增记录")
     @OperationLog(title = "数据管理", businessType = "CREATE")
     @PostMapping
@@ -92,9 +86,7 @@ public class TableDataController extends BaseController {
         return AjaxResult.success();
     }
 
-    /**
-     * 编辑记录
-     */
+    // 编辑记录
     @Operation(summary = "编辑记录")
     @OperationLog(title = "数据管理", businessType = "UPDATE")
     @PutMapping
@@ -103,9 +95,7 @@ public class TableDataController extends BaseController {
         return AjaxResult.success();
     }
 
-    /**
-     * 删除单条记录（逻辑删除）
-     */
+    // 删除单条记录（逻辑删除）
     @Operation(summary = "删除记录")
     @OperationLog(title = "数据管理", businessType = "DELETE")
     @DeleteMapping("/{id}")
@@ -114,9 +104,7 @@ public class TableDataController extends BaseController {
         return AjaxResult.success();
     }
 
-    /**
-     * 批量删除（逻辑删除）
-     */
+    // 批量删除（逻辑删除）
     @Operation(summary = "批量删除")
     @OperationLog(title = "数据管理", businessType = "DELETE")
     @DeleteMapping("/batch")
@@ -125,9 +113,7 @@ public class TableDataController extends BaseController {
         return AjaxResult.success();
     }
 
-    /**
-     * 实体转 VO，格式化金额和状态标签类型
-     */
+    // 实体转 VO，格式化金额和状态标签类型
     private TableDataVo toVo(TableData entity) {
         String statusType = switch (entity.getStatus()) {
             case "已完成" -> "success";

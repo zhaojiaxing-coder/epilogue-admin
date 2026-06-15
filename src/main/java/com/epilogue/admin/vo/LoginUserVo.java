@@ -12,41 +12,39 @@ import lombok.Data;
 @Builder
 public class LoginUserVo {
 
-    /** 登录 Token */
+    // 登录 Token
     private String token;
 
-    /** 用户信息 */
+    // 用户信息
     private UserInfoVo userInfo;
 
-    /**
-     * 用户信息 VO
-     */
+    // 用户信息 VO
     @Data
     @Builder
     public static class UserInfoVo {
 
-        /** 用户 ID */
+        // 用户 ID
         private Long id;
 
-        /** 用户名 */
+        // 用户名
         private String username;
 
-        /** 昵称 */
+        // 昵称
         private String nickname;
 
-        /** 头像 URL */
+        // 头像 URL
         private String avatar;
 
-        /** 邮箱 */
+        // 邮箱
         private String email;
 
-        /** 手机号 */
+        // 手机号
         private String phone;
 
-        /** 角色名称 */
+        // 角色名称
         private String role;
 
-        /** 创建时间 */
+        // 创建时间
         private String createTime;
     }
 }

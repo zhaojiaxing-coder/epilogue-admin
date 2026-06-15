@@ -17,7 +17,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-/** 字典管理接口 */
+// 字典管理接口
 @Tag(name = "字典管理", description = "字典类型与字典数据接口")
 @RestController
 @RequestMapping("/api/system/dict")

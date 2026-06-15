@@ -1,6 +1,4 @@
-/**
- * API 封装 — Axios 实例 + 请求/响应拦截器
- */
+// API 封装 — Axios 实例 + 请求/响应拦截器
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 

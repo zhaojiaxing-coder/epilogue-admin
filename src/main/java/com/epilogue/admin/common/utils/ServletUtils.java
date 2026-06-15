@@ -12,16 +12,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  */
 public class ServletUtils {
 
-    /**
-     * 获取当前 HttpServletRequest
-     */
+    // 获取当前 HttpServletRequest
     public static HttpServletRequest getRequest() {
         return ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
     }
 
-    /**
-     * 获取当前 HttpServletResponse
-     */
+    // 获取当前 HttpServletResponse
     public static HttpServletResponse getResponse() {
         return ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();
     }

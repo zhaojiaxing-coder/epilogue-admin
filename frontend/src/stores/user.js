@@ -1,6 +1,4 @@
-/**
- * 用户状态管理 — 登录、登出、用户信息
- */
+// 用户状态管理 — 登录、登出、用户信息
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import request from '@/api'

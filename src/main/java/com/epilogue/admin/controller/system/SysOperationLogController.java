@@ -16,7 +16,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-/** 操作日志管理接口 */
+// 操作日志管理接口
 @Tag(name = "操作日志", description = "操作日志查询与清理")
 @RestController
 @RequestMapping("/api/system/operation-log")

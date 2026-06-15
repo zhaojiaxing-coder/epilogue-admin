@@ -1,6 +1,4 @@
-/**
- * 应用全局状态 — 侧边栏折叠、标签页管理、主题切换
- */
+// 应用全局状态 — 侧边栏折叠、标签页管理、主题切换
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import request from '@/api'
@@ -51,7 +49,7 @@ export const useAppStore = defineStore('app', () => {
   const tabs = ref([])          // 已打开的标签页列表
   const activeTab = ref('')     // 当前激活的标签页路径
 
-  /** 添加或激活标签页 */
+  // 添加或激活标签页
   function addTab(route) {
     const { path, meta } = route
     // 隐藏页面不加入标签页
@@ -68,7 +66,7 @@ export const useAppStore = defineStore('app', () => {
     activeTab.value = path
   }
 
-  /** 关闭标签页 */
+  // 关闭标签页
   function removeTab(path) {
     const idx = tabs.value.findIndex(t => t.path === path)
     if (idx === -1) return
@@ -82,13 +80,13 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
-  /** 关闭其他标签页 */
+  // 关闭其他标签页
   function closeOtherTabs(path) {
     tabs.value = tabs.value.filter(t => t.path === path || t.path === '/dashboard')
     activeTab.value = path
   }
 
-  /** 关闭所有标签页（保留首页） */
+  // 关闭所有标签页（保留首页）
   function closeAllTabs() {
     tabs.value = tabs.value.filter(t => t.path === '/dashboard')
     activeTab.value = '/dashboard'
@@ -97,7 +95,7 @@ export const useAppStore = defineStore('app', () => {
   // ---------- 主题切换 ----------
   const currentTheme = ref(localStorage.getItem('theme') || 'blue')
 
-  /** 应用主题色到 CSS 变量 */
+  // 应用主题色到 CSS 变量
   function applyTheme(themeKey) {
     const theme = themeConfig[themeKey] || themeConfig.blue
     const root = document.documentElement
@@ -110,17 +108,17 @@ export const useAppStore = defineStore('app', () => {
     root.style.setProperty('--el-color-primary-dark-2', theme.primaryDark)
   }
 
-  /** 切换主题 */
+  // 切换主题
   function setTheme(themeKey) {
     currentTheme.value = themeKey
     localStorage.setItem('theme', themeKey)
     applyTheme(themeKey)
   }
 
-  /** 获取当前主题配置 */
+  // 获取当前主题配置
   const themeInfo = computed(() => themeConfig[currentTheme.value])
 
-  /** 获取所有可选主题 */
+  // 获取所有可选主题
   const themeOptions = computed(() =>
     Object.entries(themeConfig).map(([key, val]) => ({ key, ...val }))
   )

@@ -23,9 +23,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
-/**
- * 操作日志 AOP，记录接口调用的操作人、参数、结果、耗时与异常信息。
- */
+// 操作日志 AOP，记录接口调用的操作人、参数、结果、耗时与异常信息。
 @Slf4j
 @Aspect
 @Component

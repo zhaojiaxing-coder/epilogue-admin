@@ -19,9 +19,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Autowired
     private AuthenticationInterceptor authenticationInterceptor;
 
-    /**
-     * 注册认证拦截器，排除登录、文档等无需认证的路径
-     */
+    // 注册认证拦截器，排除登录、文档等无需认证的路径
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authenticationInterceptor)
@@ -36,9 +34,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 );
     }
 
-    /**
-     * 映射上传文件目录到 URL 路径 /profile/**
-     */
+    // 映射上传文件目录到 URL 路径 /profile/**
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler(Constants.RESOURCE_PREFIX + "/**")

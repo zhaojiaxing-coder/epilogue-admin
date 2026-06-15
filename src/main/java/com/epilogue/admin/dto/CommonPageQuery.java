@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.Data;
 
-/** 通用分页查询参数 */
+// 通用分页查询参数
 @Data
 public class CommonPageQuery {
     @Min(value = 1, message = "页码必须大于等于 1")

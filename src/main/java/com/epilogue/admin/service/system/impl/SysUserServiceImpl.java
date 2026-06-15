@@ -19,9 +19,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    /**
-     * 用户登录认证：校验用户名、密码和账号状态
-     */
+    // 用户登录认证：校验用户名、密码和账号状态
     @Override
     public SysUser login(String username, String password) {
         SysUser user = getByUsername(username);
@@ -39,9 +37,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         return user;
     }
 
-    /**
-     * 根据用户名查询用户
-     */
+    // 根据用户名查询用户
     @Override
     public SysUser getByUsername(String username) {
         LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();

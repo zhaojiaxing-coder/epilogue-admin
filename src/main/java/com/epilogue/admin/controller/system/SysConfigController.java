@@ -15,7 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-/** 参数配置接口 */
+// 参数配置接口
 @Tag(name = "参数配置", description = "系统参数配置接口")
 @RestController
 @RequestMapping("/api/system/config")

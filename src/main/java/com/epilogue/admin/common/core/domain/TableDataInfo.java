@@ -16,9 +16,9 @@ import java.util.List;
 @AllArgsConstructor
 public class TableDataInfo {
 
-    /** 总记录数 */
+    // 总记录数
     private long total;
 
-    /** 当前页数据列表 */
+    // 当前页数据列表
     private List<?> rows;
 }

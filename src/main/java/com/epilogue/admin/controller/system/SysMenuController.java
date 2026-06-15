@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 系统菜单接口 */
+// 系统菜单接口
 @Tag(name = "菜单管理", description = "前端动态菜单接口")
 @RestController
 @RequestMapping("/api/system/menu")

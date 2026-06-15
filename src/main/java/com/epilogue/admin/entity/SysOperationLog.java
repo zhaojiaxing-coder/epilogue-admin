@@ -7,7 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** 操作日志实体 */
+// 操作日志实体
 @Data
 @TableName("sys_operation_log")
 public class SysOperationLog {

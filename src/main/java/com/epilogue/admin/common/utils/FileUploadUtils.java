@@ -18,17 +18,17 @@ import java.util.List;
  */
 public class FileUploadUtils {
 
-    /** 上传结果 */
+    // 上传结果
     public record UploadResult(String originalName, String fileName, String relativePath,
                                String url, String extension, String contentType, long fileSize) {
     }
 
-    /** 允许上传的扩展名白名单 */
+    // 允许上传的扩展名白名单
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
             "jpg", "jpeg", "png", "gif", "pdf", "doc", "docx", "xls", "xlsx", "txt", "zip"
     );
 
-    /** 允许上传的 MIME 类型白名单 */
+    // 允许上传的 MIME 类型白名单
     private static final List<String> ALLOWED_CONTENT_TYPES = Arrays.asList(
             "image/jpeg", "image/png", "image/gif", "application/pdf",
             "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -36,9 +36,7 @@ public class FileUploadUtils {
             "text/plain", "application/zip", "application/x-zip-compressed"
     );
 
-    /**
-     * 获取默认上传根目录
-     */
+    // 获取默认上传根目录
     public static String getDefaultBaseDir() {
         return System.getProperty("user.dir") + File.separator + Constants.UPLOAD_PATH;
     }
@@ -54,9 +52,7 @@ public class FileUploadUtils {
         return uploadWithMeta(file).url();
     }
 
-    /**
-     * 上传文件并返回完整元数据。
-     */
+    // 上传文件并返回完整元数据。
     public static UploadResult uploadWithMeta(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("上传文件不能为空");
