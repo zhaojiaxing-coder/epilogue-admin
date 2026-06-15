@@ -50,6 +50,30 @@ const routes = [
         name: 'Profile',
         component: () => import('@/views/profile/ProfileView.vue'),
         meta: { title: '个人中心', icon: 'User' }
+      },
+      {
+        path: 'operation-log',
+        name: 'OperationLog',
+        component: () => import('@/views/system/OperationLogView.vue'),
+        meta: { title: '操作日志', icon: 'Document' }
+      },
+      {
+        path: 'file',
+        name: 'FileManager',
+        component: () => import('@/views/system/FileManagerView.vue'),
+        meta: { title: '文件管理', icon: 'Folder' }
+      },
+      {
+        path: 'dict',
+        name: 'Dict',
+        component: () => import('@/views/system/DictView.vue'),
+        meta: { title: '字典管理', icon: 'Collection' }
+      },
+      {
+        path: 'config',
+        name: 'Config',
+        component: () => import('@/views/system/ConfigView.vue'),
+        meta: { title: '参数配置', icon: 'Setting' }
       }
     ]
   },

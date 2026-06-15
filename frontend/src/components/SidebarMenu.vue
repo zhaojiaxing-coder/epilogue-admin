@@ -34,40 +34,43 @@
       router
       class="sidebar-menu__el"
     >
-      <el-menu-item index="/dashboard">
-        <el-icon><Odometer /></el-icon>
-        <template #title>系统首页</template>
-      </el-menu-item>
-
-      <el-menu-item index="/table">
-        <el-icon><List /></el-icon>
-        <template #title>数据列表</template>
-      </el-menu-item>
-
-      <el-menu-item index="/form">
-        <el-icon><Edit /></el-icon>
-        <template #title>表单页面</template>
-      </el-menu-item>
-
-      <el-menu-item index="/profile">
-        <el-icon><User /></el-icon>
-        <template #title>个人中心</template>
+      <el-menu-item v-for="menu in visibleMenus" :key="menu.id || menu.path" :index="menu.path">
+        <el-icon><component :is="iconMap[menu.icon] || iconMap.Menu" /></el-icon>
+        <template #title>{{ menu.title }}</template>
       </el-menu-item>
     </el-menu>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
-import { Odometer, List, Edit, User } from '@element-plus/icons-vue'
+import { Collection, Document, Edit, Folder, List, Menu, Odometer, Setting, User } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const appStore = useAppStore()
 
+const iconMap = { Collection, Document, Edit, Folder, List, Menu, Odometer, Setting, User }
+
+const fallbackMenus = [
+  { id: 1, title: '系统首页', path: '/dashboard', icon: 'Odometer', hidden: false },
+  { id: 2, title: '数据列表', path: '/table', icon: 'List', hidden: false },
+  { id: 3, title: '表单页面', path: '/form', icon: 'Edit', hidden: false },
+  { id: 4, title: '个人中心', path: '/profile', icon: 'User', hidden: false }
+]
+
+const visibleMenus = computed(() => {
+  const menus = appStore.menus.length ? appStore.menus : fallbackMenus
+  return menus.filter(menu => !menu.hidden)
+})
+
 // 当前激活的菜单项
 const activeMenu = computed(() => route.path)
+
+onMounted(() => {
+  appStore.fetchMenus().catch(() => {})
+})
 </script>
 
 <style lang="scss" scoped>

@@ -1,0 +1,244 @@
+<template>
+  <div class="page-container system-page">
+    <section class="system-hero">
+      <div>
+        <p class="system-hero__eyebrow">Audit trail</p>
+        <h1>操作日志</h1>
+        <p>记录关键请求的操作者、入口、耗时和结果，便于答辩时说明系统审计能力。</p>
+      </div>
+      <el-button type="danger" plain @click="handleClean">清空日志</el-button>
+    </section>
+
+    <el-card class="glass-card system-card">
+      <div class="filter-strip">
+        <el-input
+          v-model="query.keyword"
+          placeholder="搜索模块、地址或操作人"
+          clearable
+          class="filter-item filter-item--wide"
+          @keyup.enter="handleSearch"
+        />
+        <el-select v-model="query.businessType" placeholder="业务类型" clearable class="filter-item">
+          <el-option label="查询" value="QUERY" />
+          <el-option label="新增" value="CREATE" />
+          <el-option label="修改" value="UPDATE" />
+          <el-option label="删除" value="DELETE" />
+          <el-option label="上传" value="UPLOAD" />
+          <el-option label="登录" value="LOGIN" />
+          <el-option label="登出" value="LOGOUT" />
+        </el-select>
+        <el-select v-model="query.status" placeholder="执行状态" clearable class="filter-item">
+          <el-option label="成功" value="0" />
+          <el-option label="失败" value="1" />
+        </el-select>
+        <div class="filter-actions">
+          <el-button type="primary" @click="handleSearch">查询</el-button>
+          <el-button @click="handleReset">重置</el-button>
+        </div>
+      </div>
+
+      <el-table v-loading="loading" :data="rows" stripe border empty-text="暂无操作日志">
+        <el-table-column prop="title" label="模块" width="120" />
+        <el-table-column label="类型" width="96">
+          <template #default="{ row }">
+            <el-tag effect="plain" :type="businessTypeTag(row.businessType)">{{ businessTypeText(row.businessType) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="requestMethod" label="方法" width="86" />
+        <el-table-column prop="requestUri" label="请求地址" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="operatorName" label="操作人" width="120" />
+        <el-table-column prop="operatorIp" label="IP" width="140" />
+        <el-table-column label="耗时" width="110">
+          <template #default="{ row }">{{ row.costTime }} ms</template>
+        </el-table-column>
+        <el-table-column label="状态" width="90">
+          <template #default="{ row }">
+            <el-tag :type="row.status === '0' ? 'success' : 'danger'">
+              {{ row.status === '0' ? '成功' : '失败' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="时间" width="180" />
+        <el-table-column label="操作" width="100" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-pagination
+        class="pagination"
+        background
+        layout="total, sizes, prev, pager, next"
+        :total="pagination.total"
+        v-model:current-page="pagination.page"
+        v-model:page-size="pagination.size"
+        @current-change="fetchData"
+        @size-change="fetchData"
+      />
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import request from '@/api'
+
+const loading = ref(false)
+const rows = ref([])
+const query = reactive({ keyword: '', businessType: '', status: '' })
+const pagination = reactive({ page: 1, size: 10, total: 0 })
+
+const businessTypeMap = {
+  QUERY: '查询',
+  CREATE: '新增',
+  UPDATE: '修改',
+  DELETE: '删除',
+  CLEAN: '清空',
+  UPLOAD: '上传',
+  LOGIN: '登录',
+  LOGOUT: '登出'
+}
+
+function businessTypeText(type) {
+  return businessTypeMap[type] || type || '其他'
+}
+
+function businessTypeTag(type) {
+  if (['DELETE', 'CLEAN'].includes(type)) return 'danger'
+  if (['CREATE', 'UPLOAD'].includes(type)) return 'success'
+  if (type === 'UPDATE') return 'warning'
+  return 'info'
+}
+
+async function fetchData() {
+  loading.value = true
+  try {
+    const res = await request.get('/system/operation-log/list', {
+      params: { ...query, page: pagination.page, size: pagination.size }
+    })
+    rows.value = res.data.rows || []
+    pagination.total = res.data.total || 0
+  } finally {
+    loading.value = false
+  }
+}
+
+function handleSearch() {
+  pagination.page = 1
+  fetchData()
+}
+
+function handleReset() {
+  Object.assign(query, { keyword: '', businessType: '', status: '' })
+  handleSearch()
+}
+
+function handleDelete(row) {
+  ElMessageBox.confirm('删除后无法在页面中恢复，确定继续吗？', '删除日志', { type: 'warning' })
+    .then(async () => {
+      await request.delete(`/system/operation-log/${row.id}`)
+      ElMessage.success('日志已删除')
+      fetchData()
+    })
+    .catch(() => {})
+}
+
+function handleClean() {
+  ElMessageBox.confirm('这会清空所有审计记录，请确认已完成备份。', '清空日志', { type: 'warning' })
+    .then(async () => {
+      await request.delete('/system/operation-log/clean')
+      ElMessage.success('日志已清空')
+      fetchData()
+    })
+    .catch(() => {})
+}
+
+onMounted(fetchData)
+</script>
+
+<style lang="scss" scoped>
+.system-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.system-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(91, 141, 239, 0.12), rgba(123, 165, 245, 0.03)),
+    repeating-linear-gradient(90deg, rgba(91, 141, 239, 0.12) 0 1px, transparent 1px 18px),
+    #fff;
+  border: 1px solid rgba(91, 141, 239, 0.14);
+
+  h1 {
+    margin: 4px 0 6px;
+    font-size: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  p {
+    color: var(--color-text-secondary);
+  }
+}
+
+.system-hero__eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.system-card {
+  :deep(.el-card__body) {
+    padding: 20px;
+  }
+}
+
+.filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-item {
+  width: 150px;
+}
+
+.filter-item--wide {
+  width: 260px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .system-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-item,
+  .filter-item--wide,
+  .filter-actions {
+    width: 100%;
+  }
+}
+</style>

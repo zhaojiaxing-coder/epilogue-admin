@@ -3,6 +3,7 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import request from '@/api'
 
 // 主题色配置表
 const themeConfig = {
@@ -35,6 +36,15 @@ export const useAppStore = defineStore('app', () => {
 
   function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value
+  }
+
+  // ---------- 动态菜单 ----------
+  const menus = ref([])
+
+  async function fetchMenus() {
+    const res = await request.get('/system/menu/routes')
+    menus.value = res.data || []
+    return menus.value
   }
 
   // ---------- 标签页管理 ----------
@@ -121,6 +131,8 @@ export const useAppStore = defineStore('app', () => {
   return {
     sidebarCollapsed,
     toggleSidebar,
+    menus,
+    fetchMenus,
     tabs,
     activeTab,
     addTab,
