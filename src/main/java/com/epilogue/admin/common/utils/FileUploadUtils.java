@@ -18,9 +18,14 @@ import java.util.List;
  */
 public class FileUploadUtils {
 
+    /** 上传结果 */
+    public record UploadResult(String originalName, String fileName, String relativePath,
+                               String url, String extension, String contentType, long fileSize) {
+    }
+
     /** 允许上传的扩展名白名单 */
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
-            "jpg", "jpeg", "png", "gif", "pdf", "doc", "docx", "xls", "xlsx", "txt"
+            "jpg", "jpeg", "png", "gif", "pdf", "doc", "docx", "xls", "xlsx", "txt", "zip"
     );
 
     /** 允许上传的 MIME 类型白名单 */
@@ -28,7 +33,7 @@ public class FileUploadUtils {
             "image/jpeg", "image/png", "image/gif", "application/pdf",
             "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "text/plain"
+            "text/plain", "application/zip", "application/x-zip-compressed"
     );
 
     /**
@@ -46,6 +51,13 @@ public class FileUploadUtils {
      * @throws IOException IO 异常
      */
     public static String upload(MultipartFile file) throws IOException {
+        return uploadWithMeta(file).url();
+    }
+
+    /**
+     * 上传文件并返回完整元数据。
+     */
+    public static UploadResult uploadWithMeta(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("上传文件不能为空");
         }
@@ -82,6 +94,8 @@ public class FileUploadUtils {
         FileUtil.mkParentDirs(dest);
         file.transferTo(dest);
 
-        return relativePath;
+        String url = Constants.RESOURCE_PREFIX + "/" + relativePath;
+        return new UploadResult(originalFilename, newFileName, relativePath, url,
+                extension.toLowerCase(), contentType, file.getSize());
     }
 }

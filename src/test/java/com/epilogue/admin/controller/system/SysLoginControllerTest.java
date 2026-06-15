@@ -3,6 +3,7 @@ package com.epilogue.admin.controller.system;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.dto.LoginBody;
 import com.epilogue.admin.entity.SysUser;
+import com.epilogue.admin.mapper.SysOperationLogMapper;
 import com.epilogue.admin.security.service.TokenService;
 import com.epilogue.admin.service.system.ISysUserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,6 +44,9 @@ class SysLoginControllerTest {
 
     @MockBean
     private TokenService tokenService;
+
+    @MockBean
+    private SysOperationLogMapper operationLogMapper;
 
     private SysUser mockUser;
 

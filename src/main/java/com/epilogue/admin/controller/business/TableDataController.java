@@ -3,6 +3,7 @@ package com.epilogue.admin.controller.business;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.core.domain.BaseController;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
@@ -36,6 +37,7 @@ public class TableDataController extends BaseController {
      * 分页列表查询（支持关键词、分类、状态筛选）
      */
     @Operation(summary = "分页列表查询")
+    @OperationLog(title = "数据管理", businessType = "QUERY")
     @GetMapping("/list")
     public AjaxResult list(TableDataQuery query) {
         LambdaQueryWrapper<TableData> wrapper = new LambdaQueryWrapper<>();
@@ -69,6 +71,7 @@ public class TableDataController extends BaseController {
      * 根据 ID 查询单条记录
      */
     @Operation(summary = "查询单条记录")
+    @OperationLog(title = "数据管理", businessType = "QUERY")
     @GetMapping("/{id}")
     public AjaxResult getById(@PathVariable Long id) {
         TableData entity = tableDataService.getById(id);
@@ -82,6 +85,7 @@ public class TableDataController extends BaseController {
      * 新增记录
      */
     @Operation(summary = "新增记录")
+    @OperationLog(title = "数据管理", businessType = "CREATE")
     @PostMapping
     public AjaxResult create(@Valid @RequestBody TableData entity) {
         tableDataService.save(entity);
@@ -92,6 +96,7 @@ public class TableDataController extends BaseController {
      * 编辑记录
      */
     @Operation(summary = "编辑记录")
+    @OperationLog(title = "数据管理", businessType = "UPDATE")
     @PutMapping
     public AjaxResult update(@Valid @RequestBody TableData entity) {
         tableDataService.updateById(entity);
@@ -102,6 +107,7 @@ public class TableDataController extends BaseController {
      * 删除单条记录（逻辑删除）
      */
     @Operation(summary = "删除记录")
+    @OperationLog(title = "数据管理", businessType = "DELETE")
     @DeleteMapping("/{id}")
     public AjaxResult delete(@PathVariable Long id) {
         tableDataService.removeById(id);
@@ -112,6 +118,7 @@ public class TableDataController extends BaseController {
      * 批量删除（逻辑删除）
      */
     @Operation(summary = "批量删除")
+    @OperationLog(title = "数据管理", businessType = "DELETE")
     @DeleteMapping("/batch")
     public AjaxResult batchDelete(@RequestBody List<Long> ids) {
         tableDataService.removeByIds(ids);

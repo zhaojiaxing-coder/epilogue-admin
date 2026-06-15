@@ -1,6 +1,7 @@
 package com.epilogue.admin.controller.system;
 
 import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.dto.LoginBody;
 import com.epilogue.admin.entity.SysUser;
@@ -40,6 +41,7 @@ public class SysLoginController {
      * @return 登录结果，包含 Token 和用户信息
      */
     @Operation(summary = "用户登录")
+    @OperationLog(title = "登录管理", businessType = "LOGIN")
     @PostMapping("/login")
     public AjaxResult login(@Valid @RequestBody LoginBody loginBody) {
         // 校验用户名密码
@@ -79,6 +81,7 @@ public class SysLoginController {
      * @return 登出结果
      */
     @Operation(summary = "用户登出")
+    @OperationLog(title = "登录管理", businessType = "LOGOUT")
     @PostMapping("/logout")
     public AjaxResult logout(HttpServletRequest request) {
         String authHeader = request.getHeader(Constants.HEADER_AUTHORIZATION);
