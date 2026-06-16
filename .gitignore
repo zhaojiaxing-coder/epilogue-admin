@@ -37,4 +37,4 @@ node_modules/
 dist/
 
 ### Mac OS ###
-.DS_Store
+.DS_Storelogs/
