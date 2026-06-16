@@ -16,6 +16,25 @@ export default defineConfig({
       }
     }
   },
+  build: {
+    // Element Plus 是大型组件库，单个 chunk 超过默认 500KB 阈值属于正常情况
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        // 拆分 vendor chunk，将框架与 UI 库分离，便于浏览器缓存
+        manualChunks: {
+          'vendor-vue': ['vue', 'vue-router', 'pinia'],
+          'vendor-element': ['element-plus', '@element-plus/icons-vue']
+        }
+      },
+      // 忽略 @vueuse/core（Element Plus 依赖）中 Rollup 无法解析的 PURE 注释 warning
+      onwarn(warning, warn) {
+        if (warning.code === 'THIS_IS_UNDEFINED') return
+        if (warning.message && warning.message.includes('@vueuse/core')) return
+        warn(warning)
+      }
+    }
+  },
   server: {
     port: 5173,
     open: true,
