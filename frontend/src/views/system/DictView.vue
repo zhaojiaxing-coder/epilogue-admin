@@ -126,6 +126,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
+import { useDebounce } from '@/composables/useDebounce'
 
 const loading = ref(false)
 const types = ref([])
@@ -138,11 +139,14 @@ const pagination = reactive({ page: 1, size: 10, total: 0 })
 const typeForm = reactive({ id: null, dictName: '', dictType: '', remark: '', status: '0' })
 const dataForm = reactive({ id: null, dictType: '', label: '', value: '', sort: 0, status: '0' })
 
+const keywordRef = ref('')
+const debouncedKeyword = useDebounce(keywordRef, 300)
+
 async function fetchTypes() {
   loading.value = true
   try {
     const res = await request.get('/system/dict/type/list', {
-      params: { ...query, page: pagination.page, size: pagination.size }
+      params: { keyword: debouncedKeyword.value || undefined, page: pagination.page, size: pagination.size }
     })
     types.value = res.data.rows || []
     pagination.total = res.data.total || 0
@@ -162,6 +166,7 @@ async function fetchDataRows() {
 }
 
 function handleSearch() {
+  keywordRef.value = query.keyword
   pagination.page = 1
   fetchTypes()
 }

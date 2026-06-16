@@ -169,6 +169,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
+import { useDebounce } from '@/composables/useDebounce'
 
 // ---------- 搜索表单 ----------
 const searchForm = reactive({
@@ -177,6 +178,10 @@ const searchForm = reactive({
   dateRange: null,
   status: ''
 })
+
+// 防抖关键词，避免频繁请求
+const keywordRef = ref('')
+const debouncedKeyword = useDebounce(keywordRef, 300)
 
 // ---------- 表格数据 ----------
 const tableLoading = ref(false)
@@ -192,7 +197,7 @@ async function fetchData() {
     const params = {
       page: pagination.page,
       size: pagination.size,
-      keyword: searchForm.keyword || undefined,
+      keyword: debouncedKeyword.value || undefined,
       category: searchForm.category || undefined,
       status: searchForm.status || undefined
     }
@@ -208,6 +213,7 @@ async function fetchData() {
 
 // 搜索
 function handleSearch() {
+  keywordRef.value = searchForm.keyword
   pagination.page = 1
   fetchData()
 }

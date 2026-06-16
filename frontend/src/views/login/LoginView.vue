@@ -104,7 +104,7 @@
         <!-- 提示信息 -->
         <div class="login-tip">
           <el-alert
-            title="演示账号：admin / admin123"
+            title="请输入您的账号和密码登录系统"
             type="info"
             :closable="false"
             show-icon
@@ -130,8 +130,8 @@ const loading = ref(false)
 
 // 表单数据
 const form = reactive({
-  username: 'admin',
-  password: 'admin123',
+  username: '',
+  password: '',
   remember: false
 })
 

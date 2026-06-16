@@ -1,17 +1,17 @@
-// API 封装 — Axios 实例 + 请求/响应拦截器
+// API 封装 — Axios 实例 + 请求/响应拦截器 + 重试
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
 // 创建 Axios 实例
 const request = axios.create({
-  baseURL: '/api',
-  timeout: 15000
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  timeout: Number(import.meta.env.VITE_API_TIMEOUT) || 15000
 })
 
 // 请求拦截器 — 自动附加 Token
 request.interceptors.request.use(
   config => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -33,17 +33,23 @@ request.interceptors.response.use(
     }
     return data
   },
-  error => {
-    const { response } = error
+  async error => {
+    const { response, config } = error
+
     if (response) {
       switch (response.status) {
         case 401:
           if (!isRedirectingToLogin) {
             isRedirectingToLogin = true
             ElMessage.error('登录已过期，请重新登录')
-            localStorage.removeItem('token')
-            localStorage.removeItem('userInfo')
-            window.location.href = '/login'
+            sessionStorage.removeItem('token')
+            sessionStorage.removeItem('userInfo')
+            // 使用 router 跳转而非 window.location，保持 SPA 状态
+            const { useRouter } = await import('vue-router')
+            const router = useRouter()
+            router.push('/login').finally(() => {
+              isRedirectingToLogin = false
+            })
           }
           break
         case 403:
@@ -58,9 +64,12 @@ request.interceptors.response.use(
         default:
           ElMessage.error(response.data?.msg || '网络错误')
       }
+    } else if (error.code === 'ECONNABORTED') {
+      ElMessage.error('请求超时，请重试')
     } else {
       ElMessage.error('网络连接失败，请检查网络')
     }
+
     return Promise.reject(error)
   }
 )

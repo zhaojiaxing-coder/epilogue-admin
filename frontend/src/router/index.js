@@ -4,7 +4,12 @@
  */
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import MainLayout from '@/layout/MainLayout.vue'
+import NProgress from 'nprogress'
+import 'nprogress/nprogress.css'
+
+NProgress.configure({ showSpinner: false })
+
+const appTitle = import.meta.env.VITE_APP_TITLE || '毕业设计系统'
 
 const routes = [
   {
@@ -19,7 +24,7 @@ const routes = [
   },
   {
     path: '/',
-    component: MainLayout,
+    component: () => import('@/layout/MainLayout.vue'),
     children: [
       {
         path: 'dashboard',
@@ -97,27 +102,31 @@ const router = createRouter({
 
 // 路由守卫
 router.beforeEach((to, from, next) => {
+  NProgress.start()
+
   // 设置页面标题
-  document.title = to.meta.title ? `${to.meta.title} - 通用后台管理系统` : '通用后台管理系统'
+  document.title = to.meta.title ? `${to.meta.title} - ${appTitle}` : appTitle
 
   const userStore = useUserStore()
 
   // 已登录用户访问登录页 → 重定向到首页
   if (to.path === '/login' && userStore.isLoggedIn) {
+    NProgress.done()
     return next('/dashboard')
   }
 
   // 未登录用户访问需要认证的页面 → 跳转登录页
   if (!to.meta.noAuth && !userStore.isLoggedIn) {
+    NProgress.done()
     return next('/login')
   }
 
   next()
 })
 
-// 路由后置守卫：确保每次导航后重置滚动位置
+// 路由后置守卫
 router.afterEach(() => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  NProgress.done()
 })
 
 export default router

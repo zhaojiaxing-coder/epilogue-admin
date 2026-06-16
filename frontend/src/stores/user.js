@@ -5,8 +5,9 @@ import request from '@/api'
 
 export const useUserStore = defineStore('user', () => {
   // ---------- 状态 ----------
-  const token = ref(localStorage.getItem('token') || '')
-  const userInfo = ref(JSON.parse(localStorage.getItem('userInfo') || 'null'))
+  // 使用 sessionStorage 替代 localStorage，降低 XSS 风险
+  const token = ref(sessionStorage.getItem('token') || '')
+  const userInfo = ref(JSON.parse(sessionStorage.getItem('userInfo') || 'null'))
 
   // ---------- 计算属性 ----------
   const isLoggedIn = computed(() => !!token.value)
@@ -17,8 +18,8 @@ export const useUserStore = defineStore('user', () => {
     const { token: newToken, userInfo: newUserInfo } = res.data
     token.value = newToken
     userInfo.value = newUserInfo
-    localStorage.setItem('token', newToken)
-    localStorage.setItem('userInfo', JSON.stringify(newUserInfo))
+    sessionStorage.setItem('token', newToken)
+    sessionStorage.setItem('userInfo', JSON.stringify(newUserInfo))
     return newUserInfo
   }
 
@@ -31,14 +32,14 @@ export const useUserStore = defineStore('user', () => {
     }
     token.value = ''
     userInfo.value = null
-    localStorage.removeItem('token')
-    localStorage.removeItem('userInfo')
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('userInfo')
   }
 
   // ---------- 更新用户信息 ----------
   function updateUserInfo(info) {
     userInfo.value = { ...userInfo.value, ...info }
-    localStorage.setItem('userInfo', JSON.stringify(userInfo.value))
+    sessionStorage.setItem('userInfo', JSON.stringify(userInfo.value))
   }
 
   return {
