@@ -1,56 +1,23 @@
 package com.epilogue.admin.context.system.application;
 
 import com.epilogue.admin.context.system.domain.model.Config;
-import com.epilogue.admin.context.system.domain.model.Config.ConfigId;
-import com.epilogue.admin.context.system.domain.repository.ConfigRepository;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 /**
- * 参数配置应用服务
+ * 参数配置应用服务接口
  *
  * @author epilogue
  */
-@Service
-public class ConfigApplicationService {
+public interface ConfigApplicationService {
 
-    private final ConfigRepository configRepository;
+    List<Config> listAll();
 
-    public ConfigApplicationService(ConfigRepository configRepository) {
-        this.configRepository = configRepository;
-    }
+    String getValueByKey(String configKey);
 
-    @Cacheable(value = "configs", key = "'all'")
-    public List<Config> listAll() {
-        return configRepository.findAll();
-    }
+    void create(Config config);
 
-    @Cacheable(value = "configs", key = "#configKey")
-    public String getValueByKey(String configKey) {
-        return configRepository.findByKey(configKey)
-                .map(Config::getConfigValue)
-                .orElse(null);
-    }
+    void update(Config config);
 
-    @Transactional
-    @CacheEvict(value = "configs", allEntries = true)
-    public void create(Config config) {
-        configRepository.save(config);
-    }
-
-    @Transactional
-    @CacheEvict(value = "configs", allEntries = true)
-    public void update(Config config) {
-        configRepository.save(config);
-    }
-
-    @Transactional
-    @CacheEvict(value = "configs", allEntries = true)
-    public void delete(Long id) {
-        configRepository.deleteById(ConfigId.of(id));
-    }
+    void delete(Long id);
 }
