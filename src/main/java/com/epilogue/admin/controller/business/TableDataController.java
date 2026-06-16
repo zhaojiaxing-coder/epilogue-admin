@@ -1,15 +1,13 @@
 package com.epilogue.admin.controller.business;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.core.domain.BaseController;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.context.content.application.TableDataApplicationService;
+import com.epilogue.admin.context.content.domain.model.TableData;
 import com.epilogue.admin.dto.TableDataQuery;
-import com.epilogue.admin.entity.TableData;
-import com.epilogue.admin.service.business.ITableDataService;
 import com.epilogue.admin.vo.TableDataVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,32 +29,17 @@ import java.util.stream.Collectors;
 public class TableDataController extends BaseController {
 
     @Autowired
-    private ITableDataService tableDataService;
+    private TableDataApplicationService tableDataApplicationService;
 
     // 分页列表查询（支持关键词、分类、状态筛选）
     @Operation(summary = "分页列表查询")
     @OperationLog(title = "数据管理", businessType = "QUERY")
     @GetMapping("/list")
     public AjaxResult list(TableDataQuery query) {
-        LambdaQueryWrapper<TableData> wrapper = new LambdaQueryWrapper<>();
-        // 关键词模糊搜索
-        if (query.getKeyword() != null && !query.getKeyword().isEmpty()) {
-            wrapper.like(TableData::getName, query.getKeyword());
-        }
-        // 分类精确筛选
-        if (query.getCategory() != null && !query.getCategory().isEmpty()) {
-            wrapper.eq(TableData::getCategory, query.getCategory());
-        }
-        // 状态精确筛选
-        if (query.getStatus() != null && !query.getStatus().isEmpty()) {
-            wrapper.eq(TableData::getStatus, query.getStatus());
-        }
-        wrapper.orderByDesc(TableData::getCreateTime);
+        IPage<TableData> page = tableDataApplicationService.listPage(
+                query.getPage(), query.getSize(),
+                query.getKeyword(), query.getCategory(), query.getStatus());
 
-        IPage<TableData> page = tableDataService.page(
-                new Page<>(query.getPage(), query.getSize()), wrapper);
-
-        // 转换为前端兼容的 VO
         List<TableDataVo> voList = page.getRecords().stream()
                 .map(this::toVo)
                 .collect(Collectors.toList());
@@ -70,7 +53,7 @@ public class TableDataController extends BaseController {
     @OperationLog(title = "数据管理", businessType = "QUERY")
     @GetMapping("/{id}")
     public AjaxResult getById(@PathVariable Long id) {
-        TableData entity = tableDataService.getById(id);
+        TableData entity = tableDataApplicationService.getById(id);
         if (entity == null) {
             return AjaxResult.error("记录不存在");
         }
@@ -82,7 +65,7 @@ public class TableDataController extends BaseController {
     @OperationLog(title = "数据管理", businessType = "CREATE")
     @PostMapping
     public AjaxResult create(@Valid @RequestBody TableData entity) {
-        tableDataService.save(entity);
+        tableDataApplicationService.create(entity);
         return AjaxResult.success();
     }
 
@@ -91,7 +74,7 @@ public class TableDataController extends BaseController {
     @OperationLog(title = "数据管理", businessType = "UPDATE")
     @PutMapping
     public AjaxResult update(@Valid @RequestBody TableData entity) {
-        tableDataService.updateById(entity);
+        tableDataApplicationService.update(entity);
         return AjaxResult.success();
     }
 
@@ -100,7 +83,7 @@ public class TableDataController extends BaseController {
     @OperationLog(title = "数据管理", businessType = "DELETE")
     @DeleteMapping("/{id}")
     public AjaxResult delete(@PathVariable Long id) {
-        tableDataService.removeById(id);
+        tableDataApplicationService.delete(id);
         return AjaxResult.success();
     }
 
@@ -109,7 +92,9 @@ public class TableDataController extends BaseController {
     @OperationLog(title = "数据管理", businessType = "DELETE")
     @DeleteMapping("/batch")
     public AjaxResult batchDelete(@RequestBody List<Long> ids) {
-        tableDataService.removeByIds(ids);
+        for (Long id : ids) {
+            tableDataApplicationService.delete(id);
+        }
         return AjaxResult.success();
     }
 
@@ -121,7 +106,7 @@ public class TableDataController extends BaseController {
             default -> "";
         };
         return TableDataVo.builder()
-                .id(entity.getId())
+                .id(entity.getId() != null ? entity.getId().toLong() : null)
                 .name(entity.getName())
                 .category(entity.getCategory())
                 .amount(entity.getAmount() != null ? "¥" + entity.getAmount().toString() : "¥0")

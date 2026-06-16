@@ -12,15 +12,33 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  */
 public class ServletUtils {
 
-    // 获取当前 HttpServletRequest，非 Web 线程返回 null
     public static HttpServletRequest getRequest() {
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         return attrs != null ? attrs.getRequest() : null;
     }
 
-    // 获取当前 HttpServletResponse，非 Web 线程返回 null
     public static HttpServletResponse getResponse() {
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         return attrs != null ? attrs.getResponse() : null;
+    }
+
+    /**
+     * 从 HttpServletRequest 提取客户端真实 IP
+     */
+    public static String getClientIp(HttpServletRequest request) {
+        if (request == null) {
+            return "unknown";
+        }
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isBlank() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("X-Real-IP");
+        }
+        if (ip == null || ip.isBlank() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getRemoteAddr();
+        }
+        if (ip != null && ip.contains(",")) {
+            ip = ip.split(",")[0].trim();
+        }
+        return ip;
     }
 }

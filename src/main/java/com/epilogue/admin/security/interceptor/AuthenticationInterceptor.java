@@ -2,7 +2,7 @@ package com.epilogue.admin.security.interceptor;
 
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.core.domain.AjaxResult;
-import com.epilogue.admin.entity.SysUser;
+import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.security.context.AuthenticationContextHolder;
 import com.epilogue.admin.security.service.TokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+
+import java.util.Optional;
 
 /**
  * 认证拦截器，校验每个请求的 Bearer Token。
@@ -40,16 +42,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             return false;
         }
 
-        SysUser user = tokenService.getUserByToken(token);
-        if (user == null) {
+        Optional<User> userOpt = tokenService.validateToken(token);
+        if (userOpt.isEmpty()) {
             writeJsonResponse(response, 401, AjaxResult.error(401, "Token 无效或已过期"));
             return false;
         }
 
-        // 将用户信息存入 ThreadLocal，供后续业务使用
-        AuthenticationContextHolder.setContext(user);
-
-        // 刷新 Token 有效期（若依标准做法：每次请求自动续期）
+        AuthenticationContextHolder.setContext(userOpt.get());
         tokenService.refreshToken(token);
 
         return true;
@@ -58,7 +57,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
                                 Object handler, Exception ex) {
-        // 请求结束后清除 ThreadLocal，防止内存泄漏
         AuthenticationContextHolder.clearContext();
     }
 

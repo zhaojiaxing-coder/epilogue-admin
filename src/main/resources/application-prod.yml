@@ -44,3 +44,10 @@ management:
 cors:
   allowed-origins:
     - ${CORS_ORIGINS:https://your-domain.com}
+
+# 生产环境开启 RocketMQ
+rocketmq:
+  enabled: true
+  name-server: ${ROCKETMQ_NAME_SERVER}
+  producer:
+    group: epilogue-producer

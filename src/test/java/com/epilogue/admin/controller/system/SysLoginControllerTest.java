@@ -1,11 +1,12 @@
 package com.epilogue.admin.controller.system;
 
 import com.epilogue.admin.common.core.domain.AjaxResult;
-import com.epilogue.admin.dto.LoginBody;
-import com.epilogue.admin.entity.SysUser;
-import com.epilogue.admin.mapper.SysOperationLogMapper;
-import com.epilogue.admin.security.service.TokenService;
-import com.epilogue.admin.service.system.ISysUserService;
+import com.epilogue.admin.context.auth.application.AuthApplicationService;
+import com.epilogue.admin.context.auth.application.command.LoginCommand;
+import com.epilogue.admin.context.auth.application.query.UserProfileQuery;
+import com.epilogue.admin.context.auth.domain.model.User;
+import com.epilogue.admin.context.auth.domain.model.UserId;
+import com.epilogue.admin.context.auth.domain.model.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,8 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * 登录接口测试
+ * 登录接口测试 — 使用 DDD AuthApplicationService
  *
  * @author epilogue
  */
@@ -39,41 +40,32 @@ class SysLoginControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
-    private ISysUserService sysUserService;
+    @MockitoBean
+    private AuthApplicationService authApplicationService;
 
-    @MockBean
-    private TokenService tokenService;
-
-    @MockBean
-    private SysOperationLogMapper operationLogMapper;
-
-    private SysUser mockUser;
+    private AuthApplicationService.LoginResult mockLoginResult;
 
     @BeforeEach
     void setUp() {
-        mockUser = new SysUser();
-        mockUser.setId(1L);
-        mockUser.setUsername("admin");
-        mockUser.setNickname("系统管理员");
-        mockUser.setEmail("admin@example.com");
-        mockUser.setPhone("13800000000");
-        mockUser.setStatus("0");
+        User user = User.create("admin", "$2a$10$encoded", "系统管理员");
+        user.setId(UserId.of(1L));
+        user.setEmail("admin@example.com");
+        user.setPhone("13800000000");
+        UserProfileQuery profile = new UserProfileQuery(user);
+        mockLoginResult = new AuthApplicationService.LoginResult("test-token-uuid", profile);
     }
 
     @Test
     @DisplayName("登录成功 — 正确的用户名和密码")
     void loginSuccess() throws Exception {
-        LoginBody loginBody = new LoginBody();
-        loginBody.setUsername("admin");
-        loginBody.setPassword("admin123");
+        LoginCommand command = new LoginCommand("admin", "admin123");
 
-        when(sysUserService.login("admin", "admin123")).thenReturn(mockUser);
-        when(tokenService.createToken(any(SysUser.class))).thenReturn("test-token-uuid");
+        when(authApplicationService.login(any(LoginCommand.class), anyString()))
+                .thenReturn(mockLoginResult);
 
         mockMvc.perform(post("/api/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginBody)))
+                        .content(objectMapper.writeValueAsString(command)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.token").value("test-token-uuid"))
@@ -84,15 +76,14 @@ class SysLoginControllerTest {
     @Test
     @DisplayName("登录失败 — 错误的密码")
     void loginFailWrongPassword() throws Exception {
-        LoginBody loginBody = new LoginBody();
-        loginBody.setUsername("admin");
-        loginBody.setPassword("wrong");
+        LoginCommand command = new LoginCommand("admin", "wrong");
 
-        when(sysUserService.login("admin", "wrong")).thenReturn(null);
+        when(authApplicationService.login(any(LoginCommand.class), anyString()))
+                .thenThrow(new IllegalArgumentException("用户名或密码错误"));
 
         mockMvc.perform(post("/api/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginBody)))
+                        .content(objectMapper.writeValueAsString(command)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500))
                 .andExpect(jsonPath("$.msg").value("用户名或密码错误"));
@@ -101,13 +92,11 @@ class SysLoginControllerTest {
     @Test
     @DisplayName("登录失败 — 用户名为空")
     void loginFailEmptyUsername() throws Exception {
-        LoginBody loginBody = new LoginBody();
-        loginBody.setUsername("");
-        loginBody.setPassword("admin123");
+        LoginCommand command = new LoginCommand("", "admin123");
 
         mockMvc.perform(post("/api/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginBody)))
+                        .content(objectMapper.writeValueAsString(command)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500));
     }

@@ -1,8 +1,8 @@
 package com.epilogue.admin.common.aspect;
 
 import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.entity.SysOperationLog;
-import com.epilogue.admin.entity.SysUser;
 import com.epilogue.admin.service.system.ISysOperationLogService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -62,7 +62,7 @@ public class OperationLogAsyncWriter {
 
     private String getOperatorName() {
         try {
-            SysUser user = SecurityUtils.getLoginUser();
+            User user = SecurityUtils.getLoginUser();
             return user == null ? "anonymous" : user.getUsername();
         } catch (Exception e) {
             return "anonymous";

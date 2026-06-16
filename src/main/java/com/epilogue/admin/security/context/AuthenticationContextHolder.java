@@ -1,6 +1,6 @@
 package com.epilogue.admin.security.context;
 
-import com.epilogue.admin.entity.SysUser;
+import com.epilogue.admin.context.auth.domain.model.User;
 
 /**
  * 认证用户上下文，基于 ThreadLocal 存储当前请求的登录用户信息。
@@ -10,19 +10,26 @@ import com.epilogue.admin.entity.SysUser;
  */
 public class AuthenticationContextHolder {
 
-    private static final ThreadLocal<SysUser> CONTEXT = new ThreadLocal<>();
+    private static final ThreadLocal<User> CONTEXT = new ThreadLocal<>();
 
-    // 设置当前用户
-    public static void setContext(SysUser user) {
+    public static void setContext(User user) {
         CONTEXT.set(user);
     }
 
-    // 获取当前用户
-    public static SysUser getContext() {
+    public static User getContext() {
         return CONTEXT.get();
     }
 
-    // 清除当前用户（防止内存泄漏）
+    public static String getCurrentUsername() {
+        User user = CONTEXT.get();
+        return user != null ? user.getUsername() : null;
+    }
+
+    public static Long getCurrentUserId() {
+        User user = CONTEXT.get();
+        return user != null && user.getId() != null ? user.getId().toLong() : null;
+    }
+
     public static void clearContext() {
         CONTEXT.remove();
     }
