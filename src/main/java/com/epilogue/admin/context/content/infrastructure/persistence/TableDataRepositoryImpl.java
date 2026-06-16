@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.context.content.domain.model.TableData;
-import com.epilogue.admin.context.content.domain.model.TableData.TableDataId;
 import com.epilogue.admin.context.content.domain.repository.TableDataRepository;
 import com.epilogue.admin.context.content.infrastructure.persistence.mapper.TableDataPOMapper;
 import org.springframework.stereotype.Repository;
@@ -21,8 +20,8 @@ public class TableDataRepositoryImpl implements TableDataRepository {
     public TableDataRepositoryImpl(TableDataPOMapper mapper) { this.mapper = mapper; }
 
     @Override
-    public Optional<TableData> findById(TableDataId id) {
-        return Optional.ofNullable(mapper.selectById(id.toLong())).map(this::toDomain);
+    public Optional<TableData> findById(Long id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
     }
 
     @Override
@@ -51,7 +50,7 @@ public class TableDataRepositoryImpl implements TableDataRepository {
     @Override
     public void save(TableData data) {
         TableDataPO po = toPO(data);
-        if (data.getId() != null && mapper.selectById(data.getId().toLong()) != null) {
+        if (data.getId() != null && mapper.selectById(data.getId()) != null) {
             mapper.updateById(po);
         } else {
             mapper.insert(po);
@@ -59,11 +58,11 @@ public class TableDataRepositoryImpl implements TableDataRepository {
     }
 
     @Override
-    public void deleteById(TableDataId id) { mapper.deleteById(id.toLong()); }
+    public void deleteById(Long id) { mapper.deleteById(id); }
 
     private TableData toDomain(TableDataPO po) {
         TableData d = new TableData();
-        d.setId(TableDataId.of(po.getId()));
+        d.setId(po.getId());
         d.setName(po.getName());
         d.setCategory(po.getCategory());
         d.setAmount(po.getAmount());
@@ -76,7 +75,7 @@ public class TableDataRepositoryImpl implements TableDataRepository {
 
     private TableDataPO toPO(TableData d) {
         TableDataPO po = new TableDataPO();
-        if (d.getId() != null) po.setId(d.getId().toLong());
+        if (d.getId() != null) po.setId(d.getId());
         po.setName(d.getName());
         po.setCategory(d.getCategory());
         po.setAmount(d.getAmount());

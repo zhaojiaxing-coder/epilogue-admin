@@ -2,7 +2,6 @@ package com.epilogue.admin.context.system.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.epilogue.admin.context.system.domain.model.Config;
-import com.epilogue.admin.context.system.domain.model.Config.ConfigId;
 import com.epilogue.admin.context.system.domain.repository.ConfigRepository;
 import com.epilogue.admin.context.system.infrastructure.persistence.mapper.ConfigPOMapper;
 import org.springframework.stereotype.Repository;
@@ -19,8 +18,8 @@ public class ConfigRepositoryImpl implements ConfigRepository {
     public ConfigRepositoryImpl(ConfigPOMapper mapper) { this.mapper = mapper; }
 
     @Override
-    public Optional<Config> findById(ConfigId id) {
-        return Optional.ofNullable(mapper.selectById(id.toLong())).map(this::toDomain);
+    public Optional<Config> findById(Long id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
     }
 
     @Override
@@ -40,7 +39,7 @@ public class ConfigRepositoryImpl implements ConfigRepository {
     @Override
     public void save(Config config) {
         ConfigPO po = toPO(config);
-        if (config.getId() != null && mapper.selectById(config.getId().toLong()) != null) {
+        if (config.getId() != null && mapper.selectById(config.getId()) != null) {
             mapper.updateById(po);
         } else {
             mapper.insert(po);
@@ -48,11 +47,11 @@ public class ConfigRepositoryImpl implements ConfigRepository {
     }
 
     @Override
-    public void deleteById(ConfigId id) { mapper.deleteById(id.toLong()); }
+    public void deleteById(Long id) { mapper.deleteById(id); }
 
     private Config toDomain(ConfigPO po) {
         Config c = new Config();
-        c.setId(ConfigId.of(po.getId()));
+        c.setId(po.getId());
         c.setConfigName(po.getConfigName());
         c.setConfigKey(po.getConfigKey());
         c.setConfigValue(po.getConfigValue());
@@ -65,7 +64,7 @@ public class ConfigRepositoryImpl implements ConfigRepository {
 
     private ConfigPO toPO(Config c) {
         ConfigPO po = new ConfigPO();
-        if (c.getId() != null) po.setId(c.getId().toLong());
+        if (c.getId() != null) po.setId(c.getId());
         po.setConfigName(c.getConfigName());
         po.setConfigKey(c.getConfigKey());
         po.setConfigValue(c.getConfigValue());

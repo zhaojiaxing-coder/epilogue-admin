@@ -2,7 +2,6 @@ package com.epilogue.admin.context.auth.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.epilogue.admin.context.auth.domain.model.User;
-import com.epilogue.admin.context.auth.domain.model.UserId;
 import com.epilogue.admin.context.auth.domain.model.UserStatus;
 import com.epilogue.admin.context.auth.domain.repository.UserRepository;
 import com.epilogue.admin.context.auth.infrastructure.persistence.mapper.UserPOMapper;
@@ -11,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * 用户仓储实现 — 依赖反转：实现领域层定义的接口
+ * 用户仓储实现
  *
  * @author epilogue
  */
@@ -25,8 +24,8 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(UserId id) {
-        UserPO po = userPOMapper.selectById(id.toLong());
+    public Optional<User> findById(Long id) {
+        UserPO po = userPOMapper.selectById(id);
         return Optional.ofNullable(po).map(this::toDomain);
     }
 
@@ -41,7 +40,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public void save(User user) {
         UserPO po = toPO(user);
-        if (user.getId() != null && userPOMapper.selectById(user.getId().toLong()) != null) {
+        if (user.getId() != null && userPOMapper.selectById(user.getId()) != null) {
             userPOMapper.updateById(po);
         } else {
             userPOMapper.insert(po);
@@ -55,11 +54,9 @@ public class UserRepositoryImpl implements UserRepository {
         return userPOMapper.selectCount(wrapper) > 0;
     }
 
-    // ---- PO ↔ Domain 转换 ----
-
     private User toDomain(UserPO po) {
         User user = new User();
-        user.setId(UserId.of(po.getId()));
+        user.setId(po.getId());
         user.setUsername(po.getUsername());
         user.setPassword(po.getPassword());
         user.setNickname(po.getNickname());
@@ -76,7 +73,7 @@ public class UserRepositoryImpl implements UserRepository {
     private UserPO toPO(User user) {
         UserPO po = new UserPO();
         if (user.getId() != null) {
-            po.setId(user.getId().toLong());
+            po.setId(user.getId());
         }
         po.setUsername(user.getUsername());
         po.setPassword(user.getPassword());

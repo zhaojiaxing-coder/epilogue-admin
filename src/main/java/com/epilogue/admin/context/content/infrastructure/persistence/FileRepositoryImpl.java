@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.context.content.domain.model.File;
-import com.epilogue.admin.context.content.domain.model.File.FileId;
 import com.epilogue.admin.context.content.domain.repository.FileRepository;
 import com.epilogue.admin.context.content.infrastructure.persistence.mapper.FilePOMapper;
 import org.springframework.stereotype.Repository;
@@ -21,8 +20,8 @@ public class FileRepositoryImpl implements FileRepository {
     public FileRepositoryImpl(FilePOMapper mapper) { this.mapper = mapper; }
 
     @Override
-    public Optional<File> findById(FileId id) {
-        return Optional.ofNullable(mapper.selectById(id.toLong())).map(this::toDomain);
+    public Optional<File> findById(Long id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
     }
 
     @Override
@@ -45,7 +44,7 @@ public class FileRepositoryImpl implements FileRepository {
     @Override
     public void save(File file) {
         FilePO po = toPO(file);
-        if (file.getId() != null && mapper.selectById(file.getId().toLong()) != null) {
+        if (file.getId() != null && mapper.selectById(file.getId()) != null) {
             mapper.updateById(po);
         } else {
             mapper.insert(po);
@@ -53,11 +52,11 @@ public class FileRepositoryImpl implements FileRepository {
     }
 
     @Override
-    public void deleteById(FileId id) { mapper.deleteById(id.toLong()); }
+    public void deleteById(Long id) { mapper.deleteById(id); }
 
     private File toDomain(FilePO po) {
         File f = new File();
-        f.setId(FileId.of(po.getId()));
+        f.setId(po.getId());
         f.setOriginalName(po.getOriginalName());
         f.setFileName(po.getFileName());
         f.setFilePath(po.getFilePath());
@@ -73,7 +72,7 @@ public class FileRepositoryImpl implements FileRepository {
 
     private FilePO toPO(File f) {
         FilePO po = new FilePO();
-        if (f.getId() != null) po.setId(f.getId().toLong());
+        if (f.getId() != null) po.setId(f.getId());
         po.setOriginalName(f.getOriginalName());
         po.setFileName(f.getFileName());
         po.setFilePath(f.getFilePath());

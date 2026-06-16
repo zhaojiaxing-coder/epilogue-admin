@@ -2,7 +2,6 @@ package com.epilogue.admin.context.system.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.epilogue.admin.context.system.domain.model.DictData;
-import com.epilogue.admin.context.system.domain.model.DictData.DictDataId;
 import com.epilogue.admin.context.system.domain.repository.DictDataRepository;
 import com.epilogue.admin.context.system.infrastructure.persistence.mapper.DictDataPOMapper;
 import org.springframework.stereotype.Repository;
@@ -19,8 +18,8 @@ public class DictDataRepositoryImpl implements DictDataRepository {
     public DictDataRepositoryImpl(DictDataPOMapper mapper) { this.mapper = mapper; }
 
     @Override
-    public Optional<DictData> findById(DictDataId id) {
-        return Optional.ofNullable(mapper.selectById(id.toLong())).map(this::toDomain);
+    public Optional<DictData> findById(Long id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
     }
 
     @Override
@@ -40,7 +39,7 @@ public class DictDataRepositoryImpl implements DictDataRepository {
     @Override
     public void save(DictData dictData) {
         DictDataPO po = toPO(dictData);
-        if (dictData.getId() != null && mapper.selectById(dictData.getId().toLong()) != null) {
+        if (dictData.getId() != null && mapper.selectById(dictData.getId()) != null) {
             mapper.updateById(po);
         } else {
             mapper.insert(po);
@@ -48,11 +47,11 @@ public class DictDataRepositoryImpl implements DictDataRepository {
     }
 
     @Override
-    public void deleteById(DictDataId id) { mapper.deleteById(id.toLong()); }
+    public void deleteById(Long id) { mapper.deleteById(id); }
 
     private DictData toDomain(DictDataPO po) {
         DictData dd = new DictData();
-        dd.setId(DictDataId.of(po.getId()));
+        dd.setId(po.getId());
         dd.setDictType(po.getDictType());
         dd.setLabel(po.getLabel());
         dd.setValue(po.getValue());
@@ -66,7 +65,7 @@ public class DictDataRepositoryImpl implements DictDataRepository {
 
     private DictDataPO toPO(DictData dd) {
         DictDataPO po = new DictDataPO();
-        if (dd.getId() != null) po.setId(dd.getId().toLong());
+        if (dd.getId() != null) po.setId(dd.getId());
         po.setDictType(dd.getDictType());
         po.setLabel(dd.getLabel());
         po.setValue(dd.getValue());

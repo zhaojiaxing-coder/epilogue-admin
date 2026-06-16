@@ -1,7 +1,6 @@
 package com.epilogue.admin.context.content.domain.repository;
 
 import com.epilogue.admin.context.content.domain.model.File;
-import com.epilogue.admin.context.content.domain.model.File.FileId;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,11 +12,11 @@ import java.util.Optional;
  */
 public interface FileRepository {
 
-    Optional<File> findById(FileId id);
+    Optional<File> findById(Long id);
 
     List<File> findAll();
 
     void save(File file);
 
-    void deleteById(FileId id);
+    void deleteById(Long id);
 }

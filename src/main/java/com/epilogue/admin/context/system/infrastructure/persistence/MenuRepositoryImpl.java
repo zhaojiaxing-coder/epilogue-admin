@@ -2,8 +2,7 @@ package com.epilogue.admin.context.system.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.epilogue.admin.context.system.domain.model.Menu;
-import com.epilogue.admin.context.system.domain.model.Menu.MenuId;
-import com.epilogue.admin.context.system.domain.model.Menu.MenuStatus;
+import com.epilogue.admin.context.system.domain.model.MenuStatus;
 import com.epilogue.admin.context.system.domain.repository.MenuRepository;
 import com.epilogue.admin.context.system.infrastructure.persistence.mapper.MenuPOMapper;
 import org.springframework.stereotype.Repository;
@@ -20,8 +19,8 @@ public class MenuRepositoryImpl implements MenuRepository {
     public MenuRepositoryImpl(MenuPOMapper mapper) { this.mapper = mapper; }
 
     @Override
-    public Optional<Menu> findById(MenuId id) {
-        return Optional.ofNullable(mapper.selectById(id.toLong())).map(this::toDomain);
+    public Optional<Menu> findById(Long id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
     }
 
     @Override
@@ -41,7 +40,7 @@ public class MenuRepositoryImpl implements MenuRepository {
     @Override
     public void save(Menu menu) {
         MenuPO po = toPO(menu);
-        if (menu.getId() != null && mapper.selectById(menu.getId().toLong()) != null) {
+        if (menu.getId() != null && mapper.selectById(menu.getId()) != null) {
             mapper.updateById(po);
         } else {
             mapper.insert(po);
@@ -49,12 +48,12 @@ public class MenuRepositoryImpl implements MenuRepository {
     }
 
     @Override
-    public void deleteById(MenuId id) { mapper.deleteById(id.toLong()); }
+    public void deleteById(Long id) { mapper.deleteById(id); }
 
     private Menu toDomain(MenuPO po) {
         Menu m = new Menu();
-        m.setId(MenuId.of(po.getId()));
-        if (po.getParentId() != null) m.setParent(MenuId.of(po.getParentId()));
+        m.setId(po.getId());
+        m.setParentId(po.getParentId());
         m.setTitle(po.getTitle());
         m.setPath(po.getPath());
         m.setComponent(po.getComponent());
@@ -69,8 +68,8 @@ public class MenuRepositoryImpl implements MenuRepository {
 
     private MenuPO toPO(Menu m) {
         MenuPO po = new MenuPO();
-        if (m.getId() != null) po.setId(m.getId().toLong());
-        po.setParentId(m.getParentId() != null ? m.getParentId().toLong() : null);
+        if (m.getId() != null) po.setId(m.getId());
+        po.setParentId(m.getParentId());
         po.setTitle(m.getTitle());
         po.setPath(m.getPath());
         po.setComponent(m.getComponent());

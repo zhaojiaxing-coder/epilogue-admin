@@ -1,7 +1,6 @@
 package com.epilogue.admin.context.system.domain.repository;
 
 import com.epilogue.admin.context.system.domain.model.DictData;
-import com.epilogue.admin.context.system.domain.model.DictData.DictDataId;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +12,7 @@ import java.util.Optional;
  */
 public interface DictDataRepository {
 
-    Optional<DictData> findById(DictDataId id);
+    Optional<DictData> findById(Long id);
 
     List<DictData> findByDictType(String dictType);
 
@@ -21,5 +20,5 @@ public interface DictDataRepository {
 
     void save(DictData dictData);
 
-    void deleteById(DictDataId id);
+    void deleteById(Long id);
 }

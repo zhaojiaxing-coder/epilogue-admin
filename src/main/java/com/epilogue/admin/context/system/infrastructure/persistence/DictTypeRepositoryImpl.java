@@ -2,7 +2,6 @@ package com.epilogue.admin.context.system.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.epilogue.admin.context.system.domain.model.DictType;
-import com.epilogue.admin.context.system.domain.model.DictType.DictTypeId;
 import com.epilogue.admin.context.system.domain.repository.DictTypeRepository;
 import com.epilogue.admin.context.system.infrastructure.persistence.mapper.DictTypePOMapper;
 import org.springframework.stereotype.Repository;
@@ -19,8 +18,8 @@ public class DictTypeRepositoryImpl implements DictTypeRepository {
     public DictTypeRepositoryImpl(DictTypePOMapper mapper) { this.mapper = mapper; }
 
     @Override
-    public Optional<DictType> findById(DictTypeId id) {
-        return Optional.ofNullable(mapper.selectById(id.toLong())).map(this::toDomain);
+    public Optional<DictType> findById(Long id) {
+        return Optional.ofNullable(mapper.selectById(id)).map(this::toDomain);
     }
 
     @Override
@@ -33,7 +32,7 @@ public class DictTypeRepositoryImpl implements DictTypeRepository {
     @Override
     public void save(DictType dictType) {
         DictTypePO po = toPO(dictType);
-        if (dictType.getId() != null && mapper.selectById(dictType.getId().toLong()) != null) {
+        if (dictType.getId() != null && mapper.selectById(dictType.getId()) != null) {
             mapper.updateById(po);
         } else {
             mapper.insert(po);
@@ -41,11 +40,11 @@ public class DictTypeRepositoryImpl implements DictTypeRepository {
     }
 
     @Override
-    public void deleteById(DictTypeId id) { mapper.deleteById(id.toLong()); }
+    public void deleteById(Long id) { mapper.deleteById(id); }
 
     private DictType toDomain(DictTypePO po) {
         DictType dt = new DictType();
-        dt.setId(DictTypeId.of(po.getId()));
+        dt.setId(po.getId());
         dt.setDictName(po.getDictName());
         dt.setDictType(po.getDictType());
         dt.setStatus(po.getStatus());
@@ -57,7 +56,7 @@ public class DictTypeRepositoryImpl implements DictTypeRepository {
 
     private DictTypePO toPO(DictType dt) {
         DictTypePO po = new DictTypePO();
-        if (dt.getId() != null) po.setId(dt.getId().toLong());
+        if (dt.getId() != null) po.setId(dt.getId());
         po.setDictName(dt.getDictName());
         po.setDictType(dt.getDictType());
         po.setStatus(dt.getStatus());

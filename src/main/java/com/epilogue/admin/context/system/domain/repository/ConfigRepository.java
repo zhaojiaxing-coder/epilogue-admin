@@ -1,7 +1,6 @@
 package com.epilogue.admin.context.system.domain.repository;
 
 import com.epilogue.admin.context.system.domain.model.Config;
-import com.epilogue.admin.context.system.domain.model.Config.ConfigId;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +12,7 @@ import java.util.Optional;
  */
 public interface ConfigRepository {
 
-    Optional<Config> findById(ConfigId id);
+    Optional<Config> findById(Long id);
 
     Optional<Config> findByKey(String configKey);
 
@@ -21,5 +20,5 @@ public interface ConfigRepository {
 
     void save(Config config);
 
-    void deleteById(ConfigId id);
+    void deleteById(Long id);
 }

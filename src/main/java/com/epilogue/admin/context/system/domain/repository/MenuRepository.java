@@ -1,7 +1,6 @@
 package com.epilogue.admin.context.system.domain.repository;
 
 import com.epilogue.admin.context.system.domain.model.Menu;
-import com.epilogue.admin.context.system.domain.model.Menu.MenuId;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +12,7 @@ import java.util.Optional;
  */
 public interface MenuRepository {
 
-    Optional<Menu> findById(MenuId id);
+    Optional<Menu> findById(Long id);
 
     List<Menu> findAll();
 
@@ -21,5 +20,5 @@ public interface MenuRepository {
 
     void save(Menu menu);
 
-    void deleteById(MenuId id);
+    void deleteById(Long id);
 }
