@@ -6,11 +6,11 @@ import request from '@/api'
 // 主题色配置表
 const themeConfig = {
   blue: {
-    primary: '#5B8DEF',
-    primaryLight: '#7BA5F5',
-    primaryDark: '#4A7BDF',
-    primaryBg: 'rgba(91, 141, 239, 0.08)',
-    name: '浅蓝'
+    primary: '#4F7EE8',
+    primaryLight: '#7EA6F7',
+    primaryDark: '#315EC7',
+    primaryBg: 'rgba(79, 126, 232, 0.09)',
+    name: '蓝图'
   },
   indigo: {
     primary: '#6366F1',

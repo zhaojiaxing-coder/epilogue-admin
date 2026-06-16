@@ -23,6 +23,18 @@
 
     <!-- ========== 真实内容 ========== -->
     <template v-else>
+      <section class="dashboard-hero glass-card">
+        <div>
+          <p class="section-eyebrow">Graduation admin blueprint</p>
+          <h1>通用后台模板控制台</h1>
+          <p>用一套稳定的管理基础能力承接不同毕业设计主题：数据、表单、文件、菜单与系统配置都可以继续扩展。</p>
+        </div>
+        <div class="hero-meter">
+          <span>Ready</span>
+          <strong>92%</strong>
+        </div>
+      </section>
+
       <!-- 统计卡片 -->
       <div class="stat-cards">
         <div
@@ -390,6 +402,60 @@ onUnmounted(() => {
   }
 }
 
+.dashboard-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: var(--spacing-md);
+  padding: 26px 28px;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(79, 126, 232, 0.14), rgba(22, 184, 166, 0.08)),
+    repeating-linear-gradient(90deg, rgba(79, 126, 232, 0.13) 0 1px, transparent 1px 22px),
+    rgba(255, 255, 255, 0.86) !important;
+
+  h1 {
+    margin: 8px 0;
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  p:not(.section-eyebrow) {
+    max-width: 680px;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+  }
+}
+
+.hero-meter {
+  min-width: 132px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(17, 24, 39, 0.88);
+  color: #fff;
+  text-align: right;
+  box-shadow: 0 18px 36px rgba(17, 24, 39, 0.18);
+
+  span {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-family-mono);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.62);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  strong {
+    font-family: var(--font-family-mono);
+    font-size: 30px;
+    letter-spacing: -0.04em;
+  }
+}
+
 /* ========== 左右两栏布局 ========== */
 .dashboard-grid {
   display: grid;
@@ -411,6 +477,21 @@ onUnmounted(() => {
 @media (max-width: 1100px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-hero {
+    flex-direction: column;
+    align-items: stretch;
+
+    h1 {
+      font-size: 23px;
+    }
+  }
+
+  .hero-meter {
+    text-align: left;
   }
 }
 

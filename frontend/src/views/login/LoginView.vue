@@ -26,24 +26,24 @@
             <text x="24" y="32" text-anchor="middle" fill="white" font-size="26" font-weight="bold">B</text>
           </svg>
         </div>
-        <h1 class="brand-title">通用后台管理系统</h1>
+        <h1 class="brand-title">毕业设计系统</h1>
         <p class="brand-desc">
-          简洁 · 高效 · 优雅<br />
-          为毕业设计而生的一站式管理平台
+          蓝图式后台模板<br />
+          先搭好通用能力，再承接任何主题
         </p>
         <!-- 特性列表 -->
         <div class="brand-features">
           <div class="feature-item">
             <span class="feature-dot"></span>
-            <span>Vue3 + Element Plus 技术栈</span>
+            <span>Vue3 + Element Plus 前端基座</span>
           </div>
           <div class="feature-item">
             <span class="feature-dot"></span>
-            <span>响应式布局，多端适配</span>
+            <span>菜单、文件、日志、字典可扩展</span>
           </div>
           <div class="feature-item">
             <span class="feature-dot"></span>
-            <span>模块化架构，易于扩展</span>
+            <span>适合答辩展示的完整管理闭环</span>
           </div>
         </div>
       </div>
@@ -52,8 +52,9 @@
     <!-- 右侧登录表单 -->
     <div class="login-form">
       <div class="login-form__card">
-        <h2 class="login-form__title">欢迎回来</h2>
-        <p class="login-form__subtitle">请登录您的账号</p>
+        <p class="login-form__eyebrow">Admin workspace</p>
+        <h2 class="login-form__title">进入管理工作台</h2>
+        <p class="login-form__subtitle">使用演示账号体验系统能力</p>
 
         <el-form
           ref="formRef"
@@ -169,13 +170,16 @@ async function handleLogin() {
   display: flex;
   height: 100vh;
   overflow: hidden;
+  background: var(--color-bg);
 }
 
 /* ========== 左侧品牌区 ========== */
 .login-brand {
   flex: 1;
   position: relative;
-  background: linear-gradient(135deg, #4A7BDF 0%, #5B8DEF 40%, #7BA5F5 70%, #A3C2F8 100%);
+  background:
+    linear-gradient(135deg, rgba(17, 24, 39, 0.92), rgba(49, 94, 199, 0.9)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 26px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,8 +189,8 @@ async function handleLogin() {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+      radial-gradient(circle at 18% 48%, rgba(126,166,247,0.24) 0%, transparent 44%),
+      radial-gradient(circle at 78% 20%, rgba(22,184,166,0.22) 0%, transparent 44%);
   }
 
   &__content {
@@ -239,7 +243,7 @@ async function handleLogin() {
 }
 
 .brand-title {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   color: #fff;
   margin-bottom: 12px;
@@ -284,12 +288,26 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg-card);
+  background: rgba(255, 255, 255, 0.88);
   padding: 40px;
 
   &__card {
     width: 100%;
     max-width: 380px;
+    padding: 34px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 24px 60px rgba(23, 32, 51, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  &__eyebrow {
+    margin-bottom: 10px;
+    font-family: var(--font-family-mono);
+    font-size: 12px;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
   }
 
   &__title {

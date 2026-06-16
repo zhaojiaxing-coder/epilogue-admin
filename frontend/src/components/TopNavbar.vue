@@ -17,6 +17,10 @@
       <BreadcrumbNav />
     </div>
 
+    <div class="top-navbar__center">
+      <span class="status-pill"><span></span> 模板运行中</span>
+    </div>
+
     <div class="top-navbar__right">
       <!-- 主题切换 -->
       <el-dropdown trigger="click" @command="handleThemeChange">
@@ -133,7 +137,7 @@ function handleCommand(command) {
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--spacing-lg);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 0 rgba(23, 32, 51, 0.06);
   z-index: 100;
   position: relative;
 
@@ -147,6 +151,32 @@ function handleCommand(command) {
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
+  }
+
+  &__center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  background: rgba(79, 126, 232, 0.08);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+
+  span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(22, 184, 166, 0.12);
   }
 }
 
@@ -181,7 +211,7 @@ function handleCommand(command) {
   transition: all 0.25s ease;
 
   &:hover {
-    background: var(--color-bg);
+    background: var(--color-primary-bg);
     color: var(--color-primary);
   }
 }
@@ -197,7 +227,7 @@ function handleCommand(command) {
   transition: all 0.25s ease;
 
   &:hover {
-    background: var(--color-bg);
+    background: var(--color-primary-bg);
   }
 
   &__name {
@@ -224,5 +254,11 @@ function handleCommand(command) {
 :deep(.is-active-theme) {
   color: var(--color-primary);
   font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .top-navbar__center {
+    display: none;
+  }
 }
 </style>

@@ -98,11 +98,13 @@ onUnmounted(() => document.removeEventListener('click', hideContextMenu))
 <style lang="scss" scoped>
 .tab-nav {
   height: var(--tab-height);
-  background: var(--color-bg-card);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   padding: 0 var(--spacing-sm);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 0 rgba(23, 32, 51, 0.05);
   z-index: 99;
   position: relative;
 
@@ -138,9 +140,10 @@ onUnmounted(() => document.removeEventListener('click', hideContextMenu))
     }
 
     &.active {
-      background: var(--color-primary-bg);
+      background: linear-gradient(135deg, var(--color-primary-bg), rgba(22, 184, 166, 0.08));
       color: var(--color-primary);
       font-weight: 500;
+      box-shadow: inset 0 0 0 1px rgba(79, 126, 232, 0.1);
     }
   }
 

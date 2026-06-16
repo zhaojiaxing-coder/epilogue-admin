@@ -72,7 +72,8 @@ watch(
   &__content {
     flex: 1;
     overflow-y: auto;
-    background: var(--color-bg);
+    background: transparent;
+    position: relative;
   }
 }
 </style>

@@ -15,11 +15,11 @@
             </linearGradient>
           </defs>
           <rect width="32" height="32" rx="8" fill="url(#logoGrad)" />
-          <text x="16" y="22" text-anchor="middle" fill="white" font-size="18" font-weight="bold">B</text>
+          <path d="M9 10h14v3H9zm0 6h14v3H9zm0 6h9v3H9z" fill="white" />
         </svg>
       </div>
       <transition name="fade">
-        <span v-show="!appStore.sidebarCollapsed" class="sidebar-logo__text">后台管理系统</span>
+        <span v-show="!appStore.sidebarCollapsed" class="sidebar-logo__text">毕业设计系统</span>
       </transition>
     </div>
 
@@ -28,7 +28,7 @@
       :default-active="activeMenu"
       :collapse="appStore.sidebarCollapsed"
       :collapse-transition="false"
-      background-color="#1D2129"
+      background-color="#111827"
       text-color="#86909C"
       active-text-color="#5B8DEF"
       router
@@ -77,11 +77,26 @@ onMounted(() => {
 .sidebar-menu {
   width: var(--sidebar-width);
   height: 100%;
-  background: var(--color-sidebar);
+  background:
+    linear-gradient(180deg, rgba(79, 126, 232, 0.12), transparent 220px),
+    var(--color-sidebar);
   display: flex;
   flex-direction: column;
   transition: width 0.3s ease;
   overflow: hidden;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 72%);
+  }
 
   &.collapsed {
     width: var(--sidebar-collapsed-width);
@@ -97,6 +112,8 @@ onMounted(() => {
   gap: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
 
   &__icon {
     flex-shrink: 0;
@@ -106,10 +123,10 @@ onMounted(() => {
 
   &__text {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     color: #fff;
     white-space: nowrap;
-    letter-spacing: 1px;
+    letter-spacing: 0.04em;
   }
 }
 
@@ -120,13 +137,15 @@ onMounted(() => {
   overflow-x: hidden;
   border-right: none;
   padding: 8px 0;
+  position: relative;
+  z-index: 1;
 
   // 菜单项
   :deep(.el-menu-item) {
     height: 48px;
     line-height: 48px;
-    margin: 2px 8px;
-    border-radius: 8px;
+    margin: 3px 10px;
+    border-radius: 10px;
     font-size: 14px;
     transition: all 0.25s ease;
     position: relative;
@@ -137,9 +156,10 @@ onMounted(() => {
     }
 
     &.is-active {
-      background: linear-gradient(135deg, rgba(91, 141, 239, 0.2), rgba(91, 141, 239, 0.08)) !important;
+      background: linear-gradient(135deg, rgba(79, 126, 232, 0.24), rgba(22, 184, 166, 0.1)) !important;
       color: var(--color-primary-light) !important;
       font-weight: 500;
+      box-shadow: inset 0 0 0 1px rgba(126, 166, 247, 0.12);
 
       // 左侧高亮指示条
       &::before {
