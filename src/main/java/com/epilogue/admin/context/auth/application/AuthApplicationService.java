@@ -1,6 +1,5 @@
 package com.epilogue.admin.context.auth.application;
 
-import ch.qos.logback.classic.Logger;
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.context.auth.domain.event.UserLoggedInEvent;
 import com.epilogue.admin.context.auth.domain.model.Token;
@@ -27,7 +26,7 @@ import java.util.Optional;
 @Service
 public class AuthApplicationService {
 
-    private static final Logger log = (Logger) LoggerFactory.getLogger(AuthApplicationService.class);
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(AuthApplicationService.class);
 
     private final AuthenticationService authenticationService;
     private final UserRepository userRepository;
