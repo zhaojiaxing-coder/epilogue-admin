@@ -34,6 +34,11 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
 
 mybatis-plus:
   configuration:
@@ -73,11 +78,3 @@ cors:
   allowed-origins:
     - http://localhost:5173
   max-age: 3600
-
-# RabbitMQ 配置（默认连接本地，不可用时降级为本地事件）
-spring:
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}

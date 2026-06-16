@@ -1,7 +1,6 @@
 package com.epilogue.admin.context.auth.domain.service;
 
 import com.epilogue.admin.context.auth.domain.model.User;
-import com.epilogue.admin.context.auth.domain.model.UserId;
 import com.epilogue.admin.context.auth.domain.model.UserStatus;
 import com.epilogue.admin.context.auth.domain.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +46,7 @@ class AuthenticationServiceTest {
         @DisplayName("正确密码应认证成功")
         void shouldAuthenticateWithCorrectPassword() {
             User user = User.create("admin", authenticationService.encodePassword("admin123"), "管理员");
-            user.setId(UserId.of(1L));
+            user.setId(1L);
             when(userRepository.findByUsername("admin")).thenReturn(Optional.of(user));
 
             Optional<User> result = authenticationService.authenticate("admin", "admin123");

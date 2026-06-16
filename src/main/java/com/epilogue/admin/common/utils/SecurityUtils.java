@@ -16,7 +16,7 @@ public class SecurityUtils {
 
     public static Long getUserId() {
         User user = getLoginUser();
-        return user != null && user.getId() != null ? user.getId().toLong() : null;
+        return user != null && user.getId() != null ? user.getId() : null;
     }
 
     public static String getUsername() {

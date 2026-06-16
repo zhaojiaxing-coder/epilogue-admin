@@ -1,12 +1,8 @@
 package com.epilogue.admin.context.auth.domain.model;
 
-import com.epilogue.admin.context.auth.domain.event.UserLoggedInEvent;
-import com.epilogue.admin.shared.domain.DomainEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -99,27 +95,6 @@ class UserTest {
 
             assertEquals(UserStatus.ACTIVE, user.getStatus());
             assertTrue(user.isActive());
-        }
-    }
-
-    @Nested
-    @DisplayName("领域事件")
-    class DomainEvents {
-
-        @Test
-        @DisplayName("registerEvent 后 pullDomainEvents 应返回已注册事件并清空")
-        void shouldCollectAndClearEvents() {
-            User user = User.create("admin", "$2a$10$pwd", "管理员");
-            UserLoggedInEvent event = new UserLoggedInEvent("1", "admin", "127.0.0.1");
-
-            user.registerEvent(event);
-            List<DomainEvent> events = user.pullDomainEvents();
-
-            assertEquals(1, events.size());
-            assertEquals("auth.user.logged_in", events.get(0).eventType());
-
-            // 第二次 pull 应为空
-            assertTrue(user.pullDomainEvents().isEmpty());
         }
     }
 }

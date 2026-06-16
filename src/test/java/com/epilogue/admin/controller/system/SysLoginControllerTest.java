@@ -5,7 +5,6 @@ import com.epilogue.admin.context.auth.application.AuthApplicationService;
 import com.epilogue.admin.context.auth.application.command.LoginCommand;
 import com.epilogue.admin.context.auth.application.query.UserProfileQuery;
 import com.epilogue.admin.context.auth.domain.model.User;
-import com.epilogue.admin.context.auth.domain.model.UserId;
 import com.epilogue.admin.context.auth.domain.model.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,7 +47,7 @@ class SysLoginControllerTest {
     @BeforeEach
     void setUp() {
         User user = User.create("admin", "$2a$10$encoded", "系统管理员");
-        user.setId(UserId.of(1L));
+        user.setId(1L);
         user.setEmail("admin@example.com");
         user.setPhone("13800000000");
         UserProfileQuery profile = new UserProfileQuery(user);

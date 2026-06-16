@@ -11,6 +11,9 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
 
 mybatis-plus:
   configuration:
@@ -38,9 +41,3 @@ cors:
   allowed-origins:
     - http://localhost:5173
     - http://localhost:3000
-
-# 开发环境排除 RabbitMQ 自动配置（避免启动时连接失败）
-spring:
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration

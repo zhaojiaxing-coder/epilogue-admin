@@ -196,19 +196,3 @@ INSERT INTO sys_config (config_name, config_key, config_value, config_type, rema
 ('系统名称', 'sys.name', '通用后台管理系统', 'Y', '显示在浏览器标题和侧边栏'),
 ('文件上传大小限制', 'file.maxSize', '10MB', 'Y', '系统文件上传大小限制'),
 ('默认主题', 'ui.defaultTheme', 'blue', 'N', '前端默认主题');
-
--- =============================================
--- 发件箱表（事务发件箱模式，保证事件不丢失）
--- =============================================
-DROP TABLE IF EXISTS outbox_message;
-CREATE TABLE outbox_message (
-    id          BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '消息ID',
-    event_id    VARCHAR(64)  NOT NULL COMMENT '事件ID（UUID）',
-    event_type  VARCHAR(100) NOT NULL COMMENT '事件类型（如 auth.user.logged_in）',
-    payload     TEXT         NOT NULL COMMENT '事件载荷（JSON）',
-    status      VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT '状态：PENDING/SENT/FAILED',
-    error_msg   TEXT         DEFAULT NULL COMMENT '失败原因',
-    create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    sent_time   DATETIME     DEFAULT NULL COMMENT '发送时间',
-    INDEX idx_outbox_status (status, create_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='发件箱表';

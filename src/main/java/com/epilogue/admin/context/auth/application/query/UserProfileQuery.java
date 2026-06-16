@@ -19,7 +19,7 @@ public class UserProfileQuery {
     private final String createTime;
 
     public UserProfileQuery(User user) {
-        this.id = Long.valueOf(user.getId().getValue());
+        this.id = user.getId();
         this.username = user.getUsername();
         this.nickname = user.getNickname();
         this.avatar = user.getAvatar();

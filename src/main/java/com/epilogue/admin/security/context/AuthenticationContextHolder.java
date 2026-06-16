@@ -27,7 +27,7 @@ public class AuthenticationContextHolder {
 
     public static Long getCurrentUserId() {
         User user = CONTEXT.get();
-        return user != null && user.getId() != null ? user.getId().toLong() : null;
+        return user != null && user.getId() != null ? user.getId() : null;
     }
 
     public static void clearContext() {
