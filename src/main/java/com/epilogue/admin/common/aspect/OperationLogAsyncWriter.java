@@ -2,8 +2,8 @@ package com.epilogue.admin.common.aspect;
 
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.context.auth.domain.model.User;
-import com.epilogue.admin.entity.SysOperationLog;
-import com.epilogue.admin.service.system.ISysOperationLogService;
+import com.epilogue.admin.context.system.domain.model.OperationLog;
+import com.epilogue.admin.context.system.domain.repository.OperationLogRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -26,24 +26,24 @@ import java.util.stream.Collectors;
 public class OperationLogAsyncWriter {
 
     @Autowired
-    private ISysOperationLogService operationLogService;
+    private OperationLogRepository operationLogRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @Async
-    public void saveLog(SysOperationLog logEntity) {
+    public void saveLog(OperationLog logEntity) {
         try {
-            operationLogService.save(logEntity);
+            operationLogRepository.save(logEntity);
         } catch (Exception e) {
             log.warn("异步保存操作日志失败", e);
         }
     }
 
-    public SysOperationLog buildLog(String title, String businessType, String methodName,
-                                     String className, HttpServletRequest request,
-                                     Object[] args, Object result, Throwable error, long costTime) {
-        SysOperationLog logEntity = new SysOperationLog();
+    public OperationLog buildLog(String title, String businessType, String methodName,
+                                  String className, HttpServletRequest request,
+                                  Object[] args, Object result, Throwable error, long costTime) {
+        OperationLog logEntity = new OperationLog();
         logEntity.setTitle(title);
         logEntity.setBusinessType(businessType);
         logEntity.setMethod(className + "." + methodName);
