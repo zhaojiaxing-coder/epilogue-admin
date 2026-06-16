@@ -45,9 +45,10 @@ cors:
   allowed-origins:
     - ${CORS_ORIGINS:https://your-domain.com}
 
-# 生产环境开启 RocketMQ
-rocketmq:
-  enabled: true
-  name-server: ${ROCKETMQ_NAME_SERVER}
-  producer:
-    group: epilogue-producer
+# 生产环境 RabbitMQ
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
