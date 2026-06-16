@@ -1,18 +1,16 @@
 package com.epilogue.admin.context.system.domain.model;
 
-import com.epilogue.admin.shared.domain.AggregateRoot;
-import com.epilogue.admin.shared.domain.Identifier;
-
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 字典数据聚合根
+ * 字典数据领域模型
  *
  * @author epilogue
  */
-public class DictData extends AggregateRoot<DictData.DictDataId> {
+public class DictData implements Serializable {
 
-    private DictDataId id;
+    private Long id;
     private String dictType;
     private String label;
     private String value;
@@ -36,9 +34,8 @@ public class DictData extends AggregateRoot<DictData.DictDataId> {
         return dd;
     }
 
-    @Override
-    public DictDataId getId() { return id; }
-    public void setId(DictDataId id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getDictType() { return dictType; }
     public void setDictType(String dictType) { this.dictType = dictType; }
     public String getLabel() { return label; }
@@ -55,10 +52,4 @@ public class DictData extends AggregateRoot<DictData.DictDataId> {
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
-
-    public static class DictDataId extends Identifier {
-        public DictDataId(String value) { super(value); }
-        public static DictDataId of(Long id) { return new DictDataId(String.valueOf(id)); }
-        public Long toLong() { return Long.valueOf(getValue()); }
-    }
 }

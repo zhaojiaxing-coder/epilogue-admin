@@ -1,18 +1,16 @@
 package com.epilogue.admin.context.system.domain.model;
 
-import com.epilogue.admin.shared.domain.AggregateRoot;
-import com.epilogue.admin.shared.domain.Identifier;
-
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 参数配置聚合根
+ * 参数配置领域模型
  *
  * @author epilogue
  */
-public class Config extends AggregateRoot<Config.ConfigId> {
+public class Config implements Serializable {
 
-    private ConfigId id;
+    private Long id;
     private String configName;
     private String configKey;
     private String configValue;
@@ -39,9 +37,8 @@ public class Config extends AggregateRoot<Config.ConfigId> {
         this.updateTime = LocalDateTime.now();
     }
 
-    @Override
-    public ConfigId getId() { return id; }
-    public void setId(ConfigId id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getConfigName() { return configName; }
     public void setConfigName(String configName) { this.configName = configName; }
     public String getConfigKey() { return configKey; }
@@ -56,10 +53,4 @@ public class Config extends AggregateRoot<Config.ConfigId> {
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
-
-    public static class ConfigId extends Identifier {
-        public ConfigId(String value) { super(value); }
-        public static ConfigId of(Long id) { return new ConfigId(String.valueOf(id)); }
-        public Long toLong() { return Long.valueOf(getValue()); }
-    }
 }

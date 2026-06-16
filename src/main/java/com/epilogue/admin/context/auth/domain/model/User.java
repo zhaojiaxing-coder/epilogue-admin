@@ -1,17 +1,16 @@
 package com.epilogue.admin.context.auth.domain.model;
 
-import com.epilogue.admin.shared.domain.AggregateRoot;
-
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 用户聚合根 — 身份认证上下文的核心
+ * 用户领域模型
  *
  * @author epilogue
  */
-public class User extends AggregateRoot<UserId> {
+public class User implements Serializable {
 
-    private UserId id;
+    private Long id;
     private String username;
     private String password;
     private String nickname;
@@ -23,11 +22,8 @@ public class User extends AggregateRoot<UserId> {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
-    // 供 Repository 重建使用
-    public User() {
-    }
+    public User() {}
 
-    // 工厂方法：创建新用户
     public static User create(String username, String encodedPassword, String nickname) {
         User user = new User();
         user.username = username;
@@ -39,13 +35,11 @@ public class User extends AggregateRoot<UserId> {
         return user;
     }
 
-    // 领域行为：修改密码
     public void changePassword(String newEncodedPassword) {
         this.password = newEncodedPassword;
         this.updateTime = LocalDateTime.now();
     }
 
-    // 领域行为：更新个人信息
     public void updateProfile(String nickname, String email, String phone, String avatar) {
         this.nickname = nickname;
         this.email = email;
@@ -54,13 +48,11 @@ public class User extends AggregateRoot<UserId> {
         this.updateTime = LocalDateTime.now();
     }
 
-    // 领域行为：停用
     public void disable() {
         this.status = UserStatus.DISABLED;
         this.updateTime = LocalDateTime.now();
     }
 
-    // 领域行为：启用
     public void enable() {
         this.status = UserStatus.ACTIVE;
         this.updateTime = LocalDateTime.now();
@@ -70,10 +62,8 @@ public class User extends AggregateRoot<UserId> {
         return this.status == UserStatus.ACTIVE;
     }
 
-    // Getters
-    @Override
-    public UserId getId() { return id; }
-    public void setId(UserId id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }

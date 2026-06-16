@@ -1,18 +1,16 @@
 package com.epilogue.admin.context.content.domain.model;
 
-import com.epilogue.admin.shared.domain.AggregateRoot;
-import com.epilogue.admin.shared.domain.Identifier;
-
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 文件聚合根
+ * 文件领域模型
  *
  * @author epilogue
  */
-public class File extends AggregateRoot<File.FileId> {
+public class File implements Serializable {
 
-    private FileId id;
+    private Long id;
     private String originalName;
     private String fileName;
     private String filePath;
@@ -43,9 +41,8 @@ public class File extends AggregateRoot<File.FileId> {
         return file;
     }
 
-    @Override
-    public FileId getId() { return id; }
-    public void setId(FileId id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getOriginalName() { return originalName; }
     public void setOriginalName(String originalName) { this.originalName = originalName; }
     public String getFileName() { return fileName; }
@@ -66,10 +63,4 @@ public class File extends AggregateRoot<File.FileId> {
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
-
-    public static class FileId extends Identifier {
-        public FileId(String value) { super(value); }
-        public static FileId of(Long id) { return new FileId(String.valueOf(id)); }
-        public Long toLong() { return Long.valueOf(getValue()); }
-    }
 }

@@ -1,20 +1,18 @@
 package com.epilogue.admin.context.content.domain.model;
 
-import com.epilogue.admin.shared.domain.AggregateRoot;
-import com.epilogue.admin.shared.domain.Identifier;
-
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 业务数据聚合根
+ * 业务数据领域模型
  *
  * @author epilogue
  */
-public class TableData extends AggregateRoot<TableData.TableDataId> {
+public class TableData implements Serializable {
 
-    private TableDataId id;
+    private Long id;
     private String name;
     private String category;
     private BigDecimal amount;
@@ -48,9 +46,8 @@ public class TableData extends AggregateRoot<TableData.TableDataId> {
         this.updateTime = LocalDateTime.now();
     }
 
-    @Override
-    public TableDataId getId() { return id; }
-    public void setId(TableDataId id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getCategory() { return category; }
@@ -65,10 +62,4 @@ public class TableData extends AggregateRoot<TableData.TableDataId> {
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
     public LocalDateTime getUpdateTime() { return updateTime; }
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
-
-    public static class TableDataId extends Identifier {
-        public TableDataId(String value) { super(value); }
-        public static TableDataId of(Long id) { return new TableDataId(String.valueOf(id)); }
-        public Long toLong() { return Long.valueOf(getValue()); }
-    }
 }

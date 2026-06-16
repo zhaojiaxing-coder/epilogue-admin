@@ -1,7 +1,6 @@
 package com.epilogue.admin.context.auth.domain.model;
 
-import com.epilogue.admin.shared.domain.ValueObject;
-
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -9,7 +8,7 @@ import java.util.Objects;
  *
  * @author epilogue
  */
-public class Token extends ValueObject {
+public class Token implements Serializable {
 
     private final String value;
 
