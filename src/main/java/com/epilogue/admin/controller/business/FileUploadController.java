@@ -1,5 +1,8 @@
 package com.epilogue.admin.controller.business;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
@@ -8,14 +11,11 @@ import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.dto.CommonPageQuery;
 import com.epilogue.admin.entity.SysFile;
 import com.epilogue.admin.entity.SysUser;
-import com.epilogue.admin.mapper.SysFileMapper;
+import com.epilogue.admin.service.business.ISysFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,7 +38,7 @@ import java.io.IOException;
 public class FileUploadController {
 
     @Autowired
-    private SysFileMapper sysFileMapper;
+    private ISysFileService sysFileService;
 
     @Operation(summary = "分页查询文件")
     @GetMapping("/list")
@@ -48,7 +48,7 @@ public class FileUploadController {
             wrapper.like(SysFile::getOriginalName, query.getKeyword());
         }
         wrapper.orderByDesc(SysFile::getCreateTime);
-        IPage<SysFile> page = sysFileMapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);
+        IPage<SysFile> page = sysFileService.page(new Page<>(query.getPage(), query.getSize()), wrapper);
         return AjaxResult.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
@@ -77,10 +77,10 @@ public class FileUploadController {
             fileEntity.setFileSize(result.fileSize());
             SysUser user = SecurityUtils.getLoginUser();
             fileEntity.setUploader(user == null ? null : user.getUsername());
-            sysFileMapper.insert(fileEntity);
+            sysFileService.save(fileEntity);
             return AjaxResult.success(fileEntity);
         } catch (IOException e) {
-            return AjaxResult.error("文件上传失败: " + e.getMessage());
+            return AjaxResult.error("文件上传失败，请稍后重试");
         }
     }
 
@@ -88,7 +88,7 @@ public class FileUploadController {
     @OperationLog(title = "文件管理", businessType = "DELETE")
     @DeleteMapping("/{id}")
     public AjaxResult delete(@PathVariable Long id) {
-        sysFileMapper.deleteById(id);
+        sysFileService.removeById(id);
         return AjaxResult.success();
     }
 }

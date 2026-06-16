@@ -1,7 +1,6 @@
 package com.epilogue.admin.controller.system;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.annotation.OperationLog;
@@ -9,7 +8,7 @@ import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
 import com.epilogue.admin.dto.OperationLogQuery;
 import com.epilogue.admin.entity.SysOperationLog;
-import com.epilogue.admin.mapper.SysOperationLogMapper;
+import com.epilogue.admin.service.system.ISysOperationLogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -23,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class SysOperationLogController {
 
     @Autowired
-    private SysOperationLogMapper operationLogMapper;
+    private ISysOperationLogService operationLogService;
 
     @Operation(summary = "分页查询操作日志")
     @GetMapping("/list")
@@ -44,7 +43,7 @@ public class SysOperationLogController {
             wrapper.eq(SysOperationLog::getStatus, query.getStatus());
         }
         wrapper.orderByDesc(SysOperationLog::getCreateTime);
-        IPage<SysOperationLog> page = operationLogMapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);
+        IPage<SysOperationLog> page = operationLogService.page(new Page<>(query.getPage(), query.getSize()), wrapper);
         return AjaxResult.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
@@ -52,7 +51,7 @@ public class SysOperationLogController {
     @OperationLog(title = "操作日志", businessType = "DELETE")
     @DeleteMapping("/{id}")
     public AjaxResult delete(@PathVariable Long id) {
-        operationLogMapper.deleteById(id);
+        operationLogService.removeById(id);
         return AjaxResult.success();
     }
 
@@ -60,7 +59,7 @@ public class SysOperationLogController {
     @OperationLog(title = "操作日志", businessType = "CLEAN")
     @DeleteMapping("/clean")
     public AjaxResult clean() {
-        operationLogMapper.delete(new QueryWrapper<>());
+        operationLogService.cleanAll();
         return AjaxResult.success();
     }
 }

@@ -6,11 +6,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.common.constant.UserConstants;
 import com.epilogue.admin.dto.CommonPageQuery;
 import com.epilogue.admin.entity.SysDictData;
 import com.epilogue.admin.entity.SysDictType;
-import com.epilogue.admin.mapper.SysDictDataMapper;
-import com.epilogue.admin.mapper.SysDictTypeMapper;
+import com.epilogue.admin.service.system.ISysDictDataService;
+import com.epilogue.admin.service.system.ISysDictTypeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -22,10 +23,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/system/dict")
 public class SysDictController {
+
     @Autowired
-    private SysDictTypeMapper dictTypeMapper;
+    private ISysDictTypeService dictTypeService;
+
     @Autowired
-    private SysDictDataMapper dictDataMapper;
+    private ISysDictDataService dictDataService;
 
     @Operation(summary = "分页查询字典类型")
     @GetMapping("/type/list")
@@ -38,7 +41,7 @@ public class SysDictController {
             wrapper.eq(SysDictType::getStatus, query.getStatus());
         }
         wrapper.orderByDesc(SysDictType::getCreateTime);
-        IPage<SysDictType> page = dictTypeMapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);
+        IPage<SysDictType> page = dictTypeService.page(new Page<>(query.getPage(), query.getSize()), wrapper);
         return AjaxResult.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
@@ -46,7 +49,7 @@ public class SysDictController {
     @OperationLog(title = "字典管理", businessType = "CREATE")
     @PostMapping("/type")
     public AjaxResult createType(@RequestBody SysDictType type) {
-        dictTypeMapper.insert(type);
+        dictTypeService.save(type);
         return AjaxResult.success();
     }
 
@@ -54,7 +57,7 @@ public class SysDictController {
     @OperationLog(title = "字典管理", businessType = "UPDATE")
     @PutMapping("/type")
     public AjaxResult updateType(@RequestBody SysDictType type) {
-        dictTypeMapper.updateById(type);
+        dictTypeService.updateById(type);
         return AjaxResult.success();
     }
 
@@ -62,7 +65,7 @@ public class SysDictController {
     @OperationLog(title = "字典管理", businessType = "DELETE")
     @DeleteMapping("/type/{id}")
     public AjaxResult deleteType(@PathVariable Long id) {
-        dictTypeMapper.deleteById(id);
+        dictTypeService.removeById(id);
         return AjaxResult.success();
     }
 
@@ -70,8 +73,8 @@ public class SysDictController {
     @GetMapping("/data/{dictType}")
     public AjaxResult dataByType(@PathVariable String dictType) {
         LambdaQueryWrapper<SysDictData> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SysDictData::getDictType, dictType).eq(SysDictData::getStatus, "0").orderByAsc(SysDictData::getSort);
-        return AjaxResult.success(dictDataMapper.selectList(wrapper));
+        wrapper.eq(SysDictData::getDictType, dictType).eq(SysDictData::getStatus, UserConstants.USER_STATUS_OK).orderByAsc(SysDictData::getSort);
+        return AjaxResult.success(dictDataService.list(wrapper));
     }
 
     @Operation(summary = "分页查询字典数据")
@@ -85,7 +88,7 @@ public class SysDictController {
             wrapper.like(SysDictData::getLabel, query.getKeyword()).or().like(SysDictData::getValue, query.getKeyword());
         }
         wrapper.orderByAsc(SysDictData::getSort).orderByDesc(SysDictData::getCreateTime);
-        IPage<SysDictData> page = dictDataMapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);
+        IPage<SysDictData> page = dictDataService.page(new Page<>(query.getPage(), query.getSize()), wrapper);
         return AjaxResult.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
@@ -93,7 +96,7 @@ public class SysDictController {
     @OperationLog(title = "字典管理", businessType = "CREATE")
     @PostMapping("/data")
     public AjaxResult createData(@RequestBody SysDictData data) {
-        dictDataMapper.insert(data);
+        dictDataService.save(data);
         return AjaxResult.success();
     }
 
@@ -101,7 +104,7 @@ public class SysDictController {
     @OperationLog(title = "字典管理", businessType = "UPDATE")
     @PutMapping("/data")
     public AjaxResult updateData(@RequestBody SysDictData data) {
-        dictDataMapper.updateById(data);
+        dictDataService.updateById(data);
         return AjaxResult.success();
     }
 
@@ -109,7 +112,7 @@ public class SysDictController {
     @OperationLog(title = "字典管理", businessType = "DELETE")
     @DeleteMapping("/data/{id}")
     public AjaxResult deleteData(@PathVariable Long id) {
-        dictDataMapper.deleteById(id);
+        dictDataService.removeById(id);
         return AjaxResult.success();
     }
 }

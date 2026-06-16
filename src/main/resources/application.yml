@@ -4,10 +4,12 @@ server:
 spring:
   application:
     name: epilogue-admin
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   datasource:
     url: jdbc:mysql://localhost:3306/epilogue_admin?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-    username: root
-    password: 12345678
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:12345678}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       minimum-idle: 5
@@ -19,12 +21,12 @@ spring:
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 10MB
+      max-request-size: 50MB
   data:
     redis:
-      host: localhost
-      port: 6379
-      password:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       database: 0
       timeout: 10s
       lettuce:
@@ -60,3 +62,14 @@ management:
   endpoint:
     health:
       show-details: always
+
+# 登录安全配置
+login:
+  max-fail-count: 5
+  lock-minutes: 15
+
+# CORS 跨域配置
+cors:
+  allowed-origins:
+    - http://localhost:5173
+  max-age: 3600

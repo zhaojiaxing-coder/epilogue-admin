@@ -21,7 +21,7 @@ public class SysUser {
     // 用户名
     private String username;
 
-    // 密码（MD5 加密）
+    // 密码（BCrypt 加密）
     private String password;
 
     // 昵称

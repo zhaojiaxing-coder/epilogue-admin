@@ -6,6 +6,7 @@ import com.epilogue.admin.common.constant.UserConstants;
 import com.epilogue.admin.entity.SysUser;
 import com.epilogue.admin.mapper.SysUserMapper;
 import com.epilogue.admin.service.system.ISysUserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
  *
  * @author epilogue
  */
+@Slf4j
 @Service
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> implements ISysUserService {
 
@@ -24,14 +26,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public SysUser login(String username, String password) {
         SysUser user = getByUsername(username);
         if (user == null) {
+            log.warn("登录失败：用户不存在 — username={}", username);
             return null;
         }
         // 检查账号状态
         if (UserConstants.USER_STATUS_DISABLED.equals(user.getStatus())) {
+            log.warn("登录失败：账号已停用 — username={}", username);
             return null;
         }
         // 校验密码（BCrypt 比对）
         if (!passwordEncoder.matches(password, user.getPassword())) {
+            log.warn("登录失败：密码错误 — username={}", username);
             return null;
         }
         return user;

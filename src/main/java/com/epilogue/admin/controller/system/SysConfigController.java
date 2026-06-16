@@ -8,7 +8,7 @@ import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
 import com.epilogue.admin.dto.CommonPageQuery;
 import com.epilogue.admin.entity.SysConfig;
-import com.epilogue.admin.mapper.SysConfigMapper;
+import com.epilogue.admin.service.system.ISysConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,8 +20,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/system/config")
 public class SysConfigController {
+
     @Autowired
-    private SysConfigMapper sysConfigMapper;
+    private ISysConfigService sysConfigService;
 
     @Operation(summary = "分页查询参数")
     @GetMapping("/list")
@@ -31,24 +32,22 @@ public class SysConfigController {
             wrapper.like(SysConfig::getConfigName, query.getKeyword()).or().like(SysConfig::getConfigKey, query.getKeyword());
         }
         wrapper.orderByDesc(SysConfig::getCreateTime);
-        IPage<SysConfig> page = sysConfigMapper.selectPage(new Page<>(query.getPage(), query.getSize()), wrapper);
+        IPage<SysConfig> page = sysConfigService.page(new Page<>(query.getPage(), query.getSize()), wrapper);
         return AjaxResult.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
     @Operation(summary = "根据键名查询参数值")
     @GetMapping("/key/{configKey}")
     public AjaxResult getByKey(@PathVariable String configKey) {
-        LambdaQueryWrapper<SysConfig> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SysConfig::getConfigKey, configKey);
-        SysConfig config = sysConfigMapper.selectOne(wrapper);
-        return AjaxResult.success(config == null ? null : config.getConfigValue());
+        String value = sysConfigService.getConfigValueByKey(configKey);
+        return AjaxResult.success(value);
     }
 
     @Operation(summary = "新增参数")
     @OperationLog(title = "参数配置", businessType = "CREATE")
     @PostMapping
     public AjaxResult create(@RequestBody SysConfig config) {
-        sysConfigMapper.insert(config);
+        sysConfigService.save(config);
         return AjaxResult.success();
     }
 
@@ -56,7 +55,7 @@ public class SysConfigController {
     @OperationLog(title = "参数配置", businessType = "UPDATE")
     @PutMapping
     public AjaxResult update(@RequestBody SysConfig config) {
-        sysConfigMapper.updateById(config);
+        sysConfigService.updateById(config);
         return AjaxResult.success();
     }
 
@@ -64,7 +63,7 @@ public class SysConfigController {
     @OperationLog(title = "参数配置", businessType = "DELETE")
     @DeleteMapping("/{id}")
     public AjaxResult delete(@PathVariable Long id) {
-        sysConfigMapper.deleteById(id);
+        sysConfigService.removeById(id);
         return AjaxResult.success();
     }
 }
