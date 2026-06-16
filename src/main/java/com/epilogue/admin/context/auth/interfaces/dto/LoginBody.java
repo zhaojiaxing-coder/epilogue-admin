@@ -1,4 +1,4 @@
-package com.epilogue.admin.dto;
+package com.epilogue.admin.context.auth.interfaces.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

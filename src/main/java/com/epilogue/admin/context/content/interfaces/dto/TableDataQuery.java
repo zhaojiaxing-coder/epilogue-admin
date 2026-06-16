@@ -1,4 +1,4 @@
-package com.epilogue.admin.dto;
+package com.epilogue.admin.context.content.interfaces.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

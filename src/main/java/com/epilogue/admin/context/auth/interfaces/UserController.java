@@ -1,11 +1,10 @@
-package com.epilogue.admin.controller.system;
+package com.epilogue.admin.context.auth.interfaces;
 
 import com.epilogue.admin.common.core.domain.AjaxResult;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.context.auth.application.AuthApplicationService;
 import com.epilogue.admin.context.auth.application.query.UserProfileQuery;
-import com.epilogue.admin.context.auth.domain.model.UserId;
-import com.epilogue.admin.vo.LoginUserVo;
+import com.epilogue.admin.context.auth.interfaces.dto.LoginUserVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,11 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "用户管理", description = "用户信息相关接口")
 @RestController
 @RequestMapping("/api/user")
-public class SysUserController {
+public class UserController {
 
     private final AuthApplicationService authApplicationService;
 
-    public SysUserController(AuthApplicationService authApplicationService) {
+    public UserController(AuthApplicationService authApplicationService) {
         this.authApplicationService = authApplicationService;
     }
 
@@ -35,7 +34,7 @@ public class SysUserController {
         if (userId == null) {
             return AjaxResult.error(401, "未登录");
         }
-        UserProfileQuery profile = authApplicationService.getCurrentUser(UserId.of(userId));
+        UserProfileQuery profile = authApplicationService.getCurrentUser(userId);
         LoginUserVo.UserInfoVo userInfo = LoginUserVo.UserInfoVo.builder()
                 .id(profile.getId())
                 .username(profile.getUsername())

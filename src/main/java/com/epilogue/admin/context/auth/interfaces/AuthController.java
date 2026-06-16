@@ -1,4 +1,4 @@
-package com.epilogue.admin.controller.system;
+package com.epilogue.admin.context.auth.interfaces;
 
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;
@@ -6,7 +6,7 @@ import com.epilogue.admin.common.utils.ServletUtils;
 import com.epilogue.admin.context.auth.application.AuthApplicationService;
 import com.epilogue.admin.context.auth.application.command.LoginCommand;
 import com.epilogue.admin.context.auth.application.query.UserProfileQuery;
-import com.epilogue.admin.vo.LoginUserVo;
+import com.epilogue.admin.context.auth.interfaces.dto.LoginUserVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "登录管理", description = "用户登录相关接口")
 @RestController
 @RequestMapping("/api")
-public class SysLoginController {
+public class AuthController {
 
     private final AuthApplicationService authApplicationService;
 
-    public SysLoginController(AuthApplicationService authApplicationService) {
+    public AuthController(AuthApplicationService authApplicationService) {
         this.authApplicationService = authApplicationService;
     }
 

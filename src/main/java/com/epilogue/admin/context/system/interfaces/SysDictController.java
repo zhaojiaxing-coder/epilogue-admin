@@ -1,4 +1,4 @@
-package com.epilogue.admin.controller.system;
+package com.epilogue.admin.context.system.interfaces;
 
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.core.domain.AjaxResult;

@@ -1,4 +1,4 @@
-package com.epilogue.admin.vo;
+package com.epilogue.admin.context.auth.interfaces.dto;
 
 import lombok.Builder;
 import lombok.Data;

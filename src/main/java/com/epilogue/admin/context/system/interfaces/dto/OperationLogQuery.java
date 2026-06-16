@@ -1,4 +1,4 @@
-package com.epilogue.admin.dto;
+package com.epilogue.admin.context.system.interfaces.dto;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

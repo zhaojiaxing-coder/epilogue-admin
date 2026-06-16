@@ -1,4 +1,4 @@
-package com.epilogue.admin.controller.business;
+package com.epilogue.admin.context.content.interfaces;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.epilogue.admin.common.annotation.OperationLog;
@@ -7,8 +7,8 @@ import com.epilogue.admin.common.core.domain.BaseController;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
 import com.epilogue.admin.context.content.application.TableDataApplicationService;
 import com.epilogue.admin.context.content.domain.model.TableData;
-import com.epilogue.admin.dto.TableDataQuery;
-import com.epilogue.admin.vo.TableDataVo;
+import com.epilogue.admin.context.content.interfaces.dto.TableDataQuery;
+import com.epilogue.admin.context.content.interfaces.dto.TableDataVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -106,7 +106,7 @@ public class TableDataController extends BaseController {
             default -> "";
         };
         return TableDataVo.builder()
-                .id(entity.getId() != null ? entity.getId().toLong() : null)
+                .id(entity.getId())
                 .name(entity.getName())
                 .category(entity.getCategory())
                 .amount(entity.getAmount() != null ? "¥" + entity.getAmount().toString() : "¥0")

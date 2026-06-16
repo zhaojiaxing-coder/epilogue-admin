@@ -1,4 +1,4 @@
-package com.epilogue.admin.controller.business;
+package com.epilogue.admin.context.content.interfaces;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.epilogue.admin.common.annotation.OperationLog;
@@ -9,7 +9,7 @@ import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.context.content.application.FileApplicationService;
 import com.epilogue.admin.context.content.domain.model.File;
-import com.epilogue.admin.dto.CommonPageQuery;
+import com.epilogue.admin.context.system.interfaces.dto.CommonPageQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
