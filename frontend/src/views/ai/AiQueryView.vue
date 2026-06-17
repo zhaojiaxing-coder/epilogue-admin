@@ -119,6 +119,7 @@ const cacheLabel = computed(() => {
 const chartOption = computed(() => {
   if (!result.value || !result.value.rows || result.value.rows.length === 0) return {}
   const { chartType, columns, rows } = result.value
+  if (!columns || columns.length < 2) return {}
   const labelCol = columns[0]
   const valueCol = columns[1]
 
@@ -155,6 +156,7 @@ const chartOption = computed(() => {
 })
 
 async function handleQuery() {
+  if (loading.value) return
   const q = question.value.trim()
   if (!q) {
     ElMessage.warning('请输入查询问题')
@@ -175,7 +177,19 @@ async function handleQuery() {
 
 function copySql() {
   if (result.value?.generatedSql) {
-    navigator.clipboard.writeText(result.value.generatedSql)
+    const text = result.value.generatedSql
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
     ElMessage.success('SQL 已复制到剪贴板')
   }
 }

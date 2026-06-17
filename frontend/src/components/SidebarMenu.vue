@@ -57,7 +57,13 @@ const fallbackMenus = [
   { id: 1, title: '系统首页', path: '/dashboard', icon: 'Odometer', hidden: false },
   { id: 2, title: '数据列表', path: '/table', icon: 'List', hidden: false },
   { id: 3, title: '表单页面', path: '/form', icon: 'Edit', hidden: false },
-  { id: 4, title: '个人中心', path: '/profile', icon: 'User', hidden: false }
+  { id: 4, title: '个人中心', path: '/profile', icon: 'User', hidden: false },
+  { id: 5, title: 'AI 智能查询', path: '/ai-query', icon: 'ChatDotRound', hidden: false },
+  { id: 6, title: 'AI 文件分析', path: '/ai-file', icon: 'Picture', hidden: false },
+  { id: 7, title: '操作日志', path: '/operation-log', icon: 'Document', hidden: false },
+  { id: 8, title: '文件管理', path: '/file', icon: 'Folder', hidden: false },
+  { id: 9, title: '字典管理', path: '/dict', icon: 'Collection', hidden: false },
+  { id: 10, title: '参数配置', path: '/config', icon: 'Setting', hidden: false }
 ]
 
 const visibleMenus = computed(() => {

@@ -119,7 +119,7 @@ function handleReset() {
 async function uploadFile({ file }) {
   const form = new FormData()
   form.append('file', file)
-  await request.post('/file/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+  await request.post('/file/upload', form)
   ElMessage.success('文件已上传')
   fetchData()
 }

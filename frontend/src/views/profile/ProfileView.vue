@@ -159,6 +159,7 @@ import { ref, reactive } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import { Camera } from '@element-plus/icons-vue'
+import request from '@/api'
 
 const userStore = useUserStore()
 
@@ -218,11 +219,18 @@ async function handleChangePwd() {
   const valid = await pwdFormRef.value.validate().catch(() => false)
   if (!valid) return
   pwdLoading.value = true
-  setTimeout(() => {
+  try {
+    await request.put('/profile/password', {
+      oldPassword: pwdForm.oldPassword,
+      newPassword: pwdForm.newPassword
+    })
     ElMessage.success('密码修改成功，请重新登录')
-    pwdLoading.value = false
     resetPwdForm()
-  }, 800)
+  } catch {
+    // 错误已在拦截器中处理
+  } finally {
+    pwdLoading.value = false
+  }
 }
 
 function resetPwdForm() {

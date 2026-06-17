@@ -157,8 +157,8 @@ async function handleLogin() {
     await userStore.login(form)
     ElMessage.success('登录成功')
     router.push('/dashboard')
-  } catch (err) {
-    ElMessage.error(err.message || '登录失败')
+  } catch {
+    // 错误消息已在响应拦截器中统一处理
   } finally {
     loading.value = false
   }

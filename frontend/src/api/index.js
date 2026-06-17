@@ -21,8 +21,6 @@ request.interceptors.request.use(
 )
 
 // 响应拦截器 — 统一错误处理
-let isRedirectingToLogin = false
-
 request.interceptors.response.use(
   response => {
     const { data } = response
@@ -39,18 +37,10 @@ request.interceptors.response.use(
     if (response) {
       switch (response.status) {
         case 401:
-          if (!isRedirectingToLogin) {
-            isRedirectingToLogin = true
-            ElMessage.error('登录已过期，请重新登录')
-            sessionStorage.removeItem('token')
-            sessionStorage.removeItem('userInfo')
-            // 使用 router 跳转而非 window.location，保持 SPA 状态
-            const { useRouter } = await import('vue-router')
-            const router = useRouter()
-            router.push('/login').finally(() => {
-              isRedirectingToLogin = false
-            })
-          }
+          ElMessage.error('登录已过期，请重新登录')
+          sessionStorage.removeItem('token')
+          sessionStorage.removeItem('userInfo')
+          window.location.href = '/login'
           break
         case 403:
           ElMessage.error('没有权限访问')

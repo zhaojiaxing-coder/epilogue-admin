@@ -18,7 +18,7 @@
     </div>
 
     <div class="top-navbar__center">
-      <span class="status-pill"><span></span> 模板运行中</span>
+      <span class="status-pill"><span></span> 系统运行中</span>
     </div>
 
     <div class="top-navbar__right">
@@ -54,7 +54,7 @@
       <!-- 消息通知 -->
       <el-tooltip content="消息通知" placement="bottom">
         <span class="header-icon">
-          <el-badge :value="3" :max="99">
+          <el-badge :value="notificationCount" :max="99" :hidden="notificationCount === 0">
             <el-icon :size="18"><Bell /></el-icon>
           </el-badge>
         </span>
@@ -84,6 +84,7 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
+import { ref } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox } from 'element-plus'
@@ -93,6 +94,8 @@ import BreadcrumbNav from './BreadcrumbNav.vue'
 const router = useRouter()
 const appStore = useAppStore()
 const userStore = useUserStore()
+
+const notificationCount = ref(0)
 
 // 全屏切换
 function toggleFullscreen() {

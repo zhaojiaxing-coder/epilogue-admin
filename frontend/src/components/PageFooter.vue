@@ -3,12 +3,13 @@
 -->
 <template>
   <div class="page-footer">
-    <span>Copyright &copy; {{ year }} 通用后台管理系统. All Rights Reserved.</span>
+    <span>Copyright &copy; {{ year }} {{ appTitle }}. All Rights Reserved.</span>
   </div>
 </template>
 
 <script setup>
 const year = new Date().getFullYear()
+const appTitle = import.meta.env.VITE_APP_TITLE || '毕业设计系统'
 </script>
 
 <style lang="scss" scoped>

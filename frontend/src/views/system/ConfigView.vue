@@ -127,11 +127,15 @@ function openDialog(row = {}) {
 }
 
 async function submitForm() {
-  if (form.id) await request.put('/system/config', form)
-  else await request.post('/system/config', form)
-  ElMessage.success('参数已保存')
-  dialogVisible.value = false
-  fetchData()
+  try {
+    if (form.id) await request.put('/system/config', form)
+    else await request.post('/system/config', form)
+    ElMessage.success('参数已保存')
+    dialogVisible.value = false
+    fetchData()
+  } catch {
+    // 错误已在拦截器中处理
+  }
 }
 
 function handleDelete(row) {

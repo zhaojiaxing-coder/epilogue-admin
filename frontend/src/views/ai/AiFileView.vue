@@ -137,9 +137,7 @@ async function handleAnalyze() {
   try {
     const formData = new FormData()
     formData.append('file', currentFile.value)
-    const res = await request.post('/ai/file/analyze', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    })
+    const res = await request.post('/ai/file/analyze', formData)
     result.value = res.data
   } catch (e) {
     errorMsg.value = e?.response?.data?.msg || e.message || '分析失败'

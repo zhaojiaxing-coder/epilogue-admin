@@ -187,11 +187,15 @@ function openTypeDialog(row = {}) {
 }
 
 async function submitType() {
-  if (typeForm.id) await request.put('/system/dict/type', typeForm)
-  else await request.post('/system/dict/type', typeForm)
-  ElMessage.success('字典已保存')
-  typeDialog.value = false
-  fetchTypes()
+  try {
+    if (typeForm.id) await request.put('/system/dict/type', typeForm)
+    else await request.post('/system/dict/type', typeForm)
+    ElMessage.success('字典已保存')
+    typeDialog.value = false
+    fetchTypes()
+  } catch {
+    // 错误已在拦截器中处理
+  }
 }
 
 function deleteType(row) {
@@ -210,11 +214,15 @@ function openDataDialog(row = {}) {
 }
 
 async function submitData() {
-  if (dataForm.id) await request.put('/system/dict/data', dataForm)
-  else await request.post('/system/dict/data', dataForm)
-  ElMessage.success('字典数据已保存')
-  dataDialog.value = false
-  fetchDataRows()
+  try {
+    if (dataForm.id) await request.put('/system/dict/data', dataForm)
+    else await request.post('/system/dict/data', dataForm)
+    ElMessage.success('字典数据已保存')
+    dataDialog.value = false
+    fetchDataRows()
+  } catch {
+    // 错误已在拦截器中处理
+  }
 }
 
 function deleteData(row) {
