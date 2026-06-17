@@ -46,12 +46,12 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
-import { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const appStore = useAppStore()
 
-const iconMap = { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User }
+const iconMap = { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled }
 
 const fallbackMenus = [
   { id: 1, title: '系统首页', path: '/dashboard', icon: 'Odometer', hidden: false },
@@ -60,11 +60,12 @@ const fallbackMenus = [
   { id: 4, title: '个人中心', path: '/profile', icon: 'User', hidden: false },
   { id: 5, title: 'AI 智能查询', path: '/ai-query', icon: 'ChatDotRound', hidden: false },
   { id: 6, title: 'AI 文件分析', path: '/ai-file', icon: 'Picture', hidden: false },
-  { id: 7, title: '操作日志', path: '/operation-log', icon: 'Document', hidden: false },
-  { id: 8, title: '文件管理', path: '/file', icon: 'Folder', hidden: false },
-  { id: 9, title: '字典管理', path: '/dict', icon: 'Collection', hidden: false },
-  { id: 10, title: '参数配置', path: '/config', icon: 'Setting', hidden: false },
-  { id: 11, title: '数据大屏', path: '/data-screen', icon: 'DataAnalysis', hidden: false }
+  { id: 7, title: '用户管理', path: '/user', icon: 'UserFilled', hidden: false },
+  { id: 8, title: '操作日志', path: '/operation-log', icon: 'Document', hidden: false },
+  { id: 9, title: '文件管理', path: '/file', icon: 'Folder', hidden: false },
+  { id: 10, title: '字典管理', path: '/dict', icon: 'Collection', hidden: false },
+  { id: 11, title: '参数配置', path: '/config', icon: 'Setting', hidden: false },
+  { id: 12, title: '数据大屏', path: '/data-screen', icon: 'DataAnalysis', hidden: false }
 ]
 
 const visibleMenus = computed(() => {

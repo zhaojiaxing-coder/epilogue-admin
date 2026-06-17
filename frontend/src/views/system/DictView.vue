@@ -239,67 +239,6 @@ onMounted(fetchTypes)
 </script>
 
 <style lang="scss" scoped>
-.system-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.system-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
-  border-radius: 18px;
-  background:
-    linear-gradient(135deg, rgba(91, 141, 239, 0.12), rgba(230, 162, 60, 0.05)),
-    repeating-linear-gradient(90deg, rgba(91, 141, 239, 0.12) 0 1px, transparent 1px 18px),
-    #fff;
-  border: 1px solid rgba(91, 141, 239, 0.14);
-
-  h1 {
-    margin: 4px 0 6px;
-    font-size: 24px;
-    letter-spacing: 0.02em;
-  }
-
-  p {
-    color: var(--color-text-secondary);
-  }
-}
-
-.system-hero__eyebrow {
-  font-family: var(--font-family-mono);
-  font-size: 12px;
-  color: var(--color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-.system-card {
-  :deep(.el-card__body) {
-    padding: 20px;
-  }
-}
-
-.filter-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.filter-item--wide {
-  width: 260px;
-}
-
-.filter-actions {
-  display: flex;
-  gap: 8px;
-}
-
 .dict-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -343,35 +282,9 @@ onMounted(fetchTypes)
   text-transform: uppercase;
 }
 
-.code-token {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--color-primary-bg);
-  color: var(--color-primary-dark);
-  font-family: var(--font-family-mono);
-  font-size: 12px;
-}
-
-.pagination {
-  margin-top: 16px;
-  justify-content: flex-end;
-}
-
 @media (max-width: 1100px) {
   .dict-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .system-hero {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .filter-item--wide,
-  .filter-actions {
-    width: 100%;
   }
 }
 </style>

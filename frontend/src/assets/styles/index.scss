@@ -145,13 +145,21 @@ a {
 .page-container::before {
   content: '';
   position: fixed;
-  inset: var(--header-height) 0 0 var(--sidebar-width);
+  top: var(--header-height);
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width);
   pointer-events: none;
   background-image:
     linear-gradient(rgba(79, 126, 232, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(79, 126, 232, 0.045) 1px, transparent 1px);
   background-size: 28px 28px;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 70%);
+  transition: left 0.3s ease;
+}
+
+.sidebar-collapsed .page-container::before {
+  left: var(--sidebar-collapsed-width);
 }
 
 .section-eyebrow {
@@ -160,6 +168,90 @@ a {
   color: var(--color-primary);
   text-transform: uppercase;
   letter-spacing: 0.14em;
+}
+
+/* ---------- 系统页面通用布局 ---------- */
+.system-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.system-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 22px 24px;
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(91, 141, 239, 0.12), rgba(123, 165, 245, 0.03)),
+    repeating-linear-gradient(90deg, rgba(91, 141, 239, 0.12) 0 1px, transparent 1px 18px),
+    #fff;
+  border: 1px solid rgba(91, 141, 239, 0.14);
+
+  h1 {
+    margin: 4px 0 6px;
+    font-size: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  p {
+    color: var(--color-text-secondary);
+  }
+}
+
+.system-hero__eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.system-card {
+  :deep(.el-card__body) {
+    padding: 20px;
+  }
+}
+
+.filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-item {
+  width: 150px;
+}
+
+.filter-item--wide {
+  width: 260px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .system-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-item,
+  .filter-item--wide,
+  .filter-actions {
+    width: 100%;
+  }
 }
 
 /* ---------- 搜索栏通用样式 ---------- */

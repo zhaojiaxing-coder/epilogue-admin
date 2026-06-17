@@ -1,0 +1,102 @@
+/* ============================================
+   系统管理页面公共样式 — 提取自各 system-page
+   ============================================ */
+
+/* 页面容器 */
+.system-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Hero 区域 */
+.system-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 22px 24px;
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(91, 141, 239, 0.12), rgba(123, 165, 245, 0.03)),
+    repeating-linear-gradient(90deg, rgba(91, 141, 239, 0.12) 0 1px, transparent 1px 18px),
+    #fff;
+  border: 1px solid rgba(91, 141, 239, 0.14);
+
+  h1 {
+    margin: 4px 0 6px;
+    font-size: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  p {
+    color: var(--color-text-secondary);
+  }
+}
+
+.system-hero__eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* 卡片内边距覆盖 */
+.system-card {
+  :deep(.el-card__body) {
+    padding: 20px;
+  }
+}
+
+/* 过滤条 */
+.filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-item {
+  width: 150px;
+}
+
+.filter-item--wide {
+  width: 260px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 分页 */
+.pagination {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+/* 代码标记 */
+.code-token {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--color-primary-bg);
+  color: var(--color-primary-dark);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .system-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-item,
+  .filter-item--wide,
+  .filter-actions {
+    width: 100%;
+  }
+}

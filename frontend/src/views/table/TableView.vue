@@ -141,9 +141,9 @@
           </el-select>
         </el-form-item>
         <el-form-item label="金额" prop="amount">
-          <el-input v-model="formData.amount" placeholder="请输入金额">
+          <el-input-number v-model="formData.amount" :min="0" :precision="2" placeholder="请输入金额" style="width: 100%">
             <template #prefix>¥</template>
-          </el-input>
+          </el-input-number>
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-select v-model="formData.status" placeholder="请选择状态" style="width: 100%">
@@ -249,13 +249,16 @@ const formRef = ref(null)
 const editingId = ref(null)
 
 const formData = reactive({
-  name: '', category: '', amount: '', status: '', date: ''
+  name: '', category: '', amount: undefined, status: '', date: ''
 })
 
 const formRules = {
   name: [{ required: true, message: '请输入名称', trigger: 'blur' }],
   category: [{ required: true, message: '请选择分类', trigger: 'change' }],
-  amount: [{ required: true, message: '请输入金额', trigger: 'blur' }],
+  amount: [
+    { required: true, message: '请输入金额', trigger: 'blur' },
+    { type: 'number', min: 0, message: '金额必须大于等于 0', trigger: 'blur' }
+  ],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   date: [{ required: true, message: '请选择日期', trigger: 'change' }]
 }
@@ -275,7 +278,7 @@ function openEditDialog(row) {
   Object.assign(formData, {
     name: row.name,
     category: row.category,
-    amount: row.amount.replace('¥', ''),
+    amount: parseFloat(row.amount?.toString().replace('¥', '').replace(',', '')) || 0,
     status: row.status,
     date: row.date
   })
@@ -292,7 +295,7 @@ async function handleSubmit() {
     const payload = {
       name: formData.name,
       category: formData.category,
-      amount: parseFloat(formData.amount),
+      amount: formData.amount,
       status: formData.status,
       date: formData.date
     }

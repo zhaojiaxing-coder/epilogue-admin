@@ -93,7 +93,9 @@
       <!-- 用户下拉菜单 -->
       <el-dropdown trigger="click" @command="handleCommand">
         <span class="user-dropdown">
-          <el-avatar :size="32" icon="UserFilled" />
+          <el-avatar :size="32">
+            <el-icon><UserFilled /></el-icon>
+          </el-avatar>
           <span class="user-dropdown__name">{{ userStore.userInfo?.nickname || '管理员' }}</span>
           <el-icon :size="14"><ArrowDown /></el-icon>
         </span>

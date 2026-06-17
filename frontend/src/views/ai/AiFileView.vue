@@ -13,7 +13,7 @@
     </div>
 
     <!-- 上传区域 -->
-    <div class="glass-card" style="margin-bottom: 20px; padding: 24px">
+    <div class="glass-card upload-card">
       <el-upload
         ref="uploadRef"
         class="ai-upload"
@@ -45,7 +45,7 @@
     </div>
 
     <!-- 分析结果 -->
-    <div v-if="result" class="glass-card" style="padding: 20px">
+    <div v-if="result" class="glass-card result-card">
       <div class="result-meta">
         <el-tag type="success" size="small">{{ result.fileType }}</el-tag>
         <span class="meta-name">{{ result.fileName }}</span>
@@ -84,7 +84,7 @@
       type="error"
       show-icon
       closable
-      style="margin-top: 16px"
+      class="file-error-alert"
       @close="errorMsg = ''"
     />
   </div>

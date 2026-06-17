@@ -54,8 +54,8 @@
     </div>
 
     <!-- 输入区域 -->
-    <div class="glass-card" style="margin-bottom: 20px; padding: 20px">
-      <div style="display: flex; gap: 12px">
+    <div class="glass-card query-input-card">
+      <div class="query-input-row">
         <el-input
           v-model="question"
           placeholder="例如：查询所有科技分类的项目、统计每个分类的金额总和、上个月有多少操作日志..."
@@ -71,7 +71,7 @@
     </div>
 
     <!-- 结果区域 -->
-    <div v-if="result" class="glass-card" style="padding: 20px">
+    <div v-if="result" class="glass-card query-result-card">
       <!-- 元信息 -->
       <div class="result-meta">
         <el-tag :type="cacheTagType" size="small">
@@ -121,7 +121,7 @@
       type="error"
       show-icon
       closable
-      style="margin-top: 16px"
+      class="query-error-alert"
       @close="errorMsg = ''"
     />
   </div>
@@ -132,13 +132,10 @@ import { ref, computed, onMounted } from 'vue'
 import { Search, Clock, Delete } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import VChart from 'vue-echarts'
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
-import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components'
+import { useECharts } from '@/composables/useECharts'
 import request from '@/api'
 
-use([CanvasRenderer, BarChart, LineChart, PieChart, GridComponent, LegendComponent, TitleComponent, TooltipComponent])
+useECharts()
 
 const question = ref('')
 const loading = ref(false)

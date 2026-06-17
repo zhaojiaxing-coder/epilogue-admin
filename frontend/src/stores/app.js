@@ -105,7 +105,25 @@ export const useAppStore = defineStore('app', () => {
     root.style.setProperty('--color-primary-bg', theme.primaryBg)
     root.style.setProperty('--el-color-primary', theme.primary)
     root.style.setProperty('--el-color-primary-light-3', theme.primaryLight)
+    root.style.setProperty('--el-color-primary-light-5', mixColor(theme.primary, '#ffffff', 0.5))
+    root.style.setProperty('--el-color-primary-light-7', mixColor(theme.primary, '#ffffff', 0.7))
+    root.style.setProperty('--el-color-primary-light-8', mixColor(theme.primary, '#ffffff', 0.8))
+    root.style.setProperty('--el-color-primary-light-9', mixColor(theme.primary, '#ffffff', 0.9))
     root.style.setProperty('--el-color-primary-dark-2', theme.primaryDark)
+  }
+
+  // 颜色混合辅助函数
+  function mixColor(c1, c2, weight) {
+    const hex = (x) => {
+      const n = parseInt(x, 16)
+      return isNaN(n) ? 0 : n
+    }
+    const r1 = hex(c1.slice(1, 3)), g1 = hex(c1.slice(3, 5)), b1 = hex(c1.slice(5, 7))
+    const r2 = hex(c2.slice(1, 3)), g2 = hex(c2.slice(3, 5)), b2 = hex(c2.slice(5, 7))
+    const r = Math.round(r1 * (1 - weight) + r2 * weight)
+    const g = Math.round(g1 * (1 - weight) + g2 * weight)
+    const b = Math.round(b1 * (1 - weight) + b2 * weight)
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
   }
 
   // 切换主题

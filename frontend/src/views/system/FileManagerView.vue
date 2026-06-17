@@ -157,50 +157,6 @@ onMounted(fetchData)
 </script>
 
 <style lang="scss" scoped>
-.system-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.system-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
-  border-radius: 18px;
-  background:
-    linear-gradient(135deg, rgba(91, 141, 239, 0.12), rgba(103, 194, 58, 0.05)),
-    repeating-linear-gradient(90deg, rgba(91, 141, 239, 0.12) 0 1px, transparent 1px 18px),
-    #fff;
-  border: 1px solid rgba(91, 141, 239, 0.14);
-
-  h1 {
-    margin: 4px 0 6px;
-    font-size: 24px;
-    letter-spacing: 0.02em;
-  }
-
-  p {
-    color: var(--color-text-secondary);
-  }
-}
-
-.system-hero__eyebrow {
-  font-family: var(--font-family-mono);
-  font-size: 12px;
-  color: var(--color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-.system-card {
-  :deep(.el-card__body) {
-    padding: 20px;
-  }
-}
-
 .metric-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -228,41 +184,9 @@ onMounted(fetchData)
   }
 }
 
-.filter-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.filter-item--wide {
-  width: 260px;
-}
-
-.filter-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.pagination {
-  margin-top: 16px;
-  justify-content: flex-end;
-}
-
 @media (max-width: 768px) {
-  .system-hero {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .metric-strip {
     grid-template-columns: 1fr;
-  }
-
-  .filter-item--wide,
-  .filter-actions {
-    width: 100%;
   }
 }
 </style>

@@ -9,6 +9,7 @@ import router from './router'
 
 // 全局样式
 import './assets/styles/index.scss'
+import './assets/styles/system-pages.scss'
 import './assets/styles/transition.scss'
 import './assets/styles/element-override.scss'
 

@@ -66,13 +66,13 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { UserFilled, ShoppingCart, Coin, Monitor } from '@element-plus/icons-vue'
 import VChart from 'vue-echarts'
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart, PieChart, MapChart } from 'echarts/charts'
-import { GridComponent, LegendComponent, TitleComponent, TooltipComponent, VisualMapComponent, GeoComponent } from 'echarts/components'
+import { useECharts } from '@/composables/useECharts'
+import { MapChart } from 'echarts/charts'
+import { VisualMapComponent, GeoComponent } from 'echarts/components'
 import request from '@/api'
 
-use([CanvasRenderer, BarChart, LineChart, PieChart, MapChart, GridComponent, LegendComponent, TitleComponent, TooltipComponent, VisualMapComponent, GeoComponent])
+useECharts()
+use([MapChart, VisualMapComponent, GeoComponent])
 
 // 注册中国地图 GeoJSON（简化版省份数据）
 const chinaGeo = {
@@ -183,8 +183,8 @@ onUnmounted(() => {
 .data-screen {
   height: 100vh;
   width: 100vw;
-  background: #0a0e17;
-  color: #fff;
+  background: var(--color-bg);
+  color: var(--color-text);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -217,7 +217,7 @@ onUnmounted(() => {
 .ds-time {
   font-family: 'SF Mono', 'Fira Code', monospace;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--color-text-secondary);
 }
 
 .ds-stats {
@@ -229,8 +229,8 @@ onUnmounted(() => {
 }
 
 .ds-stat-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -255,13 +255,14 @@ onUnmounted(() => {
 
   &__label {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--color-text-secondary);
   }
 
   &__value {
     font-size: 26px;
     font-weight: 700;
     font-family: 'SF Mono', 'Fira Code', monospace;
+    color: var(--color-text);
   }
 }
 
@@ -275,8 +276,8 @@ onUnmounted(() => {
 }
 
 .ds-chart-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 16px;
   display: flex;
@@ -285,7 +286,7 @@ onUnmounted(() => {
   &__title {
     font-size: 14px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--color-text);
     margin-bottom: 8px;
     flex-shrink: 0;
   }
@@ -306,19 +307,19 @@ onUnmounted(() => {
   align-items: center;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--color-border-light);
   font-size: 12px;
 }
 
 .ds-log-time {
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--color-text-placeholder);
   font-family: 'SF Mono', 'Fira Code', monospace;
   flex-shrink: 0;
   width: 70px;
 }
 
 .ds-log-title {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-text);
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -326,7 +327,7 @@ onUnmounted(() => {
 }
 
 .ds-log-operator {
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--color-text-secondary);
   flex-shrink: 0;
   width: 60px;
   text-align: right;
