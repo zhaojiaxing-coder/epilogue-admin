@@ -66,7 +66,11 @@ public class DeepSeekClient {
                     .body(String.class);
 
             JsonNode root = objectMapper.readTree(response);
-            String sql = root.path("choices").get(0)
+            JsonNode choices = root.path("choices");
+            if (!choices.isArray() || choices.size() == 0) {
+                throw new RuntimeException("AI 服务返回异常，请稍后重试");
+            }
+            String sql = choices.get(0)
                     .path("message").path("content").asText()
                     .trim();
 
