@@ -23,7 +23,10 @@ public class SqlSafetyValidator {
         if (sql == null || sql.isBlank()) {
             return false;
         }
-        String upper = sql.toUpperCase().trim();
+
+        // 先移除 SQL 注释，防止内联注释绕过（如 DR/**/OP）
+        String cleaned = removeComments(sql);
+        String upper = cleaned.toUpperCase().trim();
 
         // 1. 必须以 SELECT 开头
         if (!upper.startsWith("SELECT")) {
@@ -38,5 +41,16 @@ public class SqlSafetyValidator {
         }
 
         return true;
+    }
+
+    /**
+     * 移除 SQL 注释：行注释 --、块注释 &#47;* *&#47;、MySQL 特殊注释 &#47;*! *&#47;
+     */
+    private String removeComments(String sql) {
+        // 移除块注释（包括 /*! */ MySQL 特殊注释）
+        sql = sql.replaceAll("/\\*[!]?.*?\\*/", " ");
+        // 移除行注释（-- 到行尾）
+        sql = sql.replaceAll("--[^\n]*", " ");
+        return sql;
     }
 }
