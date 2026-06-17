@@ -11,6 +11,7 @@ export const useUserStore = defineStore('user', () => {
 
   // ---------- 计算属性 ----------
   const isLoggedIn = computed(() => !!token.value)
+  const isAdmin = computed(() => userInfo.value?.role === '超级管理员')
 
   // ---------- 登录 ----------
   async function login(credentials) {
@@ -46,6 +47,7 @@ export const useUserStore = defineStore('user', () => {
     token,
     userInfo,
     isLoggedIn,
+    isAdmin,
     login,
     logout,
     updateUserInfo

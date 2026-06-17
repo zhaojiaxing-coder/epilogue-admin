@@ -37,6 +37,11 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         String authHeader = request.getHeader(Constants.HEADER_AUTHORIZATION);
         String token = tokenService.extractToken(authHeader);
 
+        // SSE 不支持自定义 header，fallback 到 query param
+        if (token == null) {
+            token = request.getParameter("token");
+        }
+
         if (token == null) {
             writeJsonResponse(response, 401, AjaxResult.error(401, "未登录或 Token 已过期"));
             return false;

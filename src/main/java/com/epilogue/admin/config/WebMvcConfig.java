@@ -26,6 +26,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .addPathPatterns("/**")
                 .excludePathPatterns(
                         "/api/login",           // 登录接口
+                        "/api/notification/subscribe", // SSE 订阅
                         "/swagger-ui/**",       // Knife4j 文档
                         "/v3/api-docs/**",      // OpenAPI 文档
                         "/doc.html",            // Knife4j 文档页

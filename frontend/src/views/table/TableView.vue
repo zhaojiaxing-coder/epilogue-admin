@@ -43,6 +43,17 @@
     <div class="toolbar">
       <span class="toolbar__title">数据列表</span>
       <div class="toolbar__actions">
+        <el-dropdown @command="handleExport">
+          <el-button>
+            <el-icon><Download /></el-icon>导出<el-icon class="el-icon--right"><ArrowDown /></el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="excel">导出 Excel</el-dropdown-item>
+              <el-dropdown-item command="pdf">导出 PDF</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-button type="primary" @click="openAddDialog">
           <el-icon><Plus /></el-icon>新增
         </el-button>
@@ -170,6 +181,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
 import { useDebounce } from '@/composables/useDebounce'
+import { exportExcel, exportPDF } from '@/composables/useExport'
 
 // ---------- 搜索表单 ----------
 const searchForm = reactive({
@@ -328,6 +340,23 @@ function handleBatchDelete() {
 }
 
 onMounted(() => fetchData())
+
+// 导出列定义
+const exportColumns = [
+  { prop: 'name', label: '名称' },
+  { prop: 'category', label: '分类' },
+  { prop: 'amount', label: '金额' },
+  { prop: 'status', label: '状态' },
+  { prop: 'date', label: '日期' }
+]
+
+function handleExport(command) {
+  if (command === 'excel') {
+    exportExcel(tableData.value, exportColumns, '数据列表')
+  } else if (command === 'pdf') {
+    exportPDF(tableData.value, exportColumns, '数据列表', '数据列表报表')
+  }
+}
 </script>
 
 <style lang="scss" scoped>

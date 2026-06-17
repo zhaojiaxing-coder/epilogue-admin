@@ -13,6 +13,8 @@ public interface MenuApplicationService {
 
     List<Menu> getRoutes();
 
+    List<Menu> getRoutes(String role);
+
     List<Menu> listAll();
 
     void create(Menu menu);

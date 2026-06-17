@@ -32,6 +32,17 @@
           <el-option label="失败" value="1" />
         </el-select>
         <div class="filter-actions">
+          <el-dropdown @command="handleExport">
+            <el-button>
+              <el-icon><Download /></el-icon>导出<el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="excel">导出 Excel</el-dropdown-item>
+                <el-dropdown-item command="pdf">导出 PDF</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
           <el-button type="primary" @click="handleSearch">查询</el-button>
           <el-button @click="handleReset">重置</el-button>
         </div>
@@ -85,6 +96,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
 import { useDebounce } from '@/composables/useDebounce'
+import { exportExcel, exportPDF } from '@/composables/useExport'
 
 const loading = ref(false)
 const rows = ref([])
@@ -161,6 +173,31 @@ function handleClean() {
 }
 
 onMounted(fetchData)
+
+const exportColumns = [
+  { prop: 'title', label: '模块' },
+  { prop: 'businessType', label: '类型' },
+  { prop: 'requestMethod', label: '方法' },
+  { prop: 'requestUri', label: '请求地址' },
+  { prop: 'operatorName', label: '操作人' },
+  { prop: 'operatorIp', label: 'IP' },
+  { prop: 'costTime', label: '耗时(ms)' },
+  { prop: 'status', label: '状态' },
+  { prop: 'createTime', label: '时间' }
+]
+
+function handleExport(command) {
+  const data = rows.value.map(r => ({
+    ...r,
+    businessType: businessTypeText(r.businessType),
+    status: r.status === '0' ? '成功' : '失败'
+  }))
+  if (command === 'excel') {
+    exportExcel(data, exportColumns, '操作日志')
+  } else if (command === 'pdf') {
+    exportPDF(data, exportColumns, '操作日志', '操作日志报表')
+  }
+}
 </script>
 
 <style lang="scss" scoped>

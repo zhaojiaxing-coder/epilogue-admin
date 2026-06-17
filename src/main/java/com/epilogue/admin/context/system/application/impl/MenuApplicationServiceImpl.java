@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 菜单应用服务实现
@@ -17,6 +19,10 @@ import java.util.List;
  */
 @Service
 public class MenuApplicationServiceImpl implements MenuApplicationService {
+
+    private static final Set<String> ADMIN_ONLY_PATHS = Set.of(
+        "/operation-log", "/dict", "/config"
+    );
 
     private final MenuRepository menuRepository;
 
@@ -28,6 +34,18 @@ public class MenuApplicationServiceImpl implements MenuApplicationService {
     @Cacheable(value = "menus", key = "'routes'")
     public List<Menu> getRoutes() {
         return menuRepository.findActive();
+    }
+
+    @Override
+    @Cacheable(value = "menus", key = "'routes:' + #role")
+    public List<Menu> getRoutes(String role) {
+        List<Menu> all = menuRepository.findActive();
+        if ("超级管理员".equals(role)) {
+            return all;
+        }
+        return all.stream()
+            .filter(m -> !ADMIN_ONLY_PATHS.contains(m.getPath()))
+            .collect(Collectors.toList());
     }
 
     @Override

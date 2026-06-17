@@ -1,0 +1,104 @@
+/**
+ * SSE 通知连接管理 composable
+ */
+import { ref, onUnmounted } from 'vue'
+import request from '@/api'
+
+export function useSSE() {
+  const notifications = ref([])
+  const unreadCount = ref(0)
+  let eventSource = null
+
+  function connect() {
+    const token = sessionStorage.getItem('token')
+    if (!token) return
+
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
+    const url = `${baseUrl}/notification/subscribe?token=${token}`
+
+    eventSource = new EventSource(url)
+
+    eventSource.addEventListener('connected', () => {
+      // SSE 连接成功
+    })
+
+    eventSource.addEventListener('notification', (event) => {
+      try {
+        const data = JSON.parse(event.data)
+        notifications.value.unshift(data)
+        if (!data.isRead) {
+          unreadCount.value++
+        }
+      } catch {
+        // 解析失败忽略
+      }
+    })
+
+    eventSource.onerror = () => {
+      eventSource?.close()
+      // 5 秒后重连
+      setTimeout(connect, 5000)
+    }
+  }
+
+  function disconnect() {
+    eventSource?.close()
+    eventSource = null
+  }
+
+  async function fetchList() {
+    try {
+      const res = await request.get('/notification/list')
+      notifications.value = res.data || []
+    } catch {
+      // ignore
+    }
+  }
+
+  async function fetchUnreadCount() {
+    try {
+      const res = await request.get('/notification/unread-count')
+      unreadCount.value = res.data?.count || 0
+    } catch {
+      // ignore
+    }
+  }
+
+  async function markAsRead(id) {
+    try {
+      await request.put(`/notification/read/${id}`)
+      const item = notifications.value.find(n => n.id === id)
+      if (item) {
+        item.isRead = true
+        unreadCount.value = Math.max(0, unreadCount.value - 1)
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  async function markAllAsRead() {
+    try {
+      await request.put('/notification/read-all')
+      notifications.value.forEach(n => { n.isRead = true })
+      unreadCount.value = 0
+    } catch {
+      // ignore
+    }
+  }
+
+  onUnmounted(() => {
+    disconnect()
+  })
+
+  return {
+    notifications,
+    unreadCount,
+    connect,
+    disconnect,
+    fetchList,
+    fetchUnreadCount,
+    markAsRead,
+    markAllAsRead
+  }
+}

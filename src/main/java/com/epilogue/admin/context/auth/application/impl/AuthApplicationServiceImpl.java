@@ -8,6 +8,8 @@ import com.epilogue.admin.context.auth.domain.model.Token;
 import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.context.auth.domain.repository.UserRepository;
 import com.epilogue.admin.context.auth.domain.service.AuthenticationService;
+import com.epilogue.admin.context.notification.application.NotificationApplicationService;
+import com.epilogue.admin.context.notification.domain.model.Notification;
 import com.epilogue.admin.security.service.LoginAttemptService;
 import com.epilogue.admin.security.service.TokenService;
 import lombok.extern.slf4j.Slf4j;
@@ -36,18 +38,21 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     private final TokenService tokenService;
     private final LoginAttemptService loginAttemptService;
     private final ObjectProvider<RabbitTemplate> rabbitTemplateProvider;
+    private final ObjectProvider<NotificationApplicationService> notificationServiceProvider;
 
     public AuthApplicationServiceImpl(
             AuthenticationService authenticationService,
             UserRepository userRepository,
             TokenService tokenService,
             LoginAttemptService loginAttemptService,
-            ObjectProvider<RabbitTemplate> rabbitTemplateProvider) {
+            ObjectProvider<RabbitTemplate> rabbitTemplateProvider,
+            ObjectProvider<NotificationApplicationService> notificationServiceProvider) {
         this.authenticationService = authenticationService;
         this.userRepository = userRepository;
         this.tokenService = tokenService;
         this.loginAttemptService = loginAttemptService;
         this.rabbitTemplateProvider = rabbitTemplateProvider;
+        this.notificationServiceProvider = notificationServiceProvider;
     }
 
     @Override
@@ -72,7 +77,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
         UserLoggedInEvent event = new UserLoggedInEvent(
                 user.getId(), user.getUsername(), clientIp);
 
-        // 事务提交后发送 RabbitMQ 消息，保证一致性
+        // 事务提交后发送 RabbitMQ 消息和通知，保证一致性
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
@@ -82,8 +87,20 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
                         rabbitTemplate.convertAndSend(LOGIN_EVENT_EXCHANGE, "", event);
                         log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
                     }
+
+                    NotificationApplicationService notificationService = notificationServiceProvider.getIfAvailable();
+                    if (notificationService != null) {
+                        Notification notification = Notification.create(
+                                "登录成功",
+                                "欢迎回来，" + user.getNickname() + "！",
+                                "INFO",
+                                null,
+                                user.getId()
+                        );
+                        notificationService.createAndPush(notification);
+                    }
                 } catch (Exception e) {
-                    log.warn("发送登录事件失败: userId={}", event.getUserId(), e);
+                    log.warn("发送登录事件/通知失败: userId={}", event.getUserId(), e);
                 }
             }
         });

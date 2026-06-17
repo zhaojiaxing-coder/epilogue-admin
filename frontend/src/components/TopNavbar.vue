@@ -52,13 +52,43 @@
       </el-tooltip>
 
       <!-- 消息通知 -->
-      <el-tooltip content="消息通知" placement="bottom">
-        <span class="header-icon">
-          <el-badge :value="notificationCount" :max="99" :hidden="notificationCount === 0">
-            <el-icon :size="18"><Bell /></el-icon>
-          </el-badge>
-        </span>
-      </el-tooltip>
+      <el-popover
+        placement="bottom"
+        :width="360"
+        trigger="click"
+        @show="handleNotificationShow"
+      >
+        <template #reference>
+          <span class="header-icon">
+            <el-badge :value="sse.unreadCount.value" :max="99" :hidden="sse.unreadCount.value === 0">
+              <el-icon :size="18"><Bell /></el-icon>
+            </el-badge>
+          </span>
+        </template>
+        <div class="notification-popover">
+          <div class="notification-popover__header">
+            <span>消息通知</span>
+            <el-button link type="primary" size="small" @click="sse.markAllAsRead()">全部已读</el-button>
+          </div>
+          <div class="notification-popover__list" v-if="sse.notifications.value.length">
+            <div
+              v-for="item in sse.notifications.value.slice(0, 10)"
+              :key="item.id"
+              class="notification-item"
+              :class="{ 'is-unread': !item.isRead }"
+              @click="sse.markAsRead(item.id)"
+            >
+              <div class="notification-item__dot" v-if="!item.isRead"></div>
+              <div class="notification-item__content">
+                <div class="notification-item__title">{{ item.title }}</div>
+                <div class="notification-item__text">{{ item.content }}</div>
+                <div class="notification-item__time">{{ item.createTime }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="notification-popover__empty" v-else>暂无通知</div>
+        </div>
+      </el-popover>
 
       <!-- 用户下拉菜单 -->
       <el-dropdown trigger="click" @command="handleCommand">
@@ -84,18 +114,22 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import { ref } from 'vue'
+import { onMounted } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox } from 'element-plus'
 import { Fold, Expand, FullScreen, Bell, ArrowDown, User, SwitchButton, Brush } from '@element-plus/icons-vue'
 import BreadcrumbNav from './BreadcrumbNav.vue'
+import { useSSE } from '@/composables/useSSE'
 
 const router = useRouter()
 const appStore = useAppStore()
 const userStore = useUserStore()
+const sse = useSSE()
 
-const notificationCount = ref(0)
+function handleNotificationShow() {
+  sse.fetchList()
+}
 
 // 全屏切换
 function toggleFullscreen() {
@@ -130,6 +164,11 @@ function handleCommand(command) {
     router.push('/profile')
   }
 }
+
+onMounted(() => {
+  sse.connect()
+  sse.fetchUnreadCount()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -262,6 +301,84 @@ function handleCommand(command) {
 @media (max-width: 900px) {
   .top-navbar__center {
     display: none;
+  }
+}
+
+/* 通知弹窗 */
+.notification-popover {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  &__list {
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  &__empty {
+    text-align: center;
+    color: var(--color-text-secondary);
+    padding: 24px 0;
+    font-size: 13px;
+  }
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--color-primary-bg);
+  }
+
+  &.is-unread {
+    background: rgba(91, 141, 239, 0.04);
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: 2px;
+  }
+
+  &__text {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__time {
+    font-size: 11px;
+    color: var(--color-text-placeholder);
+    margin-top: 4px;
   }
 }
 </style>
