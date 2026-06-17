@@ -1,5 +1,7 @@
 package com.epilogue.admin.context.auth.domain.model;
 
+import lombok.Getter;
+
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -8,6 +10,7 @@ import java.util.Objects;
  *
  * @author epilogue
  */
+@Getter
 public class Token implements Serializable {
 
     private final String value;
@@ -17,10 +20,6 @@ public class Token implements Serializable {
             throw new IllegalArgumentException("Token 不能为空");
         }
         this.value = value;
-    }
-
-    public String getValue() {
-        return value;
     }
 
     @Override

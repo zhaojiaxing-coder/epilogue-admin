@@ -1,5 +1,8 @@
 package com.epilogue.admin.context.system.domain.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -8,6 +11,8 @@ import java.time.LocalDateTime;
  *
  * @author epilogue
  */
+@Getter
+@Setter
 public class DictData implements Serializable {
 
     private Long id;
@@ -34,22 +39,4 @@ public class DictData implements Serializable {
         return dd;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getDictType() { return dictType; }
-    public void setDictType(String dictType) { this.dictType = dictType; }
-    public String getLabel() { return label; }
-    public void setLabel(String label) { this.label = label; }
-    public String getValue() { return value; }
-    public void setValue(String value) { this.value = value; }
-    public Integer getSort() { return sort; }
-    public void setSort(Integer sort) { this.sort = sort; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public String getRemark() { return remark; }
-    public void setRemark(String remark) { this.remark = remark; }
-    public LocalDateTime getCreateTime() { return createTime; }
-    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
-    public LocalDateTime getUpdateTime() { return updateTime; }
-    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
 }

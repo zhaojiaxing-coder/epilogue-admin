@@ -1,12 +1,16 @@
 package com.epilogue.admin.context.auth.application.command;
 
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 登录命令
  *
  * @author epilogue
  */
+@Setter
+@Getter
 public class LoginCommand {
 
     @NotBlank(message = "用户名不能为空")
@@ -23,9 +27,4 @@ public class LoginCommand {
         this.password = password;
     }
 
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
 }

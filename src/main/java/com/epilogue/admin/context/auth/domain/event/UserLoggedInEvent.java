@@ -1,5 +1,7 @@
 package com.epilogue.admin.context.auth.domain.event;
 
+import lombok.Getter;
+
 import java.io.Serializable;
 
 /**
@@ -7,6 +9,7 @@ import java.io.Serializable;
  *
  * @author epilogue
  */
+@Getter
 public class UserLoggedInEvent implements Serializable {
 
     private final Long userId;
@@ -23,7 +26,4 @@ public class UserLoggedInEvent implements Serializable {
         return "auth.user.logged_in";
     }
 
-    public Long getUserId() { return userId; }
-    public String getUsername() { return username; }
-    public String getIp() { return ip; }
 }

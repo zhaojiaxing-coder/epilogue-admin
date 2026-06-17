@@ -10,7 +10,7 @@ import com.epilogue.admin.context.auth.domain.repository.UserRepository;
 import com.epilogue.admin.context.auth.domain.service.AuthenticationService;
 import com.epilogue.admin.security.service.LoginAttemptService;
 import com.epilogue.admin.security.service.TokenService;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -25,10 +25,9 @@ import java.util.Optional;
  *
  * @author epilogue
  */
+@Slf4j
 @Service
 public class AuthApplicationServiceImpl implements AuthApplicationService {
-
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(AuthApplicationServiceImpl.class);
 
     private static final String LOGIN_EVENT_EXCHANGE = "auth.user.logged_in";
 

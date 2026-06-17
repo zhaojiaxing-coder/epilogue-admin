@@ -1,10 +1,13 @@
 package com.epilogue.admin.context.auth.domain.model;
 
+import lombok.Getter;
+
 /**
  * 用户状态枚举
  *
  * @author epilogue
  */
+@Getter
 public enum UserStatus {
     ACTIVE("0", "正常"),
     DISABLED("1", "停用");
@@ -16,9 +19,6 @@ public enum UserStatus {
         this.code = code;
         this.desc = desc;
     }
-
-    public String getCode() { return code; }
-    public String getDesc() { return desc; }
 
     public static UserStatus fromCode(String code) {
         for (UserStatus status : values()) {

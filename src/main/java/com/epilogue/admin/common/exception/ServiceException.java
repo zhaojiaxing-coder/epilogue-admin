@@ -1,10 +1,13 @@
 package com.epilogue.admin.common.exception;
 
+import lombok.Getter;
+
 /**
  * 业务异常，由 Service 层抛出，GlobalExceptionHandler 统一捕获处理
  *
  * @author epilogue
  */
+@Getter
 public class ServiceException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
@@ -27,12 +30,4 @@ public class ServiceException extends RuntimeException {
         this.message = message;
     }
 
-    public int getCode() {
-        return code;
-    }
-
-    @Override
-    public String getMessage() {
-        return message;
-    }
 }
