@@ -79,6 +79,18 @@ const routes = [
         name: 'Config',
         component: () => import('@/views/system/ConfigView.vue'),
         meta: { title: '参数配置', icon: 'Setting' }
+      },
+      {
+        path: 'ai-query',
+        name: 'AiQuery',
+        component: () => import('@/views/ai/AiQueryView.vue'),
+        meta: { title: 'AI 智能查询', icon: 'ChatDotRound' }
+      },
+      {
+        path: 'ai-file',
+        name: 'AiFile',
+        component: () => import('@/views/ai/AiFileView.vue'),
+        meta: { title: 'AI 文件分析', icon: 'Picture' }
       }
     ]
   },

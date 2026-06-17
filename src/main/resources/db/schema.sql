@@ -86,6 +86,8 @@ INSERT INTO sys_menu (title, path, component, icon, sort, hidden, status) VALUES
 ('文件管理', '/file', 'system/FileManagerView', 'Folder', 5, 0, '0'),
 ('字典管理', '/dict', 'system/DictView', 'Collection', 6, 0, '0'),
 ('参数配置', '/config', 'system/ConfigView', 'Setting', 7, 0, '0'),
+('AI 智能查询', '/ai-query', 'ai/AiQueryView', 'ChatDotRound', 8, 0, '0'),
+('AI 文件分析', '/ai-file', 'ai/AiFileView', 'Picture', 9, 0, '0'),
 ('个人中心', '/profile', 'profile/ProfileView', 'User', 99, 0, '0');
 
 -- =============================================

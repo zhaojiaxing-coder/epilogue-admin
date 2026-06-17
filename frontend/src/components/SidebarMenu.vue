@@ -46,12 +46,12 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
-import { Collection, Document, Edit, Folder, List, Menu, Odometer, Setting, User } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const appStore = useAppStore()
 
-const iconMap = { Collection, Document, Edit, Folder, List, Menu, Odometer, Setting, User }
+const iconMap = { ChatDotRound, Collection, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User }
 
 const fallbackMenus = [
   { id: 1, title: '系统首页', path: '/dashboard', icon: 'Odometer', hidden: false },
