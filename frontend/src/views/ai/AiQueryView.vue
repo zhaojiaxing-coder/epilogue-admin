@@ -1,15 +1,56 @@
 <!--
   AI 智能查询页面 — NL2SQL 自然语言转 SQL
   聊天式界面：输入问题 → AI 生成 SQL → 执行 → 表格 + 图表展示
+  左侧历史记录抽屉
 -->
 <template>
-  <div class="page-container">
+  <div class="page-container ai-query-page">
+    <!-- 历史记录抽屉 -->
+    <el-drawer v-model="historyVisible" title="查询历史" size="320px" :with-header="true">
+      <div class="history-toolbar">
+        <el-button text size="small" @click="clearHistory">
+          <el-icon><Delete /></el-icon>清空历史
+        </el-button>
+      </div>
+      <div v-if="historyList.length === 0" class="history-empty">
+        <el-empty description="暂无查询历史" />
+      </div>
+      <div v-else class="history-list">
+        <div
+          v-for="item in historyList"
+          :key="item.id"
+          class="history-item"
+          @click="loadHistory(item)"
+        >
+          <div class="history-item__query">{{ item.queryText }}</div>
+          <div class="history-item__meta">
+            <el-tag size="small" :type="item.cacheLevel === 'LLM' ? 'info' : 'success'">
+              {{ item.cacheLevel === 'LLM' ? 'AI生成' : '缓存' }}
+            </el-tag>
+            <span class="history-item__time">{{ item.createTime }}</span>
+          </div>
+        </div>
+      </div>
+      <el-pagination
+        v-if="historyTotal > historyPageSize"
+        v-model:current-page="historyPage"
+        :page-size="historyPageSize"
+        :total="historyTotal"
+        layout="prev, pager, next"
+        small
+        @current-change="fetchHistory"
+      />
+    </el-drawer>
+
     <!-- 标题区域 -->
     <div class="search-bar">
       <div class="toolbar">
         <h2 class="toolbar__title">AI 智能查询</h2>
         <p class="toolbar__desc">输入自然语言问题，AI 自动生成 SQL 并返回查询结果</p>
       </div>
+      <el-button text @click="historyVisible = true">
+        <el-icon><Clock /></el-icon>历史记录
+      </el-button>
     </div>
 
     <!-- 输入区域 -->
@@ -87,9 +128,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { Search } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { ref, computed, onMounted } from 'vue'
+import { Search, Clock, Delete } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
@@ -103,6 +144,42 @@ const question = ref('')
 const loading = ref(false)
 const result = ref(null)
 const errorMsg = ref('')
+
+// 历史记录
+const historyVisible = ref(false)
+const historyList = ref([])
+const historyPage = ref(1)
+const historyPageSize = ref(10)
+const historyTotal = ref(0)
+
+async function fetchHistory() {
+  try {
+    const res = await request.get('/ai/query-history/list', {
+      params: { page: historyPage.value, size: historyPageSize.value }
+    })
+    historyList.value = res.data?.rows || []
+    historyTotal.value = res.data?.total || 0
+  } catch {
+    historyList.value = []
+  }
+}
+
+function loadHistory(item) {
+  question.value = item.queryText
+  historyVisible.value = false
+}
+
+function clearHistory() {
+  ElMessageBox.confirm('确定要清空所有查询历史吗？', '清空历史', {
+    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
+  }).then(async () => {
+    await request.delete('/ai/query-history/clear')
+    ElMessage.success('已清空')
+    fetchHistory()
+  }).catch(() => {})
+}
+
+onMounted(() => fetchHistory())
 
 const cacheTagType = computed(() => {
   if (!result.value) return 'info'
@@ -168,6 +245,7 @@ async function handleQuery() {
   try {
     const res = await request.post('/ai/query', { question: q })
     result.value = res.data
+    fetchHistory()
   } catch (e) {
     errorMsg.value = e?.response?.data?.msg || e.message || '查询失败'
   } finally {
@@ -196,6 +274,58 @@ function copySql() {
 </script>
 
 <style lang="scss" scoped>
+.ai-query-page {
+  .search-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.history-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--el-fill-color-light);
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: var(--el-fill-color);
+  }
+
+  &__query {
+    font-size: 14px;
+    color: var(--el-text-color-primary);
+    margin-bottom: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__time {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+}
+
 .result-meta {
   display: flex;
   align-items: center;

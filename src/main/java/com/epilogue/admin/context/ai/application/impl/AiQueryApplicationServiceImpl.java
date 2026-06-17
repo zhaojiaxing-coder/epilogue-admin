@@ -9,7 +9,11 @@ import com.epilogue.admin.context.ai.infrastructure.ChartTypeDetector;
 import com.epilogue.admin.context.ai.infrastructure.SchemaContextProvider;
 import com.epilogue.admin.context.ai.infrastructure.cache.AiQueryCacheRepositoryImpl;
 import com.epilogue.admin.context.ai.infrastructure.client.DeepSeekClient;
+import com.epilogue.admin.context.ai.infrastructure.persistence.AiQueryHistoryPO;
+import com.epilogue.admin.context.ai.infrastructure.persistence.mapper.AiQueryHistoryPOMapper;
+import com.epilogue.admin.common.utils.SecurityUtils;
 import com.baomidou.mybatisplus.extension.toolkit.SqlRunner;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -30,6 +34,8 @@ public class AiQueryApplicationServiceImpl implements AiQueryApplicationService 
     private final SqlSafetyValidator sqlSafetyValidator;
     private final SchemaContextProvider schemaContextProvider;
     private final ChartTypeDetector chartTypeDetector;
+    private final AiQueryHistoryPOMapper historyMapper;
+    private final ObjectMapper objectMapper;
 
     @Value("${ai.nl2sql.cache.max-results:500}")
     private int maxResults;
@@ -38,12 +44,16 @@ public class AiQueryApplicationServiceImpl implements AiQueryApplicationService 
                                           AiQueryCacheRepository cacheRepository,
                                           SqlSafetyValidator sqlSafetyValidator,
                                           SchemaContextProvider schemaContextProvider,
-                                          ChartTypeDetector chartTypeDetector) {
+                                          ChartTypeDetector chartTypeDetector,
+                                          AiQueryHistoryPOMapper historyMapper,
+                                          ObjectMapper objectMapper) {
         this.deepSeekClient = deepSeekClient;
         this.cacheRepository = cacheRepository;
         this.sqlSafetyValidator = sqlSafetyValidator;
         this.schemaContextProvider = schemaContextProvider;
         this.chartTypeDetector = chartTypeDetector;
+        this.historyMapper = historyMapper;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -107,6 +117,24 @@ public class AiQueryApplicationServiceImpl implements AiQueryApplicationService 
                 question.toLowerCase().replaceAll("\\s+", " ").trim());
         cacheRepository.save(normalizedHash, result, "SEMANTIC");
 
+        // 保存查询历史
+        saveHistory(question, sql, rows, chartType, "LLM");
+
         return result;
+    }
+
+    private void saveHistory(String question, String sql, List<Map<String, Object>> rows, String chartType, String cacheLevel) {
+        try {
+            AiQueryHistoryPO history = new AiQueryHistoryPO();
+            history.setUserId(SecurityUtils.getUserId());
+            history.setQueryText(question);
+            history.setGeneratedSql(sql);
+            history.setQueryResult(objectMapper.writeValueAsString(rows));
+            history.setChartType(chartType);
+            history.setCacheLevel(cacheLevel);
+            historyMapper.insert(history);
+        } catch (Exception e) {
+            log.warn("保存 AI 查询历史失败: {}", e.getMessage());
+        }
     }
 }

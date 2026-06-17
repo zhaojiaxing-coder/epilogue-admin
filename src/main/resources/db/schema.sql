@@ -88,6 +88,7 @@ INSERT INTO sys_menu (title, path, component, icon, sort, hidden, status) VALUES
 ('参数配置', '/config', 'system/ConfigView', 'Setting', 7, 0, '0'),
 ('AI 智能查询', '/ai-query', 'ai/AiQueryView', 'ChatDotRound', 8, 0, '0'),
 ('AI 文件分析', '/ai-file', 'ai/AiFileView', 'Picture', 9, 0, '0'),
+('数据大屏', '/data-screen', 'data-screen/DataScreenView', 'DataAnalysis', 10, 0, '0'),
 ('个人中心', '/profile', 'profile/ProfileView', 'User', 99, 0, '0');
 
 -- =============================================
@@ -198,3 +199,38 @@ INSERT INTO sys_config (config_name, config_key, config_value, config_type, rema
 ('系统名称', 'sys.name', '通用后台管理系统', 'Y', '显示在浏览器标题和侧边栏'),
 ('文件上传大小限制', 'file.maxSize', '10MB', 'Y', '系统文件上传大小限制'),
 ('默认主题', 'ui.defaultTheme', 'blue', 'N', '前端默认主题');
+
+-- =============================================
+-- AI 查询历史表
+-- =============================================
+DROP TABLE IF EXISTS ai_query_history;
+CREATE TABLE ai_query_history (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '历史ID',
+    user_id      BIGINT       DEFAULT NULL COMMENT '用户ID',
+    query_text   VARCHAR(500) NOT NULL COMMENT '自然语言查询',
+    generated_sql TEXT        DEFAULT NULL COMMENT '生成的SQL',
+    query_result  TEXT        DEFAULT NULL COMMENT '查询结果JSON',
+    chart_type   VARCHAR(30)  DEFAULT NULL COMMENT '图表类型',
+    cache_level  VARCHAR(20)  DEFAULT NULL COMMENT '缓存层级',
+    create_time  DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_ai_query_user (user_id),
+    INDEX idx_ai_query_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI查询历史表';
+
+-- =============================================
+-- 通知表
+-- =============================================
+DROP TABLE IF EXISTS sys_notification;
+CREATE TABLE sys_notification (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '通知ID',
+    title       VARCHAR(200) NOT NULL COMMENT '通知标题',
+    content     TEXT COMMENT '通知内容',
+    type        VARCHAR(30)  DEFAULT 'INFO' COMMENT '通知类型',
+    target_role VARCHAR(50)  DEFAULT NULL COMMENT '目标角色',
+    target_user BIGINT       DEFAULT NULL COMMENT '目标用户ID',
+    is_read     TINYINT(1)   DEFAULT 0 COMMENT '是否已读',
+    read_time   DATETIME     DEFAULT NULL COMMENT '阅读时间',
+    create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_notification_user (target_user, is_read),
+    INDEX idx_notification_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知表';
