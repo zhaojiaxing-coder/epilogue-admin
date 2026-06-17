@@ -1,13 +1,12 @@
 <!--
-  个人中心页 — 头像上传hover遮罩 + Tab布局（基本信息/安全设置/操作日志） + 毛玻璃效果
+  个人中心页 — 头像上传 + Tab布局（基本信息/安全设置/操作日志） + 毛玻璃效果
 -->
 <template>
   <div class="page-container">
     <el-row :gutter="24">
-      <!-- ========== 左侧：用户信息卡片（毛玻璃） ========== -->
+      <!-- 左侧：用户信息卡片 -->
       <el-col :span="8">
         <el-card class="profile-card glass-card">
-          <!-- 头像区域（hover 遮罩） -->
           <div
             class="profile-avatar"
             @mouseenter="avatarHover = true"
@@ -22,66 +21,49 @@
                 </div>
               </transition>
             </div>
-            <h3 class="profile-name">{{ userStore.userInfo?.nickname || '管理员' }}</h3>
+            <h3 class="profile-name">{{ userStore.userInfo?.nickname || userStore.userInfo?.username || '管理员' }}</h3>
             <el-tag size="small" effect="plain" round>{{ userStore.userInfo?.role || '超级管理员' }}</el-tag>
           </div>
 
-          <!-- 联系信息 -->
           <div class="profile-meta">
             <div class="meta-item">
               <el-icon :size="16"><Message /></el-icon>
-              <span>{{ userStore.userInfo?.email || 'admin@example.com' }}</span>
+              <span>{{ userStore.userInfo?.email || '未设置邮箱' }}</span>
             </div>
             <div class="meta-item">
               <el-icon :size="16"><Phone /></el-icon>
-              <span>{{ userStore.userInfo?.phone || '138****8888' }}</span>
+              <span>{{ userStore.userInfo?.phone || '未设置手机号' }}</span>
             </div>
             <div class="meta-item">
               <el-icon :size="16"><Calendar /></el-icon>
-              <span>注册时间：{{ userStore.userInfo?.createTime || '2024-01-01' }}</span>
+              <span>注册时间：{{ userStore.userInfo?.createTime || '-' }}</span>
             </div>
           </div>
         </el-card>
       </el-col>
 
-      <!-- ========== 右侧：Tab 布局 ========== -->
+      <!-- 右侧：Tab 布局 -->
       <el-col :span="16">
         <el-card class="section-card glass-card">
           <el-tabs v-model="activeTab" class="profile-tabs">
             <!-- Tab1: 基本信息 -->
             <el-tab-pane label="基本信息" name="info">
-              <el-descriptions :column="2" border size="large" class="info-descriptions">
-                <el-descriptions-item label="昵称" min-width="120">
-                  <template v-if="!editing">{{ infoForm.nickname }}</template>
-                  <el-input v-else v-model="infoForm.nickname" size="small" />
-                </el-descriptions-item>
-                <el-descriptions-item label="邮箱">
-                  <template v-if="!editing">{{ infoForm.email }}</template>
-                  <el-input v-else v-model="infoForm.email" size="small" />
-                </el-descriptions-item>
-                <el-descriptions-item label="手机号">
-                  <template v-if="!editing">{{ infoForm.phone }}</template>
-                  <el-input v-else v-model="infoForm.phone" size="small" />
-                </el-descriptions-item>
-                <el-descriptions-item label="角色">
-                  {{ userStore.userInfo?.role || '超级管理员' }}
-                </el-descriptions-item>
-                <el-descriptions-item label="注册时间" :span="2">
-                  {{ userStore.userInfo?.createTime || '2024-01-01' }}
-                </el-descriptions-item>
-              </el-descriptions>
-
-              <div class="tab-actions">
-                <el-button
-                  :type="editing ? 'primary' : 'default'"
-                  @click="toggleEdit"
-                  :icon="editing ? 'Check' : 'Edit'"
-                  round
-                >
-                  {{ editing ? '保存信息' : '编辑信息' }}
-                </el-button>
-                <el-button v-if="editing" @click="editing = false" round>取消</el-button>
-              </div>
+              <el-form ref="infoFormRef" :model="infoForm" :rules="infoRules" label-width="80px" style="max-width: 460px">
+                <el-form-item label="昵称" prop="nickname">
+                  <el-input v-model="infoForm.nickname" placeholder="请输入昵称" clearable />
+                </el-form-item>
+                <el-form-item label="邮箱">
+                  <el-input v-model="infoForm.email" placeholder="请输入邮箱" clearable />
+                </el-form-item>
+                <el-form-item label="手机号">
+                  <el-input v-model="infoForm.phone" placeholder="请输入手机号" clearable />
+                </el-form-item>
+                <el-form-item>
+                  <el-button type="primary" :loading="infoLoading" @click="handleUpdateProfile" round>
+                    保存修改
+                  </el-button>
+                </el-form-item>
+              </el-form>
             </el-tab-pane>
 
             <!-- Tab2: 安全设置 -->
@@ -128,7 +110,7 @@
 
             <!-- Tab3: 操作日志 -->
             <el-tab-pane label="操作日志" name="log">
-              <el-timeline class="log-timeline">
+              <el-timeline class="log-timeline" v-if="operationLogs.length > 0">
                 <el-timeline-item
                   v-for="log in operationLogs"
                   :key="log.id"
@@ -142,20 +124,20 @@
                   <span class="log-ip">{{ log.ip }}</span>
                 </el-timeline-item>
               </el-timeline>
+              <el-empty v-else description="暂无操作日志" />
             </el-tab-pane>
           </el-tabs>
         </el-card>
       </el-col>
     </el-row>
+
+    <!-- 隐藏的文件上传 input -->
+    <input ref="fileInput" type="file" accept="image/*" style="display: none" @change="handleFileChange" />
   </div>
 </template>
 
 <script setup>
-/**
- * 个人中心 — 组合式 API
- * 头像 hover 遮罩 + 三 Tab 布局 + 毛玻璃卡片
- */
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import { Camera } from '@element-plus/icons-vue'
@@ -163,31 +145,81 @@ import request from '@/api'
 
 const userStore = useUserStore()
 
-// ---------- 头像 hover ----------
+// ---------- 头像 ----------
 const avatarHover = ref(false)
-const avatarUrl = ref('')
+const avatarUrl = ref(userStore.userInfo?.avatar || '')
+const fileInput = ref(null)
 
 function triggerUpload() {
-  ElMessage.info('头像上传功能（可接入真实上传接口）')
+  fileInput.value?.click()
+}
+
+async function handleFileChange(e) {
+  const file = e.target.files[0]
+  if (!file) return
+  const formData = new FormData()
+  formData.append('file', file)
+  try {
+    const res = await request.post('/file/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    const url = res.data?.fileUrl || res.data?.url
+    if (url) {
+      avatarUrl.value = url
+      await handleUpdateProfile(true)
+    }
+  } catch {
+    ElMessage.error('头像上传失败')
+  }
+  e.target.value = ''
 }
 
 // ---------- Tab 状态 ----------
 const activeTab = ref('info')
 
-// ---------- 基本信息编辑 ----------
-const editing = ref(false)
+// ---------- 基本信息 ----------
+const infoFormRef = ref(null)
+const infoLoading = ref(false)
 const infoForm = reactive({
-  nickname: userStore.userInfo?.nickname || '',
-  email: userStore.userInfo?.email || '',
-  phone: userStore.userInfo?.phone || ''
+  nickname: '',
+  email: '',
+  phone: ''
 })
 
-function toggleEdit() {
-  if (editing.value) {
-    userStore.updateUserInfo({ ...infoForm })
-    ElMessage.success('个人信息已更新')
+const infoRules = {
+  nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }]
+}
+
+function initInfoForm() {
+  infoForm.nickname = userStore.userInfo?.nickname || ''
+  infoForm.email = userStore.userInfo?.email || ''
+  infoForm.phone = userStore.userInfo?.phone || ''
+}
+
+async function handleUpdateProfile(silent = false) {
+  const valid = await infoFormRef.value?.validate().catch(() => false)
+  if (!valid && !silent) return
+
+  infoLoading.value = true
+  try {
+    await request.put('/user/profile', {
+      nickname: infoForm.nickname,
+      email: infoForm.email,
+      phone: infoForm.phone,
+      avatar: avatarUrl.value
+    })
+    userStore.updateUserInfo({
+      nickname: infoForm.nickname,
+      email: infoForm.email,
+      phone: infoForm.phone,
+      avatar: avatarUrl.value
+    })
+    if (!silent) ElMessage.success('个人信息已更新')
+  } catch {
+    // ignore
+  } finally {
+    infoLoading.value = false
   }
-  editing.value = !editing.value
 }
 
 // ---------- 修改密码 ----------
@@ -220,14 +252,18 @@ async function handleChangePwd() {
   if (!valid) return
   pwdLoading.value = true
   try {
-    await request.put('/profile/password', {
+    await request.put('/user/password', {
       oldPassword: pwdForm.oldPassword,
       newPassword: pwdForm.newPassword
     })
     ElMessage.success('密码修改成功，请重新登录')
     resetPwdForm()
+    setTimeout(() => {
+      userStore.logout()
+      window.location.href = '/login'
+    }, 1500)
   } catch {
-    // 错误已在拦截器中处理
+    // ignore
   } finally {
     pwdLoading.value = false
   }
@@ -238,18 +274,31 @@ function resetPwdForm() {
 }
 
 // ---------- 操作日志 ----------
-const operationLogs = [
-  { id: 1, content: '登录系统', time: '2024-06-15 09:30:00', type: 'primary', ip: '192.168.1.100' },
-  { id: 2, content: '修改了个人信息', time: '2024-06-14 14:22:00', type: 'success', ip: '192.168.1.100' },
-  { id: 3, content: '导出了月度数据报表', time: '2024-06-13 10:15:00', type: 'warning', ip: '192.168.1.101' },
-  { id: 4, content: '新增了一条数据记录', time: '2024-06-12 16:48:00', type: 'success', ip: '192.168.1.100' },
-  { id: 5, content: '修改了系统配置参数', time: '2024-06-11 08:30:00', type: 'danger', ip: '192.168.1.102' },
-  { id: 6, content: '密码修改成功', time: '2024-06-10 11:00:00', type: 'info', ip: '192.168.1.100' }
-]
+const operationLogs = ref([])
+
+async function fetchLogs() {
+  try {
+    const res = await request.get('/operation-log/list', { params: { page: 1, size: 10 } })
+    const rows = res.data?.rows || []
+    operationLogs.value = rows.map((log, idx) => ({
+      id: log.id || idx,
+      content: log.title || log.requestUri || '未知操作',
+      time: log.createTime,
+      type: log.status === '0' ? 'success' : 'danger',
+      ip: log.operatorIp || '-'
+    }))
+  } catch {
+    operationLogs.value = []
+  }
+}
+
+onMounted(() => {
+  initInfoForm()
+  fetchLogs()
+})
 </script>
 
 <style lang="scss" scoped>
-/* ========== 左侧头像卡片 ========== */
 .profile-card {
   text-align: center;
   overflow: visible;
@@ -263,7 +312,6 @@ const operationLogs = [
   gap: var(--spacing-sm);
 }
 
-/* 头像 hover 遮罩 */
 .avatar-wrapper {
   position: relative;
   cursor: pointer;
@@ -300,7 +348,6 @@ const operationLogs = [
   color: var(--color-text);
 }
 
-/* 联系信息 */
 .profile-meta {
   border-top: 1px solid var(--color-border-light);
   padding-top: var(--spacing-md);
@@ -325,7 +372,6 @@ const operationLogs = [
   }
 }
 
-/* ========== 右侧 Tab 卡片 ========== */
 .section-card {
   min-height: 420px;
 }
@@ -342,18 +388,6 @@ const operationLogs = [
   }
 }
 
-/* 基本信息描述列表 */
-.info-descriptions {
-  margin-bottom: var(--spacing-lg);
-}
-
-.tab-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-  padding-top: var(--spacing-sm);
-}
-
-/* 操作日志 */
 .log-timeline {
   padding: 8px 0;
 }
@@ -371,7 +405,6 @@ const operationLogs = [
   font-family: var(--font-family-mono);
 }
 
-/* 过渡动画 */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.25s ease;

@@ -81,6 +81,12 @@ const routes = [
         meta: { title: '参数配置', icon: 'Setting' }
       },
       {
+        path: 'user',
+        name: 'UserManagement',
+        component: () => import('@/views/system/UserManagementView.vue'),
+        meta: { title: '用户管理', icon: 'UserFilled' }
+      },
+      {
         path: 'ai-query',
         name: 'AiQuery',
         component: () => import('@/views/ai/AiQueryView.vue'),
@@ -93,6 +99,12 @@ const routes = [
         meta: { title: 'AI 文件分析', icon: 'Picture' }
       }
     ]
+  },
+  {
+    path: '/data-screen',
+    name: 'DataScreen',
+    component: () => import('@/views/data-screen/DataScreenView.vue'),
+    meta: { title: '数据大屏' }
   },
   {
     path: '/404',
@@ -131,6 +143,13 @@ router.beforeEach((to, from, next) => {
   if (!to.meta.noAuth && !userStore.isLoggedIn) {
     NProgress.done()
     return next('/login')
+  }
+
+  // 普通用户访问管理员页面 → 重定向到首页
+  const adminPaths = ['/operation-log', '/dict', '/config']
+  if (adminPaths.includes(to.path) && userStore.isLoggedIn && !userStore.isAdmin) {
+    NProgress.done()
+    return next('/dashboard')
   }
 
   next()
