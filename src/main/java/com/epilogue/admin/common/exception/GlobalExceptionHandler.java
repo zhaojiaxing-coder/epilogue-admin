@@ -1,5 +1,6 @@
 package com.epilogue.admin.common.exception;
 
+import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.domain.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import jakarta.validation.ConstraintViolationException;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -80,7 +82,7 @@ public class GlobalExceptionHandler {
     public ApiResponse handleMissingServletRequestParameterException(MissingServletRequestParameterException e) {
         Map<String, String> detail = Map.of(
                 "field", e.getParameterName(),
-                "message", "缺少必要参数");
+                "message", Messages.MISSING_PARAM);
         log.warn("缺少必要参数: {}", detail);
         return ApiResponse.error(ErrorCode.PARAM_ERROR, ErrorCode.PARAM_ERROR.getMessage(), List.of(detail));
     }
@@ -90,7 +92,7 @@ public class GlobalExceptionHandler {
     public ApiResponse handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
         Map<String, String> detail = Map.of(
                 "field", e.getName(),
-                "message", "参数类型错误");
+                "message", Messages.TYPE_MISMATCH);
         log.warn("参数类型错误: name={}, value={}", e.getName(), e.getValue());
         return ApiResponse.error(ErrorCode.PARAM_TYPE_MISMATCH, ErrorCode.PARAM_TYPE_MISMATCH.getMessage(), List.of(detail));
     }
@@ -100,6 +102,13 @@ public class GlobalExceptionHandler {
     public ApiResponse handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
         log.warn("请求体格式错误: {}", e.getMessage());
         return ApiResponse.error(ErrorCode.REQUEST_BODY_INVALID);
+    }
+
+    // 文件 IO 异常
+    @ExceptionHandler(IOException.class)
+    public ApiResponse handleIOException(IOException e) {
+        log.error("文件IO异常: {}", e.getMessage(), e);
+        return ApiResponse.error(ErrorCode.SYSTEM_ERROR, Messages.FILE_OP_FAILED);
     }
 
     // 兜底异常处理
@@ -112,6 +121,6 @@ public class GlobalExceptionHandler {
     private Map<String, String> toFieldErrorDetail(FieldError error) {
         return Map.of(
                 "field", error.getField(),
-                "message", error.getDefaultMessage() == null ? "参数不合法" : error.getDefaultMessage());
+                "message", error.getDefaultMessage() == null ? Messages.PARAM_INVALID : error.getDefaultMessage());
     }
 }

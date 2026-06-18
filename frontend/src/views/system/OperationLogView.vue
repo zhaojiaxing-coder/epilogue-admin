@@ -168,6 +168,8 @@ async function fetchData() {
     })
     rows.value = res.data.rows || []
     pagination.total = res.data.total || 0
+  } catch {
+    // 错误已在拦截器中处理
   } finally {
     loading.value = false
   }

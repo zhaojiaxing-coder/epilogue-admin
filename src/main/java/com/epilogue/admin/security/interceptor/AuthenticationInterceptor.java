@@ -1,9 +1,10 @@
 package com.epilogue.admin.security.interceptor;
 
 import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
-import com.epilogue.admin.context.auth.domain.model.User;
+import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.security.context.AuthenticationContextHolder;
 import com.epilogue.admin.security.service.TokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,13 +45,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
 
         if (token == null) {
-            writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, "未登录或 Token 已过期"));
+            writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, Messages.UNAUTHORIZED));
             return false;
         }
 
         Optional<User> userOpt = tokenService.validateToken(token);
         if (userOpt.isEmpty()) {
-            writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, "Token 无效或已过期"));
+            writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, Messages.TOKEN_INVALID));
             return false;
         }
 

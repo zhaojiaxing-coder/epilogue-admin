@@ -100,6 +100,8 @@ async function fetchData() {
     })
     rows.value = res.data.rows || []
     pagination.total = res.data.total || 0
+  } catch {
+    // 错误已在拦截器中处理
   } finally {
     loading.value = false
   }
@@ -117,11 +119,15 @@ function handleReset() {
 }
 
 async function uploadFile({ file }) {
-  const form = new FormData()
-  form.append('file', file)
-  await request.post('/file/upload', form)
-  ElMessage.success('文件已上传')
-  fetchData()
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    await request.post('/file/upload', form)
+    ElMessage.success('文件已上传')
+    fetchData()
+  } catch {
+    // 错误已在拦截器中处理
+  }
 }
 
 function openFile(row) {

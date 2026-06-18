@@ -1,8 +1,12 @@
 package com.epilogue.admin.shared.infrastructure.event.listener;
 
-import com.epilogue.admin.context.auth.domain.event.UserLoggedInEvent;
-import com.epilogue.admin.context.system.infrastructure.persistence.OperationLogPO;
-import com.epilogue.admin.context.system.infrastructure.persistence.mapper.OperationLogPOMapper;
+import com.epilogue.admin.common.constant.BusinessType;
+import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.constant.OperationStatus;
+import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;
+import com.epilogue.admin.modules.system.log.model.OperationLog;
+import com.epilogue.admin.modules.system.log.mapper.OperationLogMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -32,16 +36,16 @@ public class UserLoggedInEventListener {
 
         try {
             OperationLogPO logPO = new OperationLogPO();
-            logPO.setTitle("用户登录");
-            logPO.setBusinessType("登录");
+            logPO.setTitle(Messages.LOGIN_SUCCESS);
+            logPO.setBusinessType(BusinessType.LOGIN.name());
             logPO.setMethod("AuthApplicationServiceImpl.login");
             logPO.setRequestMethod("POST");
             logPO.setRequestUri("/api/login");
             logPO.setOperatorName(event.getUsername());
             logPO.setOperatorIp(event.getIp());
             logPO.setParams("{\"username\": \"" + event.getUsername() + "\"}");
-            logPO.setResult("登录成功");
-            logPO.setStatus("0");
+            logPO.setResult(Messages.LOGIN_SUCCESS);
+            logPO.setStatus(OperationStatus.SUCCESS);
             logPO.setCostTime(0L);
             logPO.setCreateTime(LocalDateTime.now());
 

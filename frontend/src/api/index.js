@@ -2,6 +2,9 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
+const SUCCESS_CODE = 200
+const HTTP_STATUS = { UNAUTHORIZED: 401, FORBIDDEN: 403, NOT_FOUND: 404, SERVER_ERROR: 500 }
+
 // 创建 Axios 实例
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
@@ -25,7 +28,7 @@ request.interceptors.response.use(
   response => {
     const { data } = response
     // 根据后端约定的数据结构判断
-    if (data.code && data.code !== 200) {
+    if (data.code && data.code !== SUCCESS_CODE) {
       const message = data.message || '请求失败'
       const error = new Error(message)
       error.response = response
@@ -41,19 +44,19 @@ request.interceptors.response.use(
 
     if (response) {
       switch (response.status) {
-        case 401:
+        case HTTP_STATUS.UNAUTHORIZED:
           ElMessage.error('登录已过期，请重新登录')
           sessionStorage.removeItem('token')
           sessionStorage.removeItem('userInfo')
           window.location.href = '/login'
           break
-        case 403:
+        case HTTP_STATUS.FORBIDDEN:
           ElMessage.error('没有权限访问')
           break
-        case 404:
+        case HTTP_STATUS.NOT_FOUND:
           ElMessage.error('请求的资源不存在')
           break
-        case 500:
+        case HTTP_STATUS.SERVER_ERROR:
           ElMessage.error('服务器内部错误')
           break
         default:

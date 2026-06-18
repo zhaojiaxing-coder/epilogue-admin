@@ -5,16 +5,27 @@ package com.epilogue.admin.common.constant;
  *
  * @author epilogue
  */
-public class Constants {
+public final class Constants {
+
+    private Constants() {}
 
     // Token 前缀
     public static final String TOKEN_PREFIX = "Bearer ";
 
-    // 请求头 Authorization
+    // 请求头
     public static final String HEADER_AUTHORIZATION = "Authorization";
+    public static final String HEADER_X_FORWARDED_FOR = "X-Forwarded-For";
 
-    // 登录 Token 缓存 key 前缀
+    // 请求参数名
+    public static final String PARAM_TOKEN = "token";
+
+    // Redis Key 前缀
     public static final String LOGIN_TOKEN_KEY = "login_tokens:";
+    public static final String LOGIN_FAIL_KEY = "login_fail:";
+
+    // RabbitMQ
+    public static final String LOGIN_EVENT_EXCHANGE = "auth.user.logged_in";
+    public static final String LOGIN_EVENT_QUEUE = "auth.user.logged_in";
 
     // Token 过期时间（分钟），默认 30 分钟
     public static final long TOKEN_EXPIRE_MINUTES = 30;
@@ -24,4 +35,19 @@ public class Constants {
 
     // 文件资源访问前缀
     public static final String RESOURCE_PREFIX = "/profile";
+
+    // 默认密码
+    public static final String DEFAULT_PASSWORD = "123456";
+
+    // 匿名用户标识
+    public static final String ANONYMOUS_USER = "anonymous";
+
+    // 日志截断长度
+    public static final int LOG_TRUNCATE_LENGTH = 4000;
+
+    // 数据大屏最近日志条数
+    public static final int RECENT_LOG_LIMIT = 10;
+
+    // 通用状态码
+    public static final String STATUS_NORMAL = "0";
 }

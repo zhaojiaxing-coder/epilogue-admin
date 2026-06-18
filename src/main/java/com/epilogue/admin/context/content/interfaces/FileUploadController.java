@@ -2,6 +2,8 @@ package com.epilogue.admin.context.content.interfaces;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.epilogue.admin.common.annotation.OperationLog;
+import com.epilogue.admin.common.constant.BusinessType;
+import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
 import com.epilogue.admin.common.exception.ServiceException;
@@ -48,35 +50,25 @@ public class FileUploadController {
         return ApiResponse.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
-    /**
-     * 文件上传
-     *
-     * @param file 上传的文件
-     * @return 文件访问 URL
-     */
     @Operation(summary = "上传文件")
-    @OperationLog(title = "文件管理", businessType = "UPLOAD")
+    @OperationLog(title = "文件管理", businessType = BusinessType.UPLOAD)
     @PostMapping("/upload")
-    public ApiResponse upload(@RequestParam("file") MultipartFile file) {
+    public ApiResponse upload(@RequestParam("file") MultipartFile file) throws IOException {
         if (file.isEmpty()) {
-            throw new ServiceException("上传文件不能为空");
+            throw new ServiceException(Messages.FILE_EMPTY);
         }
-        try {
-            FileUploadUtils.UploadResult result = FileUploadUtils.uploadWithMeta(file);
-            User user = SecurityUtils.getLoginUser();
-            File fileEntity = File.create(
-                    result.originalName(), result.fileName(), result.relativePath(),
-                    result.url(), result.extension(), result.contentType(),
-                    result.fileSize(), user == null ? null : user.getUsername());
-            fileApplicationService.upload(fileEntity);
-            return ApiResponse.success(fileEntity);
-        } catch (IOException e) {
-            throw new ServiceException("文件上传失败，请稍后重试");
-        }
+        FileUploadUtils.UploadResult result = FileUploadUtils.uploadWithMeta(file);
+        User user = SecurityUtils.getLoginUser();
+        File fileEntity = File.create(
+                result.originalName(), result.fileName(), result.relativePath(),
+                result.url(), result.extension(), result.contentType(),
+                result.fileSize(), user == null ? null : user.getUsername());
+        fileApplicationService.upload(fileEntity);
+        return ApiResponse.success(fileEntity);
     }
 
     @Operation(summary = "删除文件记录")
-    @OperationLog(title = "文件管理", businessType = "DELETE")
+    @OperationLog(title = "文件管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
     public ApiResponse delete(@PathVariable Long id) {
         fileApplicationService.delete(id);

@@ -1,5 +1,6 @@
 package com.epilogue.admin.security.service;
 
+import com.epilogue.admin.common.constant.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -15,7 +16,7 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class LoginAttemptService {
 
-    private static final String LOGIN_FAIL_KEY_PREFIX = "login_fail:";
+    private static final String LOGIN_FAIL_KEY_PREFIX = Constants.LOGIN_FAIL_KEY;
 
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;

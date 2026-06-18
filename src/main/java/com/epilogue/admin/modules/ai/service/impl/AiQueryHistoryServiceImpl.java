@@ -1,0 +1,76 @@
+package com.epilogue.admin.modules.ai.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.modules.ai.mapper.AiQueryHistoryMapper;
+import com.epilogue.admin.modules.ai.model.AiQueryHistory;
+import com.epilogue.admin.modules.ai.service.AiQueryHistoryService;
+import com.epilogue.admin.modules.system.log.dto.CommonPageQuery;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+/**
+ * AI 查询历史服务实现
+ *
+ * @author epilogue
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AiQueryHistoryServiceImpl implements AiQueryHistoryService {
+
+    private final AiQueryHistoryMapper historyMapper;
+
+    @Value("${ai.history.retention-days:30}")
+    private int retentionDays;
+
+    @Override
+    public TableDataInfo listPage(CommonPageQuery query) {
+        Long userId = SecurityUtils.getUserId();
+        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
+        if (userId != null) {
+            wrapper.eq(AiQueryHistory::getUserId, userId);
+        }
+        wrapper.orderByDesc(AiQueryHistory::getCreateTime);
+
+        Page<AiQueryHistory> result = historyMapper.selectPage(
+                new Page<>(query.getPage(), query.getSize()), wrapper);
+        return new TableDataInfo(result.getTotal(), result.getRecords());
+    }
+
+    @Override
+    public void delete(Long id) {
+        historyMapper.deleteById(id);
+    }
+
+    @Override
+    public void clear() {
+        Long userId = SecurityUtils.getUserId();
+        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
+        if (userId != null) {
+            wrapper.eq(AiQueryHistory::getUserId, userId);
+        }
+        historyMapper.delete(wrapper);
+    }
+
+    /**
+     * 定时清理过期历史记录
+     */
+    @Scheduled(cron = "${ai.history.cleanup-cron:0 0 3 * * ?}")
+    public void cleanupExpiredHistory() {
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(retentionDays);
+        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.lt(AiQueryHistory::getCreateTime, cutoff);
+        long deleted = historyMapper.delete(wrapper);
+        if (deleted > 0) {
+            log.info("定时清理 AI 查询历史: 删除 {} 条记录 (保留 {} 天)", deleted, retentionDays);
+        }
+    }
+}

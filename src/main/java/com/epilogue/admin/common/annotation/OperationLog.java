@@ -1,5 +1,7 @@
 package com.epilogue.admin.common.annotation;
 
+import com.epilogue.admin.common.constant.BusinessType;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -12,6 +14,6 @@ public @interface OperationLog {
     // 模块标题
     String title();
 
-    // 业务类型：QUERY/CREATE/UPDATE/DELETE/UPLOAD/LOGIN/LOGOUT 等
-    String businessType() default "OTHER";
+    // 业务类型
+    BusinessType businessType() default BusinessType.OTHER;
 }

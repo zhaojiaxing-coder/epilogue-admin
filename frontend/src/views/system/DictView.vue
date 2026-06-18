@@ -154,6 +154,8 @@ async function fetchTypes() {
       currentType.value = null
       dataRows.value = []
     }
+  } catch {
+    // 错误已在拦截器中处理
   } finally {
     loading.value = false
   }
@@ -161,8 +163,12 @@ async function fetchTypes() {
 
 async function fetchDataRows() {
   if (!currentType.value) return
-  const res = await request.get(`/system/dict/data/${currentType.value.dictType}`)
-  dataRows.value = res.data || []
+  try {
+    const res = await request.get(`/system/dict/data/${currentType.value.dictType}`)
+    dataRows.value = res.data || []
+  } catch {
+    // 错误已在拦截器中处理
+  }
 }
 
 function handleSearch() {

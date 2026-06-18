@@ -4,6 +4,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.constant.Messages;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -55,7 +56,7 @@ public class FileUploadUtils {
     // 上传文件并返回完整元数据。
     public static UploadResult uploadWithMeta(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("上传文件不能为空");
+            throw new IllegalArgumentException(Messages.FILE_EMPTY);
         }
 
         String originalFilename = file.getOriginalFilename();
@@ -63,13 +64,13 @@ public class FileUploadUtils {
 
         // 校验扩展名白名单
         if (extension == null || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase())) {
-            throw new IllegalArgumentException("不支持的文件类型: " + extension);
+            throw new IllegalArgumentException(Messages.UNSUPPORTED_FILE_TYPE + extension);
         }
 
         // 校验 MIME 类型
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
-            throw new IllegalArgumentException("不支持的文件格式: " + contentType);
+            throw new IllegalArgumentException(Messages.UNSUPPORTED_FORMAT + contentType);
         }
 
         // 使用 UUID 作为文件名，防止路径遍历和原始文件名伪造
@@ -84,7 +85,7 @@ public class FileUploadUtils {
         File dest = new File(fullPath).getCanonicalFile();
         File baseDir = new File(getDefaultBaseDir()).getCanonicalFile();
         if (!dest.getPath().startsWith(baseDir.getPath())) {
-            throw new SecurityException("非法的文件路径");
+            throw new SecurityException(Messages.ILLEGAL_PATH);
         }
 
         FileUtil.mkParentDirs(dest);

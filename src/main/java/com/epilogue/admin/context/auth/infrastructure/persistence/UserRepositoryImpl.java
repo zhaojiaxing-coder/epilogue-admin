@@ -1,6 +1,7 @@
 package com.epilogue.admin.context.auth.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.context.auth.domain.model.UserStatus;
 import com.epilogue.admin.context.auth.domain.repository.UserRepository;
@@ -81,7 +82,7 @@ public class UserRepositoryImpl implements UserRepository {
         po.setEmail(user.getEmail());
         po.setPhone(user.getPhone());
         po.setAvatar(user.getAvatar());
-        po.setStatus(user.getStatus() != null ? user.getStatus().getCode() : "0");
+        po.setStatus(user.getStatus() != null ? user.getStatus().getCode() : Constants.STATUS_NORMAL);
         po.setRole(user.getRole());
         po.setCreateTime(user.getCreateTime());
         po.setUpdateTime(user.getUpdateTime());

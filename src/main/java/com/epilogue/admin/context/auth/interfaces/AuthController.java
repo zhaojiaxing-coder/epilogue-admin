@@ -1,6 +1,8 @@
 package com.epilogue.admin.context.auth.interfaces;
 
 import com.epilogue.admin.common.annotation.OperationLog;
+import com.epilogue.admin.common.constant.BusinessType;
+import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.utils.ServletUtils;
 import com.epilogue.admin.context.auth.application.AuthApplicationService;
@@ -33,7 +35,7 @@ public class AuthController {
     }
 
     @Operation(summary = "用户登录")
-    @OperationLog(title = "登录管理", businessType = "LOGIN")
+    @OperationLog(title = "登录管理", businessType = BusinessType.LOGIN)
     @PostMapping("/login")
     public ApiResponse login(@Valid @RequestBody LoginCommand command, HttpServletRequest request) {
         String clientIp = ServletUtils.getClientIp(request);
@@ -42,11 +44,11 @@ public class AuthController {
     }
 
     @Operation(summary = "用户登出")
-    @OperationLog(title = "登录管理", businessType = "LOGOUT")
+    @OperationLog(title = "登录管理", businessType = BusinessType.LOGOUT)
     @PostMapping("/logout")
     public ApiResponse logout(HttpServletRequest request) {
         authApplicationService.logout(request.getHeader("Authorization"));
-        return ApiResponse.success("登出成功");
+        return ApiResponse.success(Messages.LOGOUT_SUCCESS);
     }
 
     private LoginUserVo toLoginUserVo(AuthApplicationService.LoginResult result) {

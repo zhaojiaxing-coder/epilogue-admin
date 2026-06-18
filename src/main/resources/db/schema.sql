@@ -218,6 +218,25 @@ CREATE TABLE ai_query_history (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI查询历史表';
 
 -- =============================================
+-- AI 查询向量缓存表（pgvector，需在 PostgreSQL 中执行）
+-- =============================================
+-- CREATE EXTENSION IF NOT EXISTS vector;
+-- DROP TABLE IF EXISTS ai_query_embedding;
+-- CREATE TABLE ai_query_embedding (
+--     id            BIGSERIAL PRIMARY KEY,
+--     question_hash VARCHAR(64)  NOT NULL UNIQUE,
+--     question_text VARCHAR(500) NOT NULL,
+--     embedding     vector(1024) NOT NULL,
+--     sql_text      TEXT,
+--     result_json   TEXT,
+--     chart_type    VARCHAR(30),
+--     cache_level   VARCHAR(20) DEFAULT 'SEMANTIC',
+--     created_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP,
+--     updated_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP
+-- );
+-- CREATE INDEX idx_ai_embedding_vector ON ai_query_embedding USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+
+-- =============================================
 -- 通知表
 -- =============================================
 DROP TABLE IF EXISTS sys_notification;

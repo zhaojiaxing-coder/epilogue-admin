@@ -1,6 +1,7 @@
 package com.epilogue.admin.common.aspect;
 
 import com.epilogue.admin.common.annotation.OperationLog;
+import com.epilogue.admin.common.constant.BusinessType;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -43,7 +44,7 @@ public class OperationLogAspect {
 
                 asyncWriter.saveLog(asyncWriter.buildLog(
                         annotation.title(),
-                        annotation.businessType(),
+                        annotation.businessType().name(),
                         method.getName(),
                         joinPoint.getTarget().getClass().getName(),
                         request,

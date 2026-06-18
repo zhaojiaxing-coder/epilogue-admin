@@ -1,5 +1,7 @@
 package com.epilogue.admin.context.auth.application.impl;
 
+import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.context.auth.application.AuthApplicationService;
 import com.epilogue.admin.context.auth.application.command.LoginCommand;
 import com.epilogue.admin.context.auth.application.query.UserProfileQuery;
@@ -31,8 +33,6 @@ import java.util.Optional;
 @Service
 public class AuthApplicationServiceImpl implements AuthApplicationService {
 
-    private static final String LOGIN_EVENT_EXCHANGE = "auth.user.logged_in";
-
     private final AuthenticationService authenticationService;
     private final UserRepository userRepository;
     private final TokenService tokenService;
@@ -59,14 +59,14 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     @Transactional
     public LoginResult login(LoginCommand command, String clientIp) {
         if (loginAttemptService.isLocked(clientIp)) {
-            throw new IllegalStateException("登录失败次数过多，请15分钟后再试");
+            throw new IllegalStateException(Messages.LOGIN_LOCKED);
         }
 
         Optional<User> userOpt = authenticationService.authenticate(command.getUsername(), command.getPassword());
         if (userOpt.isEmpty()) {
             loginAttemptService.recordFailure(clientIp);
             log.warn("登录失败：username={}, ip={}", command.getUsername(), clientIp);
-            throw new IllegalArgumentException("用户名或密码错误");
+            throw new IllegalArgumentException(Messages.BAD_CREDENTIALS);
         }
 
         User user = userOpt.get();
@@ -84,14 +84,14 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
                 try {
                     RabbitTemplate rabbitTemplate = rabbitTemplateProvider.getIfAvailable();
                     if (rabbitTemplate != null) {
-                        rabbitTemplate.convertAndSend(LOGIN_EVENT_EXCHANGE, "", event);
+                        rabbitTemplate.convertAndSend(Constants.LOGIN_EVENT_EXCHANGE, "", event);
                         log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
                     }
 
                     NotificationApplicationService notificationService = notificationServiceProvider.getIfAvailable();
                     if (notificationService != null) {
                         Notification notification = Notification.create(
-                                "登录成功",
+                                Messages.LOGIN_SUCCESS,
                                 "欢迎回来，" + user.getNickname() + "！",
                                 "INFO",
                                 null,
@@ -120,7 +120,7 @@ public class AuthApplicationServiceImpl implements AuthApplicationService {
     public UserProfileQuery getCurrentUser(Long userId) {
         return userRepository.findById(userId)
                 .map(UserProfileQuery::new)
-                .orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.USER_NOT_FOUND));
     }
 
     @Override

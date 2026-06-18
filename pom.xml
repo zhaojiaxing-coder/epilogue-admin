@@ -161,6 +161,27 @@
             <artifactId>pgvector</artifactId>
             <version>0.1.4</version>
         </dependency>
+
+        <!-- 图片处理：缩略图生成 + EXIF 方向自动处理 + 质量压缩 -->
+        <dependency>
+            <groupId>net.coobird</groupId>
+            <artifactId>thumbnailator</artifactId>
+            <version>0.4.19</version>
+        </dependency>
+
+        <!-- WebP 格式支持（扩展 ImageIO） -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>3.10.1</version>
+        </dependency>
+
+        <!-- SQL AST 解析器 — 精确校验 LLM 生成的 SQL -->
+        <dependency>
+            <groupId>com.github.jsqlparser</groupId>
+            <artifactId>jsqlparser</artifactId>
+            <version>4.9</version>
+        </dependency>
     </dependencies>
 
 </project>

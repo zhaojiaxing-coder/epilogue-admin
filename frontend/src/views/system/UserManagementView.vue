@@ -219,6 +219,8 @@ async function handleSubmit() {
     }
     dialogVisible.value = false
     fetchData()
+  } catch {
+    // 错误已在拦截器中处理
   } finally {
     submitLoading.value = false
   }
@@ -244,9 +246,13 @@ function handleResetPassword(row) {
 }
 
 async function handleToggleStatus(row) {
-  await request.put(`/user/${row.id}/status`)
-  ElMessage.success(row.status === '0' ? '已停用' : '已启用')
-  fetchData()
+  try {
+    await request.put(`/user/${row.id}/status`)
+    ElMessage.success(row.status === '0' ? '已停用' : '已启用')
+    fetchData()
+  } catch {
+    // 错误已在拦截器中处理
+  }
 }
 
 onMounted(() => fetchData())

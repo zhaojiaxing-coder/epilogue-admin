@@ -18,6 +18,16 @@ spring:
       max-lifetime: 1200000
       connection-timeout: 20000
       pool-name: EpilogueHikariPool
+    readonly:
+      url: ${DB_READONLY_URL:jdbc:mysql://localhost:3306/epilogue_admin?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+      username: ${DB_READONLY_USERNAME:root}
+      password: ${DB_READONLY_PASSWORD:}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+    pgvector:
+      url: jdbc:postgresql://${PGVECTOR_HOST:localhost}:${PGVECTOR_PORT:5432}/${PGVECTOR_DB:epilogue_vector}
+      username: ${PGVECTOR_USERNAME:postgres}
+      password: ${PGVECTOR_PASSWORD:}
+      driver-class-name: org.postgresql.Driver
   servlet:
     multipart:
       max-file-size: 10MB
@@ -86,6 +96,10 @@ ai:
     base-url: https://api.deepseek.com
     model: deepseek-chat
     timeout: 60s
+    embedding:
+      base-url: https://api.deepseek.com
+      api-key: ${DEEPSEEK_API_KEY:sk-your-api-key}
+      model: deepseek-chat
   qwen-vl:
     api-key: ${QWEN_VL_API_KEY:sk-your-api-key}
     base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
@@ -96,3 +110,12 @@ ai:
       exact-ttl: 3600
       semantic-ttl: 7200
       max-results: 500
+      semantic-threshold: 0.85
+      semantic-topk: 3
+  ratelimit:
+    file-analysis:
+      max-requests: 5
+      window-seconds: 60
+  history:
+    retention-days: 30
+    cleanup-cron: "0 0 3 * * ?"

@@ -284,6 +284,8 @@ async function handleSubmit() {
       ElMessage.success('创建成功')
     }
     router.push('/table')
+  } catch {
+    // 错误已在拦截器中处理
   } finally {
     submitLoading.value = false
   }

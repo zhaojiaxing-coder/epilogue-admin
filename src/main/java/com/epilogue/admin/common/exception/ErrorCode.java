@@ -24,7 +24,13 @@ public enum ErrorCode {
     NOT_FOUND(404001, "资源不存在"),
 
     BUSINESS_ERROR(500001, "业务处理失败"),
-    SYSTEM_ERROR(500000, "服务器内部错误，请联系管理员");
+    SYSTEM_ERROR(500000, "服务器内部错误，请联系管理员"),
+
+    // AI 模块错误码 (5001xx 段)
+    AI_QUERY_FAILED(500101, "AI 查询失败，请稍后重试"),
+    AI_FILE_ANALYSIS_FAILED(500102, "AI 文件分析失败，请稍后重试"),
+    AI_RATE_LIMITED(500103, "AI 请求过于频繁，请稍后重试"),
+    AI_UNSUPPORTED_FILE(500104, "不支持的文件类型");
 
     private final int code;
     private final String message;

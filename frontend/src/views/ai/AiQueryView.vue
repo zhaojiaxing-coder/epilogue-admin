@@ -244,7 +244,9 @@ async function handleQuery() {
     result.value = res.data
     fetchHistory()
   } catch (e) {
-    errorMsg.value = e?.response?.data?.message || e.message || '查询失败'
+    const msg = e?.response?.data?.message || e.message || '查询失败'
+    const traceId = e?.response?.data?.traceId || e.traceId
+    errorMsg.value = traceId ? `${msg}（追踪ID：${traceId}）` : msg
   } finally {
     loading.value = false
   }

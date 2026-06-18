@@ -3,6 +3,7 @@ package com.epilogue.admin.context.ai.application.impl;
 import com.epilogue.admin.context.ai.application.AiFileApplicationService;
 import com.epilogue.admin.context.ai.domain.model.AiFileAnalysisResult;
 import com.epilogue.admin.context.ai.infrastructure.client.QwenVLClient;
+import com.epilogue.admin.context.ai.infrastructure.util.ImageCompressionUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -58,10 +59,13 @@ public class AiFileApplicationServiceImpl implements AiFileApplicationService {
             throw new IllegalArgumentException("文件大小超过限制（最大 10MB）");
         }
 
-        // 读取文件并 Base64 编码
+        // 读取文件并 Base64 编码（图片先压缩）
         String base64Content;
         try {
             byte[] bytes = file.getBytes();
+            if (contentType != null && contentType.startsWith("image/")) {
+                bytes = ImageCompressionUtil.compress(bytes, contentType);
+            }
             base64Content = Base64.getEncoder().encodeToString(bytes);
         } catch (Exception e) {
             throw new RuntimeException("文件读取失败", e);

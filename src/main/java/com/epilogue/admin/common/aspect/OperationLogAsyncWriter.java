@@ -1,5 +1,7 @@
 package com.epilogue.admin.common.aspect;
 
+import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.constant.OperationStatus;
 import com.epilogue.admin.common.context.RequestContext;
 import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
@@ -64,8 +66,8 @@ public class OperationLogAsyncWriter {
         logEntity.setOperatorIp(getClientIp(request));
         logEntity.setOperatorName(getOperatorName());
         logEntity.setParams(serializeArgs(args));
-        logEntity.setResult(truncate(toJson(result), 4000));
-        logEntity.setStatus(success ? "0" : "1");
+        logEntity.setResult(truncate(toJson(result), Constants.LOG_TRUNCATE_LENGTH));
+        logEntity.setStatus(success ? OperationStatus.SUCCESS : OperationStatus.FAILURE);
         logEntity.setErrorMsg(success ? null : buildErrorMsg(traceId, errorCode, errorMessage));
         logEntity.setCostTime(costTime);
         logEntity.setCreateTime(LocalDateTime.now());
@@ -75,9 +77,9 @@ public class OperationLogAsyncWriter {
     private String getOperatorName() {
         try {
             User user = SecurityUtils.getLoginUser();
-            return user == null ? "anonymous" : user.getUsername();
+            return user == null ? Constants.ANONYMOUS_USER : user.getUsername();
         } catch (Exception e) {
-            return "anonymous";
+            return Constants.ANONYMOUS_USER;
         }
     }
 
@@ -85,7 +87,7 @@ public class OperationLogAsyncWriter {
         if (request == null) {
             return null;
         }
-        String forwarded = request.getHeader("X-Forwarded-For");
+        String forwarded = request.getHeader(Constants.HEADER_X_FORWARDED_FOR);
         if (forwarded != null && !forwarded.isBlank()) {
             return forwarded.split(",")[0].trim();
         }
@@ -99,7 +101,7 @@ public class OperationLogAsyncWriter {
                 .filter(arg -> !(arg instanceof ServletResponse))
                 .map(this::toJson)
                 .collect(Collectors.joining(","));
-        return truncate(params, 4000);
+        return truncate(params, Constants.LOG_TRUNCATE_LENGTH);
     }
 
     private String toJson(Object value) {
@@ -166,7 +168,7 @@ public class OperationLogAsyncWriter {
         if (errorMessage != null && !errorMessage.isBlank()) {
             appendSeparator(builder).append("message=").append(errorMessage);
         }
-        return truncate(builder.toString(), 4000);
+        return truncate(builder.toString(), Constants.LOG_TRUNCATE_LENGTH);
     }
 
     private StringBuilder appendSeparator(StringBuilder builder) {
