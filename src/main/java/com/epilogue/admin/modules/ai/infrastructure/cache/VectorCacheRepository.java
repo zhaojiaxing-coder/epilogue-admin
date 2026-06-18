@@ -3,7 +3,8 @@ package com.epilogue.admin.modules.ai.infrastructure.cache;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pgvector.PGvector;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,9 +19,10 @@ import java.util.Optional;
  *
  * @author epilogue
  */
-@Slf4j
 @Repository
 public class VectorCacheRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(VectorCacheRepository.class);
 
     private final JdbcTemplate pgJdbcTemplate;
     private final ObjectMapper objectMapper;

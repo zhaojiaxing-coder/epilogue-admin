@@ -13,6 +13,8 @@ public interface OperationLogService {
 
     IPage<OperationLog> page(OperationLogQuery query);
 
+    void save(OperationLog log);
+
     void delete(Long id);
 
     void cleanAll();

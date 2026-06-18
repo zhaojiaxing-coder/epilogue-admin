@@ -3,10 +3,10 @@ package com.epilogue.admin.modules.content.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.epilogue.admin.common.constant.Constants;
-import com.epilogue.admin.context.auth.infrastructure.persistence.UserPO;
-import com.epilogue.admin.context.auth.infrastructure.persistence.mapper.UserPOMapper;
-import com.epilogue.admin.context.system.infrastructure.persistence.OperationLogPO;
-import com.epilogue.admin.context.system.infrastructure.persistence.mapper.OperationLogPOMapper;
+import com.epilogue.admin.modules.auth.mapper.UserMapper;
+import com.epilogue.admin.modules.auth.model.User;
+import com.epilogue.admin.modules.system.log.mapper.OperationLogMapper;
+import com.epilogue.admin.modules.system.log.model.OperationLog;
 import com.epilogue.admin.modules.content.mapper.FileMapper;
 import com.epilogue.admin.modules.content.mapper.TableDataMapper;
 import com.epilogue.admin.modules.content.model.TableData;
@@ -30,27 +30,27 @@ import java.util.Map;
 @Service
 public class DataScreenServiceImpl implements DataScreenService {
 
-    private final UserPOMapper userPOMapper;
+    private final UserMapper userMapper;
     private final TableDataMapper tableDataMapper;
     private final FileMapper fileMapper;
-    private final OperationLogPOMapper operationLogPOMapper;
+    private final OperationLogMapper operationLogMapper;
 
-    public DataScreenServiceImpl(UserPOMapper userPOMapper,
+    public DataScreenServiceImpl(UserMapper userMapper,
                                  TableDataMapper tableDataMapper,
                                  FileMapper fileMapper,
-                                 OperationLogPOMapper operationLogPOMapper) {
-        this.userPOMapper = userPOMapper;
+                                 OperationLogMapper operationLogMapper) {
+        this.userMapper = userMapper;
         this.tableDataMapper = tableDataMapper;
         this.fileMapper = fileMapper;
-        this.operationLogPOMapper = operationLogPOMapper;
+        this.operationLogMapper = operationLogMapper;
     }
 
     @Override
     public Map<String, Object> stats() {
-        long totalUsers = userPOMapper.selectCount(new QueryWrapper<>());
+        long totalUsers = userMapper.selectCount(new QueryWrapper<>());
         long totalData = tableDataMapper.selectCount(new QueryWrapper<>());
         long totalFiles = fileMapper.selectCount(new QueryWrapper<>());
-        long totalLogs = operationLogPOMapper.selectCount(new QueryWrapper<>());
+        long totalLogs = operationLogMapper.selectCount(new QueryWrapper<>());
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("totalUsers", totalUsers);
@@ -98,10 +98,10 @@ public class DataScreenServiceImpl implements DataScreenService {
             LocalDateTime start = month.atDay(1).atStartOfDay();
             LocalDateTime end = month.plusMonths(1).atDay(1).atStartOfDay();
 
-            long count = userPOMapper.selectCount(
-                    new LambdaQueryWrapper<UserPO>()
-                            .ge(UserPO::getCreateTime, start)
-                            .lt(UserPO::getCreateTime, end));
+            long count = userMapper.selectCount(
+                    new LambdaQueryWrapper<User>()
+                            .ge(User::getCreateTime, start)
+                            .lt(User::getCreateTime, end));
 
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("month", month.format(displayFormatter));
@@ -153,12 +153,12 @@ public class DataScreenServiceImpl implements DataScreenService {
 
     private List<Map<String, Object>> getRecentLogs() {
         List<Map<String, Object>> result = new ArrayList<>();
-        List<OperationLogPO> logs = operationLogPOMapper.selectList(
-                new LambdaQueryWrapper<OperationLogPO>()
-                        .orderByDesc(OperationLogPO::getCreateTime)
+        List<OperationLog> logs = operationLogMapper.selectList(
+                new LambdaQueryWrapper<OperationLog>()
+                        .orderByDesc(OperationLog::getCreateTime)
                         .last("LIMIT " + Constants.RECENT_LOG_LIMIT));
 
-        for (OperationLogPO log : logs) {
+        for (OperationLog log : logs) {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("title", log.getTitle());
             item.put("operator", log.getOperatorName());

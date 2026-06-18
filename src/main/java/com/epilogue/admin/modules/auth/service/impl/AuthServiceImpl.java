@@ -9,11 +9,12 @@ import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.auth.service.AuthService;
 import com.epilogue.admin.modules.auth.service.AuthenticationService;
-import com.epilogue.admin.context.notification.application.NotificationApplicationService;
-import com.epilogue.admin.context.notification.domain.model.Notification;
+import com.epilogue.admin.modules.notification.model.Notification;
+import com.epilogue.admin.modules.notification.service.NotificationService;
 import com.epilogue.admin.security.service.LoginAttemptService;
 import com.epilogue.admin.security.service.TokenService;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -28,16 +29,17 @@ import java.util.Optional;
  *
  * @author epilogue
  */
-@Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     private final AuthenticationService authenticationService;
     private final UserMapper userMapper;
     private final TokenService tokenService;
     private final LoginAttemptService loginAttemptService;
     private final ObjectProvider<RabbitTemplate> rabbitTemplateProvider;
-    private final ObjectProvider<NotificationApplicationService> notificationServiceProvider;
+    private final ObjectProvider<NotificationService> notificationServiceProvider;
 
     public AuthServiceImpl(
             AuthenticationService authenticationService,
@@ -45,7 +47,7 @@ public class AuthServiceImpl implements AuthService {
             TokenService tokenService,
             LoginAttemptService loginAttemptService,
             ObjectProvider<RabbitTemplate> rabbitTemplateProvider,
-            ObjectProvider<NotificationApplicationService> notificationServiceProvider) {
+            ObjectProvider<NotificationService> notificationServiceProvider) {
         this.authenticationService = authenticationService;
         this.userMapper = userMapper;
         this.tokenService = tokenService;
@@ -87,7 +89,7 @@ public class AuthServiceImpl implements AuthService {
                         log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
                     }
 
-                    NotificationApplicationService notificationService = notificationServiceProvider.getIfAvailable();
+                    NotificationService notificationService = notificationServiceProvider.getIfAvailable();
                     if (notificationService != null) {
                         Notification notification = Notification.create(
                                 Messages.LOGIN_SUCCESS,

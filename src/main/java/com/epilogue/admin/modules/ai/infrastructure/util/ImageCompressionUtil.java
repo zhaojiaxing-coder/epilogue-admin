@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.ai.infrastructure.util;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -14,9 +15,9 @@ import java.io.IOException;
  *
  * @author epilogue
  */
-@Slf4j
 public final class ImageCompressionUtil {
 
+    private static final Logger log = LoggerFactory.getLogger(ImageCompressionUtil.class);
     private static final int MAX_LONG_EDGE = 2048;
     private static final float JPEG_QUALITY = 0.85f;
 

@@ -3,7 +3,8 @@ package com.epilogue.admin.modules.ai.infrastructure.cache;
 import com.epilogue.admin.modules.ai.infrastructure.client.DeepSeekEmbeddingClient;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -19,9 +20,10 @@ import java.util.concurrent.TimeUnit;
  *
  * @author epilogue
  */
-@Slf4j
 @Service
 public class AiQueryCacheService {
+
+    private static final Logger log = LoggerFactory.getLogger(AiQueryCacheService.class);
 
     private static final String CACHE_KEY_PREFIX = "ai:query:exact:";
     private static final String SEMANTIC_KEY_PREFIX = "ai:query:semantic:";

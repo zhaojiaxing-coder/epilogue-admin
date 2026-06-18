@@ -26,4 +26,8 @@ public class UserLoggedInEvent implements Serializable {
         return "auth.user.logged_in";
     }
 
+    // Explicit getters
+    public Long getUserId() { return userId; }
+    public String getUsername() { return username; }
+    public String getIp() { return ip; }
 }

@@ -49,6 +49,12 @@ public class OperationLogServiceImpl implements OperationLogService {
 
     @Override
     @Transactional
+    public void save(OperationLog log) {
+        operationLogMapper.insert(log);
+    }
+
+    @Override
+    @Transactional
     public void delete(Long id) {
         operationLogMapper.deleteById(id);
     }

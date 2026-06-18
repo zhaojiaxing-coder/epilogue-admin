@@ -4,7 +4,8 @@ import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -19,9 +20,10 @@ import java.util.Map;
  *
  * @author epilogue
  */
-@Slf4j
 @Component
 public class DeepSeekEmbeddingClient {
+
+    private static final Logger log = LoggerFactory.getLogger(DeepSeekEmbeddingClient.class);
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;

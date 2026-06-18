@@ -18,4 +18,8 @@ public class Nl2SqlRequest {
     @NotBlank(message = "问题不能为空")
     @Size(max = 500, message = "问题长度不能超过 500 个字符")
     private String question;
+
+    // Explicit getters/setters
+    public String getQuestion() { return question; }
+    public void setQuestion(String question) { this.question = question; }
 }

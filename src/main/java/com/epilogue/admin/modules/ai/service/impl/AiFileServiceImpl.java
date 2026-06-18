@@ -6,7 +6,8 @@ import com.epilogue.admin.modules.ai.model.AiFileAnalysisResult;
 import com.epilogue.admin.modules.ai.service.AiFileService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,9 +22,10 @@ import java.util.Set;
  *
  * @author epilogue
  */
-@Slf4j
 @Service
 public class AiFileServiceImpl implements AiFileService {
+
+    private static final Logger log = LoggerFactory.getLogger(AiFileServiceImpl.class);
 
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
         "image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp",

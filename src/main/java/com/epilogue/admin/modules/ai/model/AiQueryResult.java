@@ -39,4 +39,26 @@ public class AiQueryResult implements Serializable {
         result.executionTimeMs = executionTimeMs;
         return result;
     }
+
+    // Explicit getters and setters (fallback for Lombok issues)
+    public String getQuestion() { return question; }
+    public void setQuestion(String question) { this.question = question; }
+
+    public String getGeneratedSql() { return generatedSql; }
+    public void setGeneratedSql(String generatedSql) { this.generatedSql = generatedSql; }
+
+    public List<Map<String, Object>> getRows() { return rows; }
+    public void setRows(List<Map<String, Object>> rows) { this.rows = rows; }
+
+    public List<String> getColumns() { return columns; }
+    public void setColumns(List<String> columns) { this.columns = columns; }
+
+    public String getChartType() { return chartType; }
+    public void setChartType(String chartType) { this.chartType = chartType; }
+
+    public String getCacheLevel() { return cacheLevel; }
+    public void setCacheLevel(String cacheLevel) { this.cacheLevel = cacheLevel; }
+
+    public long getExecutionTimeMs() { return executionTimeMs; }
+    public void setExecutionTimeMs(long executionTimeMs) { this.executionTimeMs = executionTimeMs; }
 }

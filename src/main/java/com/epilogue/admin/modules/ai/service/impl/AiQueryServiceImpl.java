@@ -13,7 +13,8 @@ import com.epilogue.admin.modules.ai.model.AiQueryHistory;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,9 +30,10 @@ import java.util.Optional;
  *
  * @author epilogue
  */
-@Slf4j
 @Service
 public class AiQueryServiceImpl implements AiQueryService {
+
+    private static final Logger log = LoggerFactory.getLogger(AiQueryServiceImpl.class);
 
     private final DeepSeekClient deepSeekClient;
     private final AiQueryCacheService cacheService;
