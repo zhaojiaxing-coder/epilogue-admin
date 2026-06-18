@@ -1,7 +1,8 @@
 package com.epilogue.admin.context.ai.interfaces;
 
 import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.context.ai.application.AiFileApplicationService;
 import com.epilogue.admin.context.ai.domain.model.AiFileAnalysisResult;
 import com.epilogue.admin.context.ai.interfaces.dto.FileAnalysisResponseVo;
@@ -32,18 +33,12 @@ public class AiFileController {
     @Operation(summary = "分析文件", description = "上传图片或 PDF，AI 自动进行 OCR 识别、内容描述和摘要生成")
     @OperationLog(title = "AI 文件分析", businessType = "UPLOAD")
     @PostMapping("/file/analyze")
-    public AjaxResult analyze(@RequestParam("file") MultipartFile file) {
+    public ApiResponse analyze(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
-            return AjaxResult.error("上传文件不能为空");
+            throw new ServiceException("上传文件不能为空");
         }
-        try {
-            AiFileAnalysisResult result = aiFileApplicationService.analyze(file);
-            return AjaxResult.success(toVo(result));
-        } catch (IllegalArgumentException e) {
-            return AjaxResult.error(e.getMessage());
-        } catch (Exception e) {
-            return AjaxResult.error("AI 文件分析失败: " + e.getMessage());
-        }
+        AiFileAnalysisResult result = aiFileApplicationService.analyze(file);
+        return ApiResponse.success(toVo(result));
     }
 
     private FileAnalysisResponseVo toVo(AiFileAnalysisResult result) {

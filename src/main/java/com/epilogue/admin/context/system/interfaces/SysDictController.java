@@ -1,12 +1,13 @@
 package com.epilogue.admin.context.system.interfaces;
 
 import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.context.system.application.DictApplicationService;
 import com.epilogue.admin.context.system.domain.model.DictType;
 import com.epilogue.admin.context.system.domain.model.DictData;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -29,69 +30,69 @@ public class SysDictController {
 
     @Operation(summary = "查询字典类型列表")
     @GetMapping("/type/list")
-    public AjaxResult typeList() {
-        return AjaxResult.success(dictApplicationService.listTypes());
+    public ApiResponse typeList() {
+        return ApiResponse.success(dictApplicationService.listTypes());
     }
 
     @Operation(summary = "新增字典类型")
     @OperationLog(title = "字典管理", businessType = "CREATE")
     @PostMapping("/type")
-    public AjaxResult createType(@RequestBody DictType type) {
+    public ApiResponse createType(@Valid @RequestBody DictType type) {
         dictApplicationService.createType(type);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 
     @Operation(summary = "更新字典类型")
     @OperationLog(title = "字典管理", businessType = "UPDATE")
     @PutMapping("/type")
-    public AjaxResult updateType(@RequestBody DictType type) {
+    public ApiResponse updateType(@Valid @RequestBody DictType type) {
         dictApplicationService.updateType(type);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 
     @Operation(summary = "删除字典类型")
     @OperationLog(title = "字典管理", businessType = "DELETE")
     @DeleteMapping("/type/{id}")
-    public AjaxResult deleteType(@PathVariable Long id) {
+    public ApiResponse deleteType(@PathVariable Long id) {
         dictApplicationService.deleteType(id);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 
     // ---- 字典数据 ----
 
     @Operation(summary = "根据类型查询字典数据")
     @GetMapping("/data/{dictType}")
-    public AjaxResult dataByType(@PathVariable String dictType) {
-        return AjaxResult.success(dictApplicationService.listDataByType(dictType));
+    public ApiResponse dataByType(@PathVariable String dictType) {
+        return ApiResponse.success(dictApplicationService.listDataByType(dictType));
     }
 
     @Operation(summary = "查询字典数据列表")
     @GetMapping("/data/list")
-    public AjaxResult dataList() {
-        return AjaxResult.success(dictApplicationService.listAllData());
+    public ApiResponse dataList() {
+        return ApiResponse.success(dictApplicationService.listAllData());
     }
 
     @Operation(summary = "新增字典数据")
     @OperationLog(title = "字典管理", businessType = "CREATE")
     @PostMapping("/data")
-    public AjaxResult createData(@RequestBody DictData data) {
+    public ApiResponse createData(@Valid @RequestBody DictData data) {
         dictApplicationService.createData(data);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 
     @Operation(summary = "更新字典数据")
     @OperationLog(title = "字典管理", businessType = "UPDATE")
     @PutMapping("/data")
-    public AjaxResult updateData(@RequestBody DictData data) {
+    public ApiResponse updateData(@Valid @RequestBody DictData data) {
         dictApplicationService.updateData(data);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 
     @Operation(summary = "删除字典数据")
     @OperationLog(title = "字典管理", businessType = "DELETE")
     @DeleteMapping("/data/{id}")
-    public AjaxResult deleteData(@PathVariable Long id) {
+    public ApiResponse deleteData(@PathVariable Long id) {
         dictApplicationService.deleteData(id);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 }

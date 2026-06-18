@@ -2,8 +2,9 @@ package com.epilogue.admin.context.content.interfaces;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.FileUploadUtils;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.context.auth.domain.model.User;
@@ -14,6 +15,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +35,7 @@ import java.io.IOException;
 @Tag(name = "文件管理", description = "文件上传接口")
 @RestController
 @RequestMapping("/api/file")
+@Validated
 public class FileUploadController {
 
     @Autowired
@@ -40,9 +43,9 @@ public class FileUploadController {
 
     @Operation(summary = "分页查询文件")
     @GetMapping("/list")
-    public AjaxResult list(@Valid CommonPageQuery query) {
+    public ApiResponse list(@Valid CommonPageQuery query) {
         IPage<File> page = fileApplicationService.listPage(query.getPage(), query.getSize(), query.getKeyword());
-        return AjaxResult.success(new TableDataInfo(page.getTotal(), page.getRecords()));
+        return ApiResponse.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 
     /**
@@ -54,9 +57,9 @@ public class FileUploadController {
     @Operation(summary = "上传文件")
     @OperationLog(title = "文件管理", businessType = "UPLOAD")
     @PostMapping("/upload")
-    public AjaxResult upload(@RequestParam("file") MultipartFile file) {
+    public ApiResponse upload(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
-            return AjaxResult.error("上传文件不能为空");
+            throw new ServiceException("上传文件不能为空");
         }
         try {
             FileUploadUtils.UploadResult result = FileUploadUtils.uploadWithMeta(file);
@@ -66,17 +69,17 @@ public class FileUploadController {
                     result.url(), result.extension(), result.contentType(),
                     result.fileSize(), user == null ? null : user.getUsername());
             fileApplicationService.upload(fileEntity);
-            return AjaxResult.success(fileEntity);
+            return ApiResponse.success(fileEntity);
         } catch (IOException e) {
-            return AjaxResult.error("文件上传失败，请稍后重试");
+            throw new ServiceException("文件上传失败，请稍后重试");
         }
     }
 
     @Operation(summary = "删除文件记录")
     @OperationLog(title = "文件管理", businessType = "DELETE")
     @DeleteMapping("/{id}")
-    public AjaxResult delete(@PathVariable Long id) {
+    public ApiResponse delete(@PathVariable Long id) {
         fileApplicationService.delete(id);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 }

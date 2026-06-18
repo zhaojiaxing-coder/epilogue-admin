@@ -1,6 +1,6 @@
 package com.epilogue.admin.context.notification.interfaces;
 
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.context.notification.application.NotificationApplicationService;
 import com.epilogue.admin.context.notification.domain.model.Notification;
@@ -34,32 +34,32 @@ public class NotificationController {
 
     @Operation(summary = "获取通知列表")
     @GetMapping("/list")
-    public AjaxResult list() {
+    public ApiResponse list() {
         Long userId = SecurityUtils.getUserId();
         List<Notification> list = notificationApplicationService.listByUser(userId);
-        return AjaxResult.success(list);
+        return ApiResponse.success(list);
     }
 
     @Operation(summary = "获取未读数量")
     @GetMapping("/unread-count")
-    public AjaxResult unreadCount() {
+    public ApiResponse unreadCount() {
         Long userId = SecurityUtils.getUserId();
         int count = notificationApplicationService.countUnread(userId);
-        return AjaxResult.success(Map.of("count", count));
+        return ApiResponse.success(Map.of("count", count));
     }
 
     @Operation(summary = "标记已读")
     @PutMapping("/read/{id}")
-    public AjaxResult markAsRead(@PathVariable Long id) {
+    public ApiResponse markAsRead(@PathVariable Long id) {
         notificationApplicationService.markAsRead(id);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 
     @Operation(summary = "全部已读")
     @PutMapping("/read-all")
-    public AjaxResult markAllAsRead() {
+    public ApiResponse markAllAsRead() {
         Long userId = SecurityUtils.getUserId();
         notificationApplicationService.markAllAsRead(userId);
-        return AjaxResult.success();
+        return ApiResponse.success();
     }
 }

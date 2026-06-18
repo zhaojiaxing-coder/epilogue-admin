@@ -1,7 +1,7 @@
 package com.epilogue.admin.context.auth.interfaces;
 
 import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.common.utils.ServletUtils;
 import com.epilogue.admin.context.auth.application.AuthApplicationService;
 import com.epilogue.admin.context.auth.application.command.LoginCommand;
@@ -35,22 +35,18 @@ public class AuthController {
     @Operation(summary = "用户登录")
     @OperationLog(title = "登录管理", businessType = "LOGIN")
     @PostMapping("/login")
-    public AjaxResult login(@Valid @RequestBody LoginCommand command, HttpServletRequest request) {
+    public ApiResponse login(@Valid @RequestBody LoginCommand command, HttpServletRequest request) {
         String clientIp = ServletUtils.getClientIp(request);
-        try {
-            AuthApplicationService.LoginResult result = authApplicationService.login(command, clientIp);
-            return AjaxResult.success(toLoginUserVo(result));
-        } catch (IllegalStateException | IllegalArgumentException e) {
-            return AjaxResult.error(e.getMessage());
-        }
+        AuthApplicationService.LoginResult result = authApplicationService.login(command, clientIp);
+        return ApiResponse.success(toLoginUserVo(result));
     }
 
     @Operation(summary = "用户登出")
     @OperationLog(title = "登录管理", businessType = "LOGOUT")
     @PostMapping("/logout")
-    public AjaxResult logout(HttpServletRequest request) {
+    public ApiResponse logout(HttpServletRequest request) {
         authApplicationService.logout(request.getHeader("Authorization"));
-        return AjaxResult.success("登出成功");
+        return ApiResponse.success("登出成功");
     }
 
     private LoginUserVo toLoginUserVo(AuthApplicationService.LoginResult result) {

@@ -1,7 +1,7 @@
 package com.epilogue.admin.context.content.interfaces;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
 import com.epilogue.admin.context.auth.infrastructure.persistence.UserPO;
 import com.epilogue.admin.context.auth.infrastructure.persistence.mapper.UserPOMapper;
 import com.epilogue.admin.context.content.infrastructure.persistence.TableDataPO;
@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,7 +44,7 @@ public class DataScreenController {
 
     @Operation(summary = "获取大屏聚合数据")
     @GetMapping("/stats")
-    public AjaxResult stats() {
+    public ApiResponse stats() {
         // 1. 统计卡片数据
         long totalUsers = userPOMapper.selectCount(new QueryWrapper<>());
         long totalData = tableDataPOMapper.selectCount(new QueryWrapper<>());
@@ -76,18 +77,16 @@ public class DataScreenController {
         result.put("statusDistribution", statusDistribution);
         result.put("recentLogs", recentLogs);
 
-        return AjaxResult.success(result);
+        return ApiResponse.success(result);
     }
 
     private List<Map<String, Object>> getMonthlyTrend() {
         List<Map<String, Object>> result = new ArrayList<>();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM");
         DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("M月");
 
-        LocalDate now = LocalDate.now();
+        YearMonth now = YearMonth.from(LocalDate.now());
         for (int i = 11; i >= 0; i--) {
-            LocalDate month = now.minusMonths(i);
-            String monthStr = month.format(formatter);
+            YearMonth month = now.minusMonths(i);
             String displayMonth = month.format(displayFormatter);
 
             LocalDateTime start = month.atDay(1).atStartOfDay();
@@ -109,12 +108,11 @@ public class DataScreenController {
 
     private List<Map<String, Object>> getUserTrend() {
         List<Map<String, Object>> result = new ArrayList<>();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM");
         DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern("M月");
 
-        LocalDate now = LocalDate.now();
+        YearMonth now = YearMonth.from(LocalDate.now());
         for (int i = 11; i >= 0; i--) {
-            LocalDate month = now.minusMonths(i);
+            YearMonth month = now.minusMonths(i);
             String displayMonth = month.format(displayFormatter);
 
             LocalDateTime start = month.atDay(1).atStartOfDay();

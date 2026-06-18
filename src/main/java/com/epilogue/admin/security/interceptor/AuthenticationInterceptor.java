@@ -1,7 +1,8 @@
 package com.epilogue.admin.security.interceptor;
 
 import com.epilogue.admin.common.constant.Constants;
-import com.epilogue.admin.common.core.domain.AjaxResult;
+import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.security.context.AuthenticationContextHolder;
 import com.epilogue.admin.security.service.TokenService;
@@ -43,13 +44,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
 
         if (token == null) {
-            writeJsonResponse(response, 401, AjaxResult.error(401, "未登录或 Token 已过期"));
+            writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, "未登录或 Token 已过期"));
             return false;
         }
 
         Optional<User> userOpt = tokenService.validateToken(token);
         if (userOpt.isEmpty()) {
-            writeJsonResponse(response, 401, AjaxResult.error(401, "Token 无效或已过期"));
+            writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, "Token 无效或已过期"));
             return false;
         }
 
@@ -65,7 +66,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         AuthenticationContextHolder.clearContext();
     }
 
-    private void writeJsonResponse(HttpServletResponse response, int status, AjaxResult result)
+    private void writeJsonResponse(HttpServletResponse response, int status, ApiResponse result)
             throws Exception {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
