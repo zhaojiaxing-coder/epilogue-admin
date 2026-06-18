@@ -1,6 +1,6 @@
 package com.epilogue.admin.modules.content.controller;
 
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.modules.content.service.DataScreenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

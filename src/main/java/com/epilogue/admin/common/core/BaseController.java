@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core.domain;
+package com.epilogue.admin.common.core;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 

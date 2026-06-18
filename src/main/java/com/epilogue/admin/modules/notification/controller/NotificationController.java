@@ -1,6 +1,6 @@
 package com.epilogue.admin.modules.notification.controller;
 
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.modules.notification.model.Notification;
 import com.epilogue.admin.modules.notification.service.NotificationService;

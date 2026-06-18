@@ -2,7 +2,7 @@ package com.epilogue.admin.modules.system.config.controller;
 
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.constant.BusinessType;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.modules.system.config.model.Config;
 import com.epilogue.admin.modules.system.config.service.ConfigService;
 import io.swagger.v3.oas.annotations.Operation;

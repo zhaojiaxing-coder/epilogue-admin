@@ -2,14 +2,15 @@ package com.epilogue.admin.modules.ai.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.modules.ai.mapper.AiQueryHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiQueryHistory;
 import com.epilogue.admin.modules.ai.service.AiQueryHistoryService;
-import com.epilogue.admin.modules.system.log.dto.CommonPageQuery;
+import com.epilogue.admin.common.dto.CommonPageQuery;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -21,10 +22,11 @@ import java.time.LocalDateTime;
  *
  * @author epilogue
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AiQueryHistoryServiceImpl implements AiQueryHistoryService {
+
+    private static final Logger log = LoggerFactory.getLogger(AiQueryHistoryServiceImpl.class);
 
     private final AiQueryHistoryMapper historyMapper;
 

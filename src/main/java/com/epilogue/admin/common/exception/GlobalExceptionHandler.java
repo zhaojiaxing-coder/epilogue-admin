@@ -1,9 +1,10 @@
 package com.epilogue.admin.common.exception;
 
 import com.epilogue.admin.common.constant.Messages;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -24,9 +25,10 @@ import java.util.stream.Collectors;
  *
  * @author epilogue
  */
-@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // 业务异常处理
     @ExceptionHandler(ServiceException.class)

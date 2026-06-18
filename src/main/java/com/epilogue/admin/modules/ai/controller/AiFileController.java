@@ -3,7 +3,7 @@ package com.epilogue.admin.modules.ai.controller;
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.constant.BusinessType;
 import com.epilogue.admin.common.constant.Messages;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;

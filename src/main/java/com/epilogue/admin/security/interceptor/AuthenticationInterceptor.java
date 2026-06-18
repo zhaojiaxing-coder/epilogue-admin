@@ -2,7 +2,7 @@ package com.epilogue.admin.security.interceptor;
 
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.constant.Messages;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.security.context.AuthenticationContextHolder;
@@ -10,7 +10,8 @@ import com.epilogue.admin.security.service.TokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -23,9 +24,10 @@ import java.util.Optional;
  *
  * @author epilogue
  */
-@Slf4j
 @Component
 public class AuthenticationInterceptor implements HandlerInterceptor {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthenticationInterceptor.class);
 
     @Autowired
     private TokenService tokenService;

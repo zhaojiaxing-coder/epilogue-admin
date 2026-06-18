@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core.domain;
+package com.epilogue.admin.common.core;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,4 +21,10 @@ public class TableDataInfo {
 
     // 当前页数据列表
     private List<?> rows;
+
+    public long getTotal() { return total; }
+    public void setTotal(long total) { this.total = total; }
+
+    public List<?> getRows() { return rows; }
+    public void setRows(List<?> rows) { this.rows = rows; }
 }

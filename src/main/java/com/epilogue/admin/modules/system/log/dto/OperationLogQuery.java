@@ -1,5 +1,6 @@
 package com.epilogue.admin.modules.system.log.dto;
 
+import com.epilogue.admin.common.dto.CommonPageQuery;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -21,4 +22,11 @@ public class OperationLogQuery extends CommonPageQuery {
     @Schema(description = "操作人用户名", example = "admin")
     @Size(max = 50, message = "操作人长度不能超过 50 个字符")
     private String operatorName;
+
+    // Explicit getters/setters
+    public String getBusinessType() { return businessType; }
+    public void setBusinessType(String businessType) { this.businessType = businessType; }
+
+    public String getOperatorName() { return operatorName; }
+    public void setOperatorName(String operatorName) { this.operatorName = operatorName; }
 }

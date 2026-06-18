@@ -3,18 +3,19 @@ package com.epilogue.admin.common.aspect;
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.constant.OperationStatus;
 import com.epilogue.admin.common.context.RequestContext;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
-import com.epilogue.admin.context.auth.domain.model.User;
-import com.epilogue.admin.context.system.domain.model.OperationLog;
-import com.epilogue.admin.context.system.domain.repository.OperationLogRepository;
+import com.epilogue.admin.modules.auth.model.User;
+import com.epilogue.admin.modules.system.log.model.OperationLog;
+import com.epilogue.admin.modules.system.log.service.OperationLogService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -30,12 +31,13 @@ import java.util.stream.Collectors;
  *
  * @author epilogue
  */
-@Slf4j
 @Component
 public class OperationLogAsyncWriter {
 
+    private static final Logger log = LoggerFactory.getLogger(OperationLogAsyncWriter.class);
+
     @Autowired
-    private OperationLogRepository operationLogRepository;
+    private OperationLogService operationLogService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -43,7 +45,7 @@ public class OperationLogAsyncWriter {
     @Async
     public void saveLog(OperationLog logEntity) {
         try {
-            operationLogRepository.save(logEntity);
+            operationLogService.save(logEntity);
         } catch (Exception e) {
             log.warn("异步保存操作日志失败", e);
         }

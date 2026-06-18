@@ -1,7 +1,10 @@
 package com.epilogue.admin.modules.auth.service;
 
-import com.epilogue.admin.common.core.domain.TableDataInfo;
-import com.epilogue.admin.context.system.interfaces.dto.CommonPageQuery;
+import com.epilogue.admin.common.core.TableDataInfo;
+import com.epilogue.admin.modules.auth.dto.PasswordForm;
+import com.epilogue.admin.modules.auth.dto.ProfileForm;
+import com.epilogue.admin.modules.auth.dto.UserForm;
+import com.epilogue.admin.common.dto.CommonPageQuery;
 
 /**
  * 用户管理服务接口

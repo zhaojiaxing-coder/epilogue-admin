@@ -3,7 +3,7 @@ package com.epilogue.admin.modules.auth.controller;
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.constant.BusinessType;
 import com.epilogue.admin.common.constant.Messages;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.utils.ServletUtils;
 import com.epilogue.admin.modules.auth.dto.LoginDTO;
 import com.epilogue.admin.modules.auth.dto.LoginUserVo;

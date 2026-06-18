@@ -1,10 +1,10 @@
 package com.epilogue.admin.modules.ai.controller;
 
-import com.epilogue.admin.common.core.domain.ApiResponse;
-import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.modules.ai.service.AiQueryHistoryService;
-import com.epilogue.admin.modules.system.log.dto.CommonPageQuery;
+import com.epilogue.admin.common.dto.CommonPageQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

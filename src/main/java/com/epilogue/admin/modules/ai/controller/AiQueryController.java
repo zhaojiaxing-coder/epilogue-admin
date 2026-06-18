@@ -2,7 +2,7 @@ package com.epilogue.admin.modules.ai.controller;
 
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.constant.BusinessType;
-import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlRequest;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlResponseVo;
