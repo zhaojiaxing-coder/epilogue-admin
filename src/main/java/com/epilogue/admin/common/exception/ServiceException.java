@@ -18,16 +18,45 @@ public class ServiceException extends RuntimeException {
     // 错误消息
     private String message;
 
+    // 错误详情
+    private Object details;
+
     public ServiceException(String message) {
         super(message);
-        this.code = 500;
+        this.code = ErrorCode.BUSINESS_ERROR.getCode();
         this.message = message;
+    }
+
+    public ServiceException(ErrorCode errorCode) {
+        super(errorCode.getMessage());
+        this.code = errorCode.getCode();
+        this.message = errorCode.getMessage();
+    }
+
+    public ServiceException(ErrorCode errorCode, String message) {
+        super(message);
+        this.code = errorCode.getCode();
+        this.message = message;
+    }
+
+    public ServiceException(ErrorCode errorCode, String message, Object details) {
+        super(message);
+        this.code = errorCode.getCode();
+        this.message = message;
+        this.details = details;
     }
 
     public ServiceException(int code, String message) {
         super(message);
         this.code = code;
         this.message = message;
+    }
+
+    public ServiceException(int code, String message, Object details) {
+        super(message);
+        this.code = code;
+        this.message = message;
+        this.details = details;
     }
 
 }
