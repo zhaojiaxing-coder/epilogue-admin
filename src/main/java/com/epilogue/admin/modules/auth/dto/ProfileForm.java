@@ -32,16 +32,4 @@ public class ProfileForm {
     @Size(max = 500, message = "头像地址长度不能超过 500 个字符")
     private String avatar;
 
-    // Explicit getters/setters
-    public String getNickname() { return nickname; }
-    public void setNickname(String nickname) { this.nickname = nickname; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
-
-    public String getAvatar() { return avatar; }
-    public void setAvatar(String avatar) { this.avatar = avatar; }
 }

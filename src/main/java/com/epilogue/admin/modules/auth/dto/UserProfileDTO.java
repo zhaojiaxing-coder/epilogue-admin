@@ -31,13 +31,4 @@ public class UserProfileDTO {
         this.createTime = user.getCreateTime() != null ? user.getCreateTime().toString() : "";
     }
 
-    // Explicit getters
-    public Long getId() { return id; }
-    public String getUsername() { return username; }
-    public String getNickname() { return nickname; }
-    public String getAvatar() { return avatar; }
-    public String getEmail() { return email; }
-    public String getPhone() { return phone; }
-    public String getRole() { return role; }
-    public String getCreateTime() { return createTime; }
 }

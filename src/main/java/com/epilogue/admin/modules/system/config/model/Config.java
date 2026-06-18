@@ -74,28 +74,4 @@ public class Config implements Serializable {
         this.updateTime = LocalDateTime.now();
     }
 
-    // Explicit getters/setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getConfigName() { return configName; }
-    public void setConfigName(String configName) { this.configName = configName; }
-
-    public String getConfigKey() { return configKey; }
-    public void setConfigKey(String configKey) { this.configKey = configKey; }
-
-    public String getConfigValue() { return configValue; }
-    public void setConfigValue(String configValue) { this.configValue = configValue; }
-
-    public String getConfigType() { return configType; }
-    public void setConfigType(String configType) { this.configType = configType; }
-
-    public String getRemark() { return remark; }
-    public void setRemark(String remark) { this.remark = remark; }
-
-    public LocalDateTime getCreateTime() { return createTime; }
-    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
-
-    public LocalDateTime getUpdateTime() { return updateTime; }
-    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
 }

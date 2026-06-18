@@ -36,22 +36,4 @@ public class AiFileAnalysisResult implements Serializable {
         return result;
     }
 
-    // Explicit getters/setters
-    public String getFileName() { return fileName; }
-    public void setFileName(String fileName) { this.fileName = fileName; }
-
-    public String getFileType() { return fileType; }
-    public void setFileType(String fileType) { this.fileType = fileType; }
-
-    public String getOcrText() { return ocrText; }
-    public void setOcrText(String ocrText) { this.ocrText = ocrText; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getSummary() { return summary; }
-    public void setSummary(String summary) { this.summary = summary; }
-
-    public long getAnalysisTimeMs() { return analysisTimeMs; }
-    public void setAnalysisTimeMs(long analysisTimeMs) { this.analysisTimeMs = analysisTimeMs; }
 }

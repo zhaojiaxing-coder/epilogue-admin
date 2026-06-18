@@ -23,10 +23,4 @@ public class OperationLogQuery extends CommonPageQuery {
     @Size(max = 50, message = "操作人长度不能超过 50 个字符")
     private String operatorName;
 
-    // Explicit getters/setters
-    public String getBusinessType() { return businessType; }
-    public void setBusinessType(String businessType) { this.businessType = businessType; }
-
-    public String getOperatorName() { return operatorName; }
-    public void setOperatorName(String operatorName) { this.operatorName = operatorName; }
 }
