@@ -10,12 +10,12 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 public class BaseController {
 
     /**
-     * 将 MyBatis-Plus 分页结果包装为前端兼容的 TableDataInfo
+     * 将 MyBatis-Plus 分页结果包装为统一响应结构
      *
      * @param page MyBatis-Plus 分页对象
-     * @return 分页响应
+     * @return 统一分页响应
      */
-    protected TableDataInfo getDataTable(IPage<?> page) {
-        return new TableDataInfo(page.getTotal(), page.getRecords());
+    protected ApiResponse getDataTable(IPage<?> page) {
+        return ApiResponse.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 }
