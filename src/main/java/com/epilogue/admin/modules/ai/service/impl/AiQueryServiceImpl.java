@@ -13,6 +13,11 @@ import com.epilogue.admin.modules.ai.model.AiQueryHistory;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.statement.Statement;
+import net.sf.jsqlparser.statement.select.PlainSelect;
+import net.sf.jsqlparser.statement.select.Select;
+import net.sf.jsqlparser.statement.select.SetOperationList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -145,14 +150,35 @@ public class AiQueryServiceImpl implements AiQueryService {
     }
 
     /**
-     * 确保 SQL 包含 LIMIT 子句，防止全表扫描
+     * 确保 SQL 包含 LIMIT 子句，防止全表扫描。
+     * 使用 JSqlParser 解析后检查，避免正则误匹配。
      */
     private String ensureLimit(String sql) {
-        String upper = sql.toUpperCase().trim();
-        if (!upper.matches(".*\\bLIMIT\\s+\\d+.*")) {
+        try {
+            Statement statement = CCJSqlParserUtil.parse(sql);
+            if (!(statement instanceof Select select)) {
+                throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "生成的 SQL 不是有效的 SELECT 语句");
+            }
+
+            boolean hasLimit = false;
+            if (select.getSelectBody() instanceof PlainSelect plainSelect) {
+                hasLimit = plainSelect.getLimit() != null;
+            } else if (select.getSelectBody() instanceof SetOperationList setOpList) {
+                // UNION 等集合操作：检查最外层的 LIMIT
+                hasLimit = setOpList.getLimit() != null;
+            }
+
+            if (!hasLimit) {
+                return sql + " LIMIT " + maxResults;
+            }
+            return sql;
+        } catch (ServiceException e) {
+            throw e;
+        } catch (Exception e) {
+            log.warn("SQL LIMIT 检查失败，fallback 到字符串追加: {}", sql, e);
+            // Fallback：如果解析失败，保守地追加 LIMIT
             return sql + " LIMIT " + maxResults;
         }
-        return sql;
     }
 
     private void saveHistory(String question, String sql, List<Map<String, Object>> rows, String chartType, String cacheLevel) {

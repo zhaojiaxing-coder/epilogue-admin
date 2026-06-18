@@ -16,7 +16,6 @@ import com.epilogue.admin.security.service.TokenService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -38,22 +37,22 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;
     private final TokenService tokenService;
     private final LoginAttemptService loginAttemptService;
-    private final ObjectProvider<RabbitTemplate> rabbitTemplateProvider;
-    private final ObjectProvider<NotificationService> notificationServiceProvider;
+    private final RabbitTemplate rabbitTemplate;
+    private final NotificationService notificationService;
 
     public AuthServiceImpl(
             AuthenticationService authenticationService,
             UserMapper userMapper,
             TokenService tokenService,
             LoginAttemptService loginAttemptService,
-            ObjectProvider<RabbitTemplate> rabbitTemplateProvider,
-            ObjectProvider<NotificationService> notificationServiceProvider) {
+            RabbitTemplate rabbitTemplate,
+            NotificationService notificationService) {
         this.authenticationService = authenticationService;
         this.userMapper = userMapper;
         this.tokenService = tokenService;
         this.loginAttemptService = loginAttemptService;
-        this.rabbitTemplateProvider = rabbitTemplateProvider;
-        this.notificationServiceProvider = notificationServiceProvider;
+        this.rabbitTemplate = rabbitTemplate;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -83,23 +82,17 @@ public class AuthServiceImpl implements AuthService {
             @Override
             public void afterCommit() {
                 try {
-                    RabbitTemplate rabbitTemplate = rabbitTemplateProvider.getIfAvailable();
-                    if (rabbitTemplate != null) {
-                        rabbitTemplate.convertAndSend(Constants.LOGIN_EVENT_EXCHANGE, "", event);
-                        log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
-                    }
+                    rabbitTemplate.convertAndSend(Constants.LOGIN_EVENT_EXCHANGE, "", event);
+                    log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
 
-                    NotificationService notificationService = notificationServiceProvider.getIfAvailable();
-                    if (notificationService != null) {
-                        Notification notification = Notification.create(
-                                Messages.LOGIN_SUCCESS,
-                                "欢迎回来，" + user.getNickname() + "！",
-                                "INFO",
-                                null,
-                                user.getId()
-                        );
-                        notificationService.createAndPush(notification);
-                    }
+                    Notification notification = Notification.create(
+                            Messages.LOGIN_SUCCESS,
+                            "欢迎回来，" + user.getNickname() + "！",
+                            "INFO",
+                            null,
+                            user.getId()
+                    );
+                    notificationService.createAndPush(notification);
                 } catch (Exception e) {
                     log.warn("发送登录事件/通知失败: userId={}", event.getUserId(), e);
                 }

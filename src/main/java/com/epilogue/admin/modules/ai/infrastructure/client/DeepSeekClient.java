@@ -11,8 +11,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
+import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +55,9 @@ public class DeepSeekClient {
     }
 
     /**
-     * 生成 SQL（含重试）
+     * 生成 SQL（含重试）。
+     * 仅对网络层异常（超时、连接失败）进行重试，4xx/5xx 业务异常不重试。
+     *
      * @param question 自然语言问题
      * @param schemaContext 表结构上下文（DDL + 示例数据）
      * @return 生成的 SQL 语句
@@ -69,11 +74,18 @@ public class DeepSeekClient {
             } catch (ServiceException e) {
                 metricsService.recordLlmCall(model, false, System.currentTimeMillis() - startTime);
                 throw e; // 业务异常不重试
-            } catch (Exception e) {
+            } catch (ResourceAccessException | SocketTimeoutException | IOException e) {
+                // 网络层异常：可重试
                 lastException = e;
                 if (attempt < maxAttempts) {
-                    log.warn("DeepSeek API 调用失败，第{}次重试: {}", attempt, e.getMessage());
+                    log.warn("DeepSeek API 网络异常，第{}次重试: {}", attempt, e.getMessage());
                 }
+            } catch (Exception e) {
+                // 其他异常（如 4xx/5xx HTTP 状态码）：不可重试
+                metricsService.recordLlmCall(model, false, System.currentTimeMillis() - startTime);
+                log.error("DeepSeek API 业务异常，不重试: {}", e.getMessage());
+                throw new ServiceException(ErrorCode.AI_QUERY_FAILED,
+                        "AI 查询服务异常: " + e.getMessage());
             }
         }
         metricsService.recordLlmCall(model, false, System.currentTimeMillis() - startTime);

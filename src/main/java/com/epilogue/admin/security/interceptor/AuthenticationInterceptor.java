@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -21,6 +20,7 @@ import java.util.Optional;
 /**
  * 认证拦截器，校验每个请求的 Bearer Token。
  * 校验通过后将用户信息存入 AuthenticationContextHolder。
+ * Token 刷新仅在请求成功时执行，避免无效刷新。
  *
  * @author epilogue
  */
@@ -29,11 +29,16 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(AuthenticationInterceptor.class);
 
-    @Autowired
-    private TokenService tokenService;
+    private final TokenService tokenService;
+    private final ObjectMapper objectMapper;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    // ThreadLocal 保存当前请求的 token，供 afterCompletion 刷新使用
+    private static final ThreadLocal<String> TOKEN_HOLDER = new ThreadLocal<>();
+
+    public AuthenticationInterceptor(TokenService tokenService, ObjectMapper objectMapper) {
+        this.tokenService = tokenService;
+        this.objectMapper = objectMapper;
+    }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
@@ -58,7 +63,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
 
         AuthenticationContextHolder.setContext(userOpt.get());
-        tokenService.refreshToken(token);
+        // 保存 token 到 ThreadLocal，供 afterCompletion 判断是否刷新
+        TOKEN_HOLDER.set(token);
 
         return true;
     }
@@ -66,10 +72,21 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
                                 Object handler, Exception ex) {
-        AuthenticationContextHolder.clearContext();
+        try {
+            // 仅在请求成功（无异常且 HTTP 状态码 < 400）时刷新 Token
+            if (ex == null && response.getStatus() < 400) {
+                String token = TOKEN_HOLDER.get();
+                if (token != null) {
+                    tokenService.refreshToken(token);
+                }
+            }
+        } finally {
+            TOKEN_HOLDER.remove();
+            AuthenticationContextHolder.clearContext();
+        }
     }
 
-    private void writeJsonResponse(HttpServletResponse response, int status, ApiResponse result)
+    private void writeJsonResponse(HttpServletResponse response, int status, ApiResponse<?> result)
             throws Exception {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");

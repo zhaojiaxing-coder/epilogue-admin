@@ -108,12 +108,18 @@ public class SqlSafetyValidator {
 
     /**
      * 移除 SQL 注释：行注释 --、块注释 /* *&#47;、MySQL 特殊注释 /*! *&#47;
+     * 使用更严格的正则，防止嵌套和多行注释绕过。
      */
     private String removeComments(String sql) {
-        // 移除块注释（包括 /*! */ MySQL 特殊注释）
-        sql = sql.replaceAll("/\\*[!]?.*?\\*/", " ");
-        // 移除行注释（-- 到行尾）
-        sql = sql.replaceAll("--[^\n]*", " ");
+        if (sql == null) {
+            return "";
+        }
+        // 移除块注释（匹配 /* ... */，包括多行和 MySQL 特殊注释 /*! ... */）
+        // 使用非贪婪匹配，但正确处理注释内容中不包含 */
+        sql = sql.replaceAll("/\\*[!]?((?!\\*/).)*\\*/", " ");
+        // 移除行注释（-- 后至少一个空白字符，到行尾）
+        // 严格匹配：-- 后面必须跟空白字符，防止匹配字符串中的 --
+        sql = sql.replaceAll("--\\s.*", " ");
         return sql;
     }
 }

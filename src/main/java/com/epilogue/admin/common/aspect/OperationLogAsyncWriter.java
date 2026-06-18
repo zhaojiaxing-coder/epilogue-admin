@@ -180,13 +180,45 @@ public class OperationLogAsyncWriter {
         return builder;
     }
 
+    // 敏感字段名（JSON key 或 Java 字段名）
+    private static final String[] SENSITIVE_FIELDS = {
+            "password", "oldPassword", "newPassword", "confirmPassword",
+            "token", "accessToken", "refreshToken", "authorization",
+            "secret", "apiKey", "apiSecret", "privateKey",
+            "creditCard", "cardNo", "idCard", "phone", "mobile", "email"
+    };
+
     private String maskSensitive(String value) {
         if (value == null) {
             return null;
         }
-        return value
-                .replaceAll("(?i)(\\\"?(password|oldPassword|newPassword|token|authorization)\\\"?\\s*[:=]\\s*)\\\"?[^\\\",}\\s]+\\\"?", "$1\"******\"")
-                .replaceAll("(?i)(Bearer\\s+)[A-Za-z0-9._~+/=-]+", "$1******");
+        String masked = value;
+
+        // 1. 脱敏 JSON/表单中的敏感字段值
+        // 匹配："password": "xxx" 或 password=xxx 或 "password":"xxx"
+        for (String field : SENSITIVE_FIELDS) {
+            masked = masked.replaceAll(
+                    "(?i)(\"?" + field + "\"?\\s*[:=]\\s*\"?)[^\",}\\s&]+\"?",
+                    "$1******\""
+            );
+        }
+
+        // 2. 脱敏 Bearer Token
+        masked = masked.replaceAll("(?i)(Bearer\\s+)[A-Za-z0-9._~+/=-]+", "$1******");
+
+        // 3. 脱敏基本认证头
+        masked = masked.replaceAll("(?i)(Basic\\s+)[A-Za-z0-9+/=]+", "$1******");
+
+        // 4. 脱敏手机号（保留前3后4）
+        masked = masked.replaceAll("(1[3-9]\\d)\\d{4}(\\d{4})", "$1****$2");
+
+        // 5. 脱敏身份证号（保留前6后4）
+        masked = masked.replaceAll("(\\d{6})\\d{8,10}(\\d{4})", "$1**********$2");
+
+        // 6. 脱敏银行卡号（保留前6后4）
+        masked = masked.replaceAll("(\\d{6})\\d{6,10}(\\d{4})", "$1******$2");
+
+        return masked;
     }
 
     private String truncate(String value, int maxLength) {
