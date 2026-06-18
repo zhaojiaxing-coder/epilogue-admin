@@ -5,11 +5,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.constant.RoleConstants;
-import com.epilogue.admin.common.core.domain.TableDataInfo;
+import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
-import com.epilogue.admin.context.system.interfaces.dto.CommonPageQuery;
+import com.epilogue.admin.common.dto.CommonPageQuery;
 import com.epilogue.admin.modules.auth.dto.PasswordForm;
 import com.epilogue.admin.modules.auth.dto.ProfileForm;
 import com.epilogue.admin.modules.auth.dto.UserForm;
@@ -36,7 +36,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserMapper userMapper;
     private final AuthenticationService authenticationService;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final BCryptPasswordEncoder passwordEncoder;
 
     @Override
     public TableDataInfo listPage(CommonPageQuery query) {

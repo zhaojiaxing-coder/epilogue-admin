@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
@@ -12,14 +13,15 @@ import java.util.Optional;
  *
  * @author epilogue
  */
+@Service
 public class AuthenticationService {
 
     private final UserMapper userMapper;
     private final BCryptPasswordEncoder passwordEncoder;
 
-    public AuthenticationService(UserMapper userMapper) {
+    public AuthenticationService(UserMapper userMapper, BCryptPasswordEncoder passwordEncoder) {
         this.userMapper = userMapper;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
