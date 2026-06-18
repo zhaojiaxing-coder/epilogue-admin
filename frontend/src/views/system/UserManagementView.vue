@@ -185,6 +185,7 @@ function openEditDialog(row) {
   editingId.value = row.id
   Object.assign(formData, {
     username: row.username,
+    password: '',
     nickname: row.nickname,
     email: row.email,
     phone: row.phone,
@@ -201,11 +202,13 @@ async function handleSubmit() {
   try {
     const payload = {
       username: formData.username,
-      password: formData.password,
       nickname: formData.nickname,
       email: formData.email,
       phone: formData.phone,
       role: formData.role
+    }
+    if (!editingId.value) {
+      payload.password = formData.password
     }
     if (editingId.value) {
       await request.put(`/user/${editingId.value}`, payload)

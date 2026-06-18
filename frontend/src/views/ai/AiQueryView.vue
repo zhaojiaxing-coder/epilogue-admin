@@ -244,7 +244,7 @@ async function handleQuery() {
     result.value = res.data
     fetchHistory()
   } catch (e) {
-    errorMsg.value = e?.response?.data?.msg || e.message || '查询失败'
+    errorMsg.value = e?.response?.data?.message || e.message || '查询失败'
   } finally {
     loading.value = false
   }

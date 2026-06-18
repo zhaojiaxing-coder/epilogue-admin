@@ -49,6 +49,28 @@
       </div>
 
       <el-table v-loading="loading" :data="rows" stripe border empty-text="暂无操作日志">
+        <el-table-column type="expand">
+          <template #default="{ row }">
+            <div class="log-detail">
+              <div class="log-detail__item">
+                <span class="log-detail__label">调用方法</span>
+                <code>{{ row.method || '-' }}</code>
+              </div>
+              <div class="log-detail__item">
+                <span class="log-detail__label">请求参数</span>
+                <pre>{{ formatJson(row.params) }}</pre>
+              </div>
+              <div class="log-detail__item">
+                <span class="log-detail__label">返回结果</span>
+                <pre>{{ formatJson(row.result) }}</pre>
+              </div>
+              <div v-if="row.errorMsg" class="log-detail__item log-detail__item--error">
+                <span class="log-detail__label">失败信息</span>
+                <pre>{{ row.errorMsg }}</pre>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column prop="title" label="模块" width="120" />
         <el-table-column label="类型" width="96">
           <template #default="{ row }">
@@ -69,6 +91,7 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column prop="errorMsg" label="失败信息" min-width="180" show-overflow-tooltip />
         <el-table-column prop="createTime" label="时间" width="180" />
         <el-table-column label="操作" width="100" fixed="right">
           <template #default="{ row }">
@@ -128,6 +151,15 @@ function businessTypeTag(type) {
   return 'info'
 }
 
+function formatJson(value) {
+  if (!value) return '-'
+  try {
+    return JSON.stringify(JSON.parse(value), null, 2)
+  } catch (e) {
+    return value
+  }
+}
+
 async function fetchData() {
   loading.value = true
   try {
@@ -183,6 +215,7 @@ const exportColumns = [
   { prop: 'operatorIp', label: 'IP' },
   { prop: 'costTime', label: '耗时(ms)' },
   { prop: 'status', label: '状态' },
+  { prop: 'errorMsg', label: '失败信息' },
   { prop: 'createTime', label: '时间' }
 ]
 
@@ -200,4 +233,36 @@ function handleExport(command) {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.log-detail {
+  display: grid;
+  gap: 12px;
+  padding: 8px 16px 16px 48px;
+
+  &__item {
+    display: grid;
+    gap: 6px;
+  }
+
+  &__label {
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+  }
+
+  code,
+  pre {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-primary);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  &__item--error pre {
+    color: var(--el-color-danger);
+    background: var(--el-color-danger-light-9);
+  }
+}
+</style>

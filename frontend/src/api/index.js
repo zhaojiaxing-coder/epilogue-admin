@@ -26,8 +26,13 @@ request.interceptors.response.use(
     const { data } = response
     // 根据后端约定的数据结构判断
     if (data.code && data.code !== 200) {
-      ElMessage.error(data.msg || '请求失败')
-      return Promise.reject(new Error(data.msg))
+      const message = data.message || '请求失败'
+      const error = new Error(message)
+      error.response = response
+      error.traceId = data.traceId
+      error.details = data.details
+      ElMessage.error(formatErrorMessage(message, data.traceId))
+      return Promise.reject(error)
     }
     return data
   },
@@ -52,7 +57,7 @@ request.interceptors.response.use(
           ElMessage.error('服务器内部错误')
           break
         default:
-          ElMessage.error(response.data?.msg || '网络错误')
+          ElMessage.error(formatErrorMessage(response.data?.message || '网络错误', response.data?.traceId))
       }
     } else if (error.code === 'ECONNABORTED') {
       ElMessage.error('请求超时，请重试')
@@ -63,5 +68,9 @@ request.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+function formatErrorMessage(message, traceId) {
+  return traceId ? `${message}（追踪ID：${traceId}）` : message
+}
 
 export default request

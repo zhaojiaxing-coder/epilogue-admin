@@ -140,7 +140,7 @@ async function handleAnalyze() {
     const res = await request.post('/ai/file/analyze', formData)
     result.value = res.data
   } catch (e) {
-    errorMsg.value = e?.response?.data?.msg || e.message || '分析失败'
+    errorMsg.value = e?.response?.data?.message || e.message || '分析失败'
   } finally {
     analyzing.value = false
   }
