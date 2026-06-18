@@ -1,5 +1,10 @@
 package com.epilogue.admin.context.content.domain.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,13 +20,34 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
+@Schema(description = "业务数据")
 public class TableData implements Serializable {
 
+    @Schema(description = "主键 ID", example = "1")
     private Long id;
+
+    @Schema(description = "名称", example = "示例数据")
+    @NotBlank(message = "名称不能为空")
+    @Size(max = 100, message = "名称长度不能超过 100 个字符")
     private String name;
+
+    @Schema(description = "分类", example = "销售")
+    @NotBlank(message = "分类不能为空")
+    @Size(max = 50, message = "分类长度不能超过 50 个字符")
     private String category;
+
+    @Schema(description = "金额", example = "100.00")
+    @NotNull(message = "金额不能为空")
+    @DecimalMin(value = "0.00", message = "金额不能小于 0")
     private BigDecimal amount;
+
+    @Schema(description = "状态", example = "已完成")
+    @NotBlank(message = "状态不能为空")
+    @Size(max = 20, message = "状态长度不能超过 20 个字符")
     private String status;
+
+    @Schema(description = "日期", example = "2026-06-18")
+    @NotNull(message = "日期不能为空")
     private LocalDate date;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
