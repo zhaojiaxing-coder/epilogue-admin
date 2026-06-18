@@ -1,5 +1,6 @@
 <!--
-  数据看板页 — 骨架屏加载 + 数字滚动动画 + 渐变图标 + 左右两栏布局 + 毛玻璃效果
+  数据看板页 — 实时数据流动画 + 发光图表 + 脉冲指示器
+  视觉方向：深色数据卡片在浅色背景上的高对比，配合发光渐变和实时脉冲
 -->
 <template>
   <div class="page-container">
@@ -23,25 +24,58 @@
 
     <!-- ========== 真实内容 ========== -->
     <template v-else>
-      <section class="dashboard-hero glass-card">
-        <div>
-          <p class="section-eyebrow">Graduation admin blueprint</p>
-          <h1>通用后台模板控制台</h1>
-          <p>用一套稳定的管理基础能力承接不同毕业设计主题：数据、表单、文件、菜单与系统配置都可以继续扩展。</p>
+      <!-- Hero 区：实时状态仪表 -->
+      <section class="dashboard-hero">
+        <div class="hero-content">
+          <div class="hero-live-indicator">
+            <span class="live-pulse"></span>
+            <span class="live-text">LIVE DATA</span>
+          </div>
+          <h1>系统运行监控台</h1>
+          <p>实时追踪核心指标与用户行为数据</p>
         </div>
-        <div class="hero-meter">
-          <span>Ready</span>
-          <strong>92%</strong>
+        <div class="hero-gauges">
+          <div class="gauge-item">
+            <svg class="gauge-ring" viewBox="0 0 100 100">
+              <circle class="gauge-track" cx="50" cy="50" r="42" />
+              <circle
+                class="gauge-fill gauge-fill--primary"
+                cx="50" cy="50" r="42"
+                :stroke-dasharray="`${systemHealth * 2.64} 264`"
+              />
+            </svg>
+            <div class="gauge-label">
+              <strong>{{ systemHealth }}%</strong>
+              <span>系统健康</span>
+            </div>
+          </div>
+          <div class="gauge-item">
+            <svg class="gauge-ring" viewBox="0 0 100 100">
+              <circle class="gauge-track" cx="50" cy="50" r="42" />
+              <circle
+                class="gauge-fill gauge-fill--accent"
+                cx="50" cy="50" r="42"
+                :stroke-dasharray="`${apiUptime * 2.64} 264`"
+              />
+            </svg>
+            <div class="gauge-label">
+              <strong>{{ apiUptime }}%</strong>
+              <span>API 可用</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 统计卡片 -->
+      <!-- 统计卡片：发光边框 + 实时跳动 -->
       <div class="stat-cards">
         <div
-          v-for="card in statCards"
+          v-for="(card, idx) in statCards"
           :key="card.label"
-          class="stat-card glass-card"
+          class="stat-card"
+          :class="{ 'stat-card--glow': card.trend > 10 }"
+          :style="{ animationDelay: `${idx * 0.1}s` }"
         >
+          <div class="stat-card__glow-border"></div>
           <div
             class="stat-card__icon"
             :style="{ background: `linear-gradient(135deg, ${card.gradient[0]}, ${card.gradient[1]})` }"
@@ -51,12 +85,23 @@
           <div class="stat-card__info">
             <div class="stat-card__label">{{ card.label }}</div>
             <div class="stat-card__value">
-              <span class="stat-card__number">{{ card.displayValue }}</span>
+              <span class="stat-card__number" :class="{ 'number-pop': numberPopped[idx] }">
+                {{ formatNumber(card.displayValue) }}
+              </span>
               <span class="stat-card__trend" :class="card.trend > 0 ? 'up' : 'down'">
                 <el-icon :size="12"><component :is="card.trend > 0 ? 'CaretTop' : 'CaretBottom'" /></el-icon>
                 {{ Math.abs(card.trend) }}%
               </span>
             </div>
+          </div>
+          <!-- 迷你柱状图背景 -->
+          <div class="stat-card__sparkline">
+            <div
+              v-for="(h, i) in card.sparkline"
+              :key="i"
+              class="spark-bar"
+              :style="{ height: `${h}%`, animationDelay: `${i * 0.08}s` }"
+            />
           </div>
         </div>
       </div>
@@ -65,48 +110,72 @@
       <div class="dashboard-grid">
         <!-- 左侧：图表区 -->
         <div class="dashboard-grid__left">
-          <!-- 柱状图 -->
-          <div class="chart-card glass-card">
+          <!-- 柱状图：发光填充 + 顶部光晕 -->
+          <div class="chart-card chart-card--bar">
             <div class="chart-card__header">
-              <span class="chart-card__title">月度访问量</span>
+              <div class="chart-header-left">
+                <span class="chart-card__title">月度访问量</span>
+                <span class="chart-card__live">
+                  <span class="live-dot"></span>
+                  实时
+                </span>
+              </div>
               <span class="chart-card__sub">单位：次</span>
             </div>
             <div class="bar-chart">
-              <div class="bar-item" v-for="bar in barData" :key="bar.month">
+              <div class="bar-item" v-for="(bar, idx) in barData" :key="bar.month">
                 <div class="bar-value">{{ bar.value.toLocaleString() }}</div>
                 <div class="bar-fill-wrapper">
                   <div
                     class="bar-fill"
+                    :class="{ 'bar-fill--glow': idx === barData.length - 1 }"
                     :style="{ height: (bar.value / maxBarValue * 100) + '%' }"
-                  ></div>
+                  >
+                    <div class="bar-fill__top-glow"></div>
+                  </div>
                 </div>
                 <div class="bar-label">{{ bar.month }}</div>
               </div>
             </div>
           </div>
 
-          <!-- 折线图 -->
-          <div class="chart-card glass-card">
+          <!-- 折线图：发光描边 + 动态绘制 -->
+          <div class="chart-card chart-card--line">
             <div class="chart-card__header">
-              <span class="chart-card__title">用户增长趋势</span>
+              <div class="chart-header-left">
+                <span class="chart-card__title">用户增长趋势</span>
+                <span class="chart-card__live">
+                  <span class="live-dot"></span>
+                  实时
+                </span>
+              </div>
               <span class="chart-card__sub">单位：人</span>
             </div>
             <div class="line-chart">
               <svg viewBox="0 0 400 160" class="line-svg">
                 <defs>
                   <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="var(--color-primary)" stop-opacity="0.2" />
-                    <stop offset="100%" stop-color="var(--color-primary)" stop-opacity="0" />
+                    <stop offset="0%" stop-color="#4F7EE8" stop-opacity="0.35" />
+                    <stop offset="100%" stop-color="#4F7EE8" stop-opacity="0" />
                   </linearGradient>
+                  <filter id="lineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
                 <polygon :points="areaPoints" fill="url(#lineGrad)" />
                 <polyline
                   :points="linePoints"
                   fill="none"
-                  stroke="var(--color-primary)"
+                  stroke="#4F7EE8"
                   stroke-width="2.5"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  filter="url(#lineGlow)"
+                  class="line-path"
                 />
                 <circle
                   v-for="(point, idx) in lineDots"
@@ -115,8 +184,10 @@
                   :cy="point.y"
                   r="4"
                   fill="#fff"
-                  stroke="var(--color-primary)"
+                  stroke="#4F7EE8"
                   stroke-width="2.5"
+                  class="line-dot"
+                  :style="{ animationDelay: `${0.8 + idx * 0.1}s` }"
                 />
               </svg>
               <div class="line-labels">
@@ -128,30 +199,43 @@
 
         <!-- 右侧：最近活动 -->
         <div class="dashboard-grid__right">
-          <div class="chart-card glass-card activity-card">
+          <div class="chart-card activity-card">
             <div class="chart-card__header">
-              <span class="chart-card__title">最近活动</span>
-              <el-tag size="small" round>实时</el-tag>
+              <div class="chart-header-left">
+                <span class="chart-card__title">最近活动</span>
+                <span class="chart-card__live">
+                  <span class="live-dot"></span>
+                  实时
+                </span>
+              </div>
             </div>
-            <el-timeline class="activity-timeline">
-              <el-timeline-item
-                v-for="item in activities"
+            <div class="activity-list">
+              <div
+                v-for="(item, idx) in activities"
                 :key="item.id"
-                :timestamp="item.time"
-                :type="item.type"
-                placement="top"
-                size="large"
+                class="activity-item"
+                :class="{ 'activity-item--new': idx === 0 }"
+                :style="{ animationDelay: `${idx * 0.1}s` }"
               >
-                <span class="activity-content">{{ item.content }}</span>
-                <span class="activity-user">{{ item.user }}</span>
-              </el-timeline-item>
-            </el-timeline>
+                <div class="activity-item__timeline">
+                  <div class="activity-item__dot" :class="`activity-item__dot--${item.type}`"></div>
+                  <div v-if="idx < activities.length - 1" class="activity-item__line"></div>
+                </div>
+                <div class="activity-item__content">
+                  <div class="activity-item__text">{{ item.content }}</div>
+                  <div class="activity-item__meta">
+                    <span class="activity-item__user">{{ item.user }}</span>
+                    <span class="activity-item__time">{{ item.time }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- 最新数据表格 -->
-      <div class="table-container glass-card">
+      <div class="table-container">
         <div class="toolbar">
           <span class="toolbar__title">最新数据</span>
           <el-button type="primary" size="small" round>查看更多</el-button>
@@ -179,43 +263,58 @@
 
 <script setup>
 /**
- * 数据看板 — 组合式 API
- * 骨架屏加载 → 数字滚动动画 → 图表渲染
+ * 数据看板 — 实时数据流动画版
+ * 特征：发光图表、脉冲指示器、数字跳动、动态绘制
  */
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 
 // ---------- 加载状态 ----------
 const loading = ref(true)
 
-// ---------- 统计卡片数据 ----------
+// ---------- 实时仪表盘 ----------
+const systemHealth = ref(92)
+const apiUptime = ref(99.8)
+
+// ---------- 统计卡片数据（含 sparkline） ----------
 const statCards = reactive([
   {
     label: '总用户数', value: 12846, trend: 12.5, displayValue: 0,
-    icon: 'UserFilled', gradient: ['#5B8DEF', '#7BA5F5']
+    icon: 'UserFilled', gradient: ['#5B8DEF', '#7BA5F5'],
+    sparkline: [40, 55, 45, 70, 60, 85, 75, 90]
   },
   {
     label: '订单总量', value: 8234, trend: 8.2, displayValue: 0,
-    icon: 'ShoppingCart', gradient: ['#67C23A', '#85CE61']
+    icon: 'ShoppingCart', gradient: ['#67C23A', '#85CE61'],
+    sparkline: [30, 45, 60, 50, 80, 65, 90, 75]
   },
   {
     label: '销售额', value: 568000, trend: -3.1, displayValue: 0,
-    icon: 'Coin', gradient: ['#E6A23C', '#F0C27A']
+    icon: 'Coin', gradient: ['#E6A23C', '#F0C27A'],
+    sparkline: [60, 50, 70, 55, 45, 65, 50, 40]
   },
   {
     label: '转化率', value: 24.6, trend: 15.8, displayValue: 0,
-    icon: 'TrendCharts', gradient: ['#F56C6C', '#F89898']
+    icon: 'TrendCharts', gradient: ['#F56C6C', '#F89898'],
+    sparkline: [20, 35, 30, 55, 45, 70, 85, 95]
   }
 ])
+
+const numberPopped = ref([false, false, false, false])
+
+function formatNumber(num) {
+  if (num >= 10000) {
+    return (num / 10000).toFixed(1) + 'w'
+  }
+  return num.toLocaleString()
+}
 
 // ---------- 数字滚动动画 ----------
 let animFrameIds = []
 
-// easeOutCubic 缓动函数
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3)
 }
 
-// 启动单个数字的递增动画
 function animateNumber(card, duration = 1200) {
   const target = card.value
   const startTime = performance.now()
@@ -291,13 +390,20 @@ const recentData = [
 const timeoutIds = []
 
 onMounted(() => {
-  // 模拟数据加载
   const t1 = setTimeout(() => {
     loading.value = false
-    // 加载完成后启动数字动画
     const t2 = setTimeout(() => {
       statCards.forEach((card, i) => {
-        const t3 = setTimeout(() => animateNumber(card, 1200), i * 150)
+        const t3 = setTimeout(() => {
+          animateNumber(card, 1200)
+          // 数字跳动完成后触发 pop 效果
+          const t4 = setTimeout(() => {
+            numberPopped.value[i] = true
+            const t5 = setTimeout(() => { numberPopped.value[i] = false }, 400)
+            timeoutIds.push(t5)
+          }, 1250)
+          timeoutIds.push(t4)
+        }, i * 150)
         timeoutIds.push(t3)
       })
     }, 100)
@@ -307,14 +413,157 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  // 清理所有定时器和动画帧
   timeoutIds.forEach(id => clearTimeout(id))
   animFrameIds.forEach(id => cancelAnimationFrame(id))
 })
 </script>
 
 <style lang="scss" scoped>
-/* ========== 统计卡片 ========== */
+/* ========== Hero 区域：实时状态仪表 ========== */
+.dashboard-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: var(--spacing-md);
+  padding: 24px 28px;
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(30, 41, 59, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 20px 40px rgba(17, 24, 39, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(79, 126, 232, 0.15), transparent 70%);
+    pointer-events: none;
+  }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+
+  h1 {
+    margin: 8px 0 6px;
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 14px;
+  }
+}
+
+.hero-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.live-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16B8A6;
+  box-shadow: 0 0 0 0 rgba(22, 184, 166, 0.7);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 184, 166, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(22, 184, 166, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 184, 166, 0); }
+}
+
+.live-text {
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  color: #16B8A6;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+/* 仪表盘 */
+.hero-gauges {
+  display: flex;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.gauge-item {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.gauge-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.gauge-fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dasharray 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &--primary {
+    stroke: url(#gaugeGradPrimary);
+  }
+
+  &--accent {
+    stroke: url(#gaugeGradAccent);
+  }
+}
+
+.gauge-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  strong {
+    font-family: var(--font-family-mono);
+    font-size: 18px;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  span {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    margin-top: 2px;
+  }
+}
+
+/* ========== 统计卡片：发光边框 + 实时跳动 ========== */
 .stat-card {
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
@@ -327,29 +576,42 @@ onUnmounted(() => {
   cursor: pointer;
   overflow: hidden;
   position: relative;
+  border: 1px solid transparent;
+  animation: cardSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 
-  // 卡片右上角装饰光晕
-  &::after {
-    content: '';
+  @keyframes cardSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  &__glow-border {
     position: absolute;
-    top: -20px;
-    right: -20px;
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: var(--color-primary-bg);
+    inset: -1px;
+    border-radius: var(--radius-lg);
     opacity: 0;
-    transition: all 0.4s ease;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgba(79, 126, 232, 0.5), rgba(22, 184, 166, 0.3));
+    z-index: 0;
   }
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 28px rgba(91, 141, 239, 0.15);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(79, 126, 232, 0.12);
 
-    &::after {
+    .stat-card__glow-border {
       opacity: 1;
-      transform: scale(1.5);
     }
+  }
+
+  &--glow .stat-card__glow-border {
+    opacity: 0.6;
   }
 
   &__icon {
@@ -361,6 +623,8 @@ onUnmounted(() => {
     justify-content: center;
     flex-shrink: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 1;
   }
 
   &__info {
@@ -388,6 +652,17 @@ onUnmounted(() => {
     color: var(--color-text);
     font-family: var(--font-family-mono);
     letter-spacing: -0.5px;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &.number-pop {
+      animation: numberPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes numberPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
   }
 
   &__trend {
@@ -400,59 +675,34 @@ onUnmounted(() => {
     &.up { color: var(--color-success); }
     &.down { color: var(--color-danger); }
   }
-}
 
-.dashboard-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: var(--spacing-md);
-  padding: 26px 28px;
-  border-radius: 22px;
-  background:
-    linear-gradient(135deg, rgba(79, 126, 232, 0.14), rgba(22, 184, 166, 0.08)),
-    repeating-linear-gradient(90deg, rgba(79, 126, 232, 0.13) 0 1px, transparent 1px 22px),
-    rgba(255, 255, 255, 0.86) !important;
-
-  h1 {
-    margin: 8px 0;
-    font-size: 28px;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    color: var(--color-text);
-  }
-
-  p:not(.section-eyebrow) {
-    max-width: 680px;
-    color: var(--color-text-secondary);
-    line-height: 1.7;
+  /* 迷你柱状图背景 */
+  &__sparkline {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    height: 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 3px;
+    padding: 0 16px 12px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
   }
 }
 
-.hero-meter {
-  min-width: 132px;
-  padding: 16px;
-  border-radius: 18px;
-  background: rgba(17, 24, 39, 0.88);
-  color: #fff;
-  text-align: right;
-  box-shadow: 0 18px 36px rgba(17, 24, 39, 0.18);
+.spark-bar {
+  width: 4px;
+  background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
+  border-radius: 2px 2px 0 0;
+  animation: sparkGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 
-  span {
-    display: block;
-    margin-bottom: 4px;
-    font-family: var(--font-family-mono);
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.62);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-  }
-
-  strong {
-    font-family: var(--font-family-mono);
-    font-size: 30px;
-    letter-spacing: -0.04em;
+  @keyframes sparkGrow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
   }
 }
 
@@ -486,12 +736,12 @@ onUnmounted(() => {
     align-items: stretch;
 
     h1 {
-      font-size: 23px;
+      font-size: 22px;
     }
   }
 
-  .hero-meter {
-    text-align: left;
+  .hero-gauges {
+    justify-content: flex-start;
   }
 }
 
@@ -502,6 +752,7 @@ onUnmounted(() => {
   box-shadow: var(--shadow-card);
   padding: var(--spacing-lg);
   transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.6);
 
   &:hover {
     box-shadow: var(--shadow-card-hover);
@@ -524,9 +775,34 @@ onUnmounted(() => {
     font-size: 12px;
     color: var(--color-text-secondary);
   }
+
+  &__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--color-accent);
+    font-weight: 500;
+    margin-left: 10px;
+    font-family: var(--font-family-mono);
+  }
 }
 
-/* ========== 柱状图 ========== */
+.chart-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 0 rgba(22, 184, 166, 0.6);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+/* ========== 柱状图：发光填充 + 顶部光晕 ========== */
 .bar-chart {
   display: flex;
   align-items: flex-end;
@@ -565,8 +841,40 @@ onUnmounted(() => {
   width: 100%;
   background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
   border-radius: 6px 6px 0 0;
-  transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
   min-height: 4px;
+  position: relative;
+
+  &__top-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent);
+    border-radius: 6px 6px 0 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  &:hover .bar-fill__top-glow {
+    opacity: 1;
+  }
+
+  &--glow {
+    background: linear-gradient(180deg, #7EA6F7, #4F7EE8, #315EC7);
+    box-shadow: 0 0 20px rgba(79, 126, 232, 0.4);
+    animation: barGlow 2s ease-in-out infinite alternate;
+
+    .bar-fill__top-glow {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes barGlow {
+  from { box-shadow: 0 0 15px rgba(79, 126, 232, 0.3); }
+  to { box-shadow: 0 0 25px rgba(79, 126, 232, 0.5); }
 }
 
 .bar-label {
@@ -575,9 +883,35 @@ onUnmounted(() => {
   margin-top: 6px;
 }
 
-/* ========== 折线图 ========== */
+/* ========== 折线图：发光描边 + 动态绘制 ========== */
 .line-chart { position: relative; }
 .line-svg { width: 100%; height: auto; }
+
+.line-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: lineDraw 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes lineDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.line-dot {
+  opacity: 0;
+  animation: dotAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dotAppear {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 .line-labels {
   display: flex;
@@ -588,27 +922,141 @@ onUnmounted(() => {
   span { font-size: 11px; color: var(--color-text-secondary); }
 }
 
-/* ========== 活动时间线 ========== */
+/* ========== 活动时间线：自定义样式 ========== */
 .activity-card {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.activity-timeline {
+.activity-list {
   flex: 1;
-  padding: 8px 0;
+  padding: 4px 0;
 }
 
-.activity-content {
-  font-size: 13px;
-  color: var(--color-text);
-  display: block;
-  margin-bottom: 2px;
+.activity-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  animation: activitySlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes activitySlideIn {
+    from {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  &--new {
+    .activity-item__dot {
+      animation: newDotPulse 2s ease-in-out infinite;
+    }
+  }
+
+  &__timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 20px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2.5px solid;
+    background: #fff;
+    flex-shrink: 0;
+
+    &--primary {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(79, 126, 232, 0.12);
+    }
+
+    &--success {
+      border-color: var(--color-success);
+      box-shadow: 0 0 0 3px rgba(103, 194, 58, 0.12);
+    }
+
+    &--warning {
+      border-color: var(--color-warning);
+      box-shadow: 0 0 0 3px rgba(230, 162, 60, 0.12);
+    }
+
+    &--info {
+      border-color: var(--color-info);
+      box-shadow: 0 0 0 3px rgba(144, 147, 153, 0.12);
+    }
+  }
+
+  &__line {
+    flex: 1;
+    width: 1.5px;
+    background: linear-gradient(180deg, var(--color-border), transparent);
+    margin-top: 4px;
+    min-height: 20px;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 1px;
+  }
+
+  &__text {
+    font-size: 13px;
+    color: var(--color-text);
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__user {
+    font-size: 12px;
+    color: var(--color-primary);
+    font-weight: 500;
+  }
+
+  &__time {
+    font-size: 11px;
+    color: var(--color-text-placeholder);
+  }
 }
 
-.activity-user {
-  font-size: 12px;
-  color: var(--color-text-secondary);
+@keyframes newDotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(79, 126, 232, 0.12); }
+  50% { box-shadow: 0 0 0 6px rgba(79, 126, 232, 0.06); }
+}
+
+/* ========== 表格容器 ========== */
+.table-container {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing-lg);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
 }
 </style>
