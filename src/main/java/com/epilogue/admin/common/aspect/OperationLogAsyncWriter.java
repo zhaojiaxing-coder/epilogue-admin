@@ -1,10 +1,16 @@
 package com.epilogue.admin.common.aspect;
 
+import com.epilogue.admin.common.context.RequestContext;
+import com.epilogue.admin.common.core.domain.ApiResponse;
+import com.epilogue.admin.common.exception.ErrorCode;
+import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.context.auth.domain.model.User;
 import com.epilogue.admin.context.system.domain.model.OperationLog;
 import com.epilogue.admin.context.system.domain.repository.OperationLogRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -43,6 +50,11 @@ public class OperationLogAsyncWriter {
     public OperationLog buildLog(String title, String businessType, String methodName,
                                   String className, HttpServletRequest request,
                                   Object[] args, Object result, Throwable error, long costTime) {
+        boolean success = isSuccessResult(result, error);
+        Integer errorCode = resolveErrorCode(result, error);
+        String errorMessage = resolveErrorMessage(result, error);
+        String traceId = RequestContext.getTraceId();
+
         OperationLog logEntity = new OperationLog();
         logEntity.setTitle(title);
         logEntity.setBusinessType(businessType);
@@ -53,8 +65,8 @@ public class OperationLogAsyncWriter {
         logEntity.setOperatorName(getOperatorName());
         logEntity.setParams(serializeArgs(args));
         logEntity.setResult(truncate(toJson(result), 4000));
-        logEntity.setStatus(error == null ? "0" : "1");
-        logEntity.setErrorMsg(error == null ? null : truncate(error.getMessage(), 4000));
+        logEntity.setStatus(success ? "0" : "1");
+        logEntity.setErrorMsg(success ? null : buildErrorMsg(traceId, errorCode, errorMessage));
         logEntity.setCostTime(costTime);
         logEntity.setCreateTime(LocalDateTime.now());
         return logEntity;
@@ -83,6 +95,8 @@ public class OperationLogAsyncWriter {
     private String serializeArgs(Object[] args) {
         String params = Arrays.stream(args)
                 .filter(arg -> !(arg instanceof MultipartFile))
+                .filter(arg -> !(arg instanceof ServletRequest))
+                .filter(arg -> !(arg instanceof ServletResponse))
                 .map(this::toJson)
                 .collect(Collectors.joining(","));
         return truncate(params, 4000);
@@ -93,10 +107,82 @@ public class OperationLogAsyncWriter {
             return null;
         }
         try {
-            return objectMapper.writeValueAsString(value);
+            return maskSensitive(objectMapper.writeValueAsString(value));
         } catch (Exception e) {
-            return String.valueOf(value);
+            return maskSensitive(String.valueOf(value));
         }
+    }
+
+    private boolean isSuccessResult(Object result, Throwable error) {
+        if (error != null) {
+            return false;
+        }
+        if (result instanceof Map<?, ?> map) {
+            Object code = map.get(ApiResponse.CODE_TAG);
+            return code == null || String.valueOf(ErrorCode.SUCCESS.getCode()).equals(String.valueOf(code));
+        }
+        return true;
+    }
+
+    private Integer resolveErrorCode(Object result, Throwable error) {
+        if (error instanceof ServiceException serviceException) {
+            return serviceException.getCode();
+        }
+        if (result instanceof Map<?, ?> map) {
+            Object code = map.get(ApiResponse.CODE_TAG);
+            if (code instanceof Number number) {
+                return number.intValue();
+            }
+            if (code != null) {
+                try {
+                    return Integer.parseInt(String.valueOf(code));
+                } catch (NumberFormatException ignored) {
+                    return null;
+                }
+            }
+        }
+        return error == null ? null : ErrorCode.SYSTEM_ERROR.getCode();
+    }
+
+    private String resolveErrorMessage(Object result, Throwable error) {
+        if (error != null) {
+            return error.getMessage();
+        }
+        if (result instanceof Map<?, ?> map) {
+            Object message = map.get(ApiResponse.MESSAGE_TAG);
+            return message == null ? null : String.valueOf(message);
+        }
+        return null;
+    }
+
+    private String buildErrorMsg(String traceId, Integer errorCode, String errorMessage) {
+        StringBuilder builder = new StringBuilder();
+        if (traceId != null && !traceId.isBlank()) {
+            builder.append("traceId=").append(traceId);
+        }
+        if (errorCode != null) {
+            appendSeparator(builder).append("code=").append(errorCode);
+        }
+        if (errorMessage != null && !errorMessage.isBlank()) {
+            appendSeparator(builder).append("message=").append(errorMessage);
+        }
+        return truncate(builder.toString(), 4000);
+    }
+
+    private StringBuilder appendSeparator(StringBuilder builder) {
+        if (builder.length() > 0) {
+            builder.append("; ");
+        }
+        return builder;
+    }
+
+    private String maskSensitive(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value
+                .replaceAll("(?i)(\\\"?(password|oldPassword|newPassword|token|authorization)\\\"?\\s*[:=]\\s*)\\\"?[^\\\",}\\s]+\\\"?", "$1\"******\"")
+                .replaceAll("(?i)(Bearer\\s+)[A-Za-z0-9._~+/=-]+", "$1******");
     }
 
     private String truncate(String value, int maxLength) {
