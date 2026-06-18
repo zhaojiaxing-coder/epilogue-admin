@@ -8,7 +8,8 @@ import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;
 import com.epilogue.admin.modules.system.log.model.OperationLog;
 import com.epilogue.admin.modules.system.log.mapper.OperationLogMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -21,13 +22,14 @@ import java.time.LocalDateTime;
  *
  * @author epilogue
  */
-@Slf4j
 @Component
 @ConditionalOnBean(RabbitTemplate.class)
 @RequiredArgsConstructor
 public class UserLoggedInEventListener {
 
-    private final OperationLogPOMapper operationLogPOMapper;
+    private static final Logger log = LoggerFactory.getLogger(UserLoggedInEventListener.class);
+
+    private final OperationLogMapper operationLogMapper;
 
     @RabbitListener(queues = "auth.user.logged_in")
     public void handle(UserLoggedInEvent event) {
@@ -35,21 +37,21 @@ public class UserLoggedInEventListener {
                 event.getUserId(), event.getUsername(), event.getIp());
 
         try {
-            OperationLogPO logPO = new OperationLogPO();
-            logPO.setTitle(Messages.LOGIN_SUCCESS);
-            logPO.setBusinessType(BusinessType.LOGIN.name());
-            logPO.setMethod("AuthApplicationServiceImpl.login");
-            logPO.setRequestMethod("POST");
-            logPO.setRequestUri("/api/login");
-            logPO.setOperatorName(event.getUsername());
-            logPO.setOperatorIp(event.getIp());
-            logPO.setParams("{\"username\": \"" + event.getUsername() + "\"}");
-            logPO.setResult(Messages.LOGIN_SUCCESS);
-            logPO.setStatus(OperationStatus.SUCCESS);
-            logPO.setCostTime(0L);
-            logPO.setCreateTime(LocalDateTime.now());
+            OperationLog operationLog = new OperationLog();
+            operationLog.setTitle(Messages.LOGIN_SUCCESS);
+            operationLog.setBusinessType(BusinessType.LOGIN.name());
+            operationLog.setMethod("AuthServiceImpl.login");
+            operationLog.setRequestMethod("POST");
+            operationLog.setRequestUri("/api/login");
+            operationLog.setOperatorName(event.getUsername());
+            operationLog.setOperatorIp(event.getIp());
+            operationLog.setParams("{\"username\": \"" + event.getUsername() + "\"}");
+            operationLog.setResult(Messages.LOGIN_SUCCESS);
+            operationLog.setStatus(OperationStatus.SUCCESS);
+            operationLog.setCostTime(0L);
+            operationLog.setCreateTime(LocalDateTime.now());
 
-            operationLogPOMapper.insert(logPO);
+            operationLogMapper.insert(operationLog);
             log.info("登录事件已记录到操作日志: userId={}, username={}", event.getUserId(), event.getUsername());
         } catch (Exception e) {
             log.error("处理登录事件失败: userId={}", event.getUserId(), e);

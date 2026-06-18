@@ -1,6 +1,6 @@
 package com.epilogue.admin.security.context;
 
-import com.epilogue.admin.context.auth.domain.model.User;
+import com.epilogue.admin.modules.auth.model.User;
 
 /**
  * 认证用户上下文，基于 ThreadLocal 存储当前请求的登录用户信息。

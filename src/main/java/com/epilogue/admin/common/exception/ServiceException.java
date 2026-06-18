@@ -59,4 +59,8 @@ public class ServiceException extends RuntimeException {
         this.details = details;
     }
 
+    // Explicit getters
+    public int getCode() { return code; }
+    public String getMessage() { return message; }
+    public Object getDetails() { return details; }
 }

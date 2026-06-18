@@ -4,7 +4,8 @@ import com.epilogue.admin.common.context.RequestContext;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
@@ -18,9 +19,10 @@ import java.util.UUID;
  *
  * @author epilogue
  */
-@Slf4j
 @Component
 public class RequestLoggingFilter implements Filter {
+
+    private static final Logger log = LoggerFactory.getLogger(RequestLoggingFilter.class);
 
     // 排除的静态资源路径前缀
     private static final List<String> EXCLUDE_PREFIXES = List.of(

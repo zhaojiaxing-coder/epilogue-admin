@@ -39,4 +39,8 @@ public enum ErrorCode {
         this.code = code;
         this.message = message;
     }
+
+    // Explicit getters
+    public int getCode() { return code; }
+    public String getMessage() { return message; }
 }

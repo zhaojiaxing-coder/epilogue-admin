@@ -3,7 +3,8 @@ package com.epilogue.admin.common.aspect;
 import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.constant.BusinessType;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -16,10 +17,11 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.lang.reflect.Method;
 
 // 操作日志 AOP，异步记录接口调用的操作人、参数、结果、耗时与异常信息。
-@Slf4j
 @Aspect
 @Component
 public class OperationLogAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(OperationLogAspect.class);
 
     @Autowired
     private OperationLogAsyncWriter asyncWriter;
