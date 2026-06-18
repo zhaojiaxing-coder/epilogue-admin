@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
  * @author epilogue
  */
 @Configuration
-@MapperScan({"com.epilogue.admin.context.**.mapper", "com.epilogue.admin.modules.**.mapper"})
+@MapperScan("com.epilogue.admin.modules.**.mapper")
 public class MybatisPlusConfig {
 
     // MyBatis-Plus 拦截器，注册 MySQL 分页插件

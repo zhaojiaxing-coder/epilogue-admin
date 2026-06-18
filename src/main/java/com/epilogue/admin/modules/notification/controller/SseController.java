@@ -1,14 +1,14 @@
 package com.epilogue.admin.modules.notification.controller;
 
 import com.epilogue.admin.modules.notification.model.Notification;
-import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Controller
+@Component
 public class SseController {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
