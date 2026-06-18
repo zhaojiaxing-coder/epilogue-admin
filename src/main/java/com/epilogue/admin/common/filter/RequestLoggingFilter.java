@@ -1,12 +1,16 @@
 package com.epilogue.admin.common.filter;
 
+import com.epilogue.admin.common.context.RequestContext;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 请求日志过滤器，记录每个 HTTP 请求的方法、路径和耗时
@@ -32,6 +36,7 @@ public class RequestLoggingFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse resp = (HttpServletResponse) response;
         String uri = req.getRequestURI();
 
         // 跳过静态资源请求
@@ -40,13 +45,31 @@ public class RequestLoggingFilter implements Filter {
             return;
         }
 
+        String traceId = resolveTraceId(req);
+        RequestContext.set(traceId, uri);
+        MDC.put("traceId", traceId);
+        resp.setHeader(RequestContext.TRACE_ID_HEADER, traceId);
+
         long start = System.currentTimeMillis();
-        chain.doFilter(request, response);
-        long elapsed = System.currentTimeMillis() - start;
-        log.info("{} {} - {}ms", req.getMethod(), uri, elapsed);
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            long elapsed = System.currentTimeMillis() - start;
+            log.info("{} {} status={} cost={}ms", req.getMethod(), uri, resp.getStatus(), elapsed);
+            MDC.remove("traceId");
+            RequestContext.clear();
+        }
     }
 
     private boolean isExcluded(String uri) {
         return EXCLUDE_PREFIXES.stream().anyMatch(uri::startsWith);
+    }
+
+    private String resolveTraceId(HttpServletRequest request) {
+        String traceId = request.getHeader(RequestContext.TRACE_ID_HEADER);
+        if (traceId == null || traceId.isBlank()) {
+            return UUID.randomUUID().toString().replace("-", "");
+        }
+        return traceId;
     }
 }
