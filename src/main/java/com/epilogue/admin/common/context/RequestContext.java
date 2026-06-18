@@ -1,9 +1,11 @@
 package com.epilogue.admin.common.context;
 
+import com.alibaba.ttl.TransmittableThreadLocal;
+
 /**
  * 请求上下文，保存当前请求的链路标识和路径信息。
  *
- * <p>该类只保存轻量级请求元数据，供统一响应、异常处理和日志输出复用。</p>
+ * <p>使用 {@link TransmittableThreadLocal} 支持跨线程池传递，确保异步任务中 traceId 不丢失。</p>
  *
  * @author epilogue
  */
@@ -11,8 +13,8 @@ public final class RequestContext {
 
     public static final String TRACE_ID_HEADER = "X-Trace-Id";
 
-    private static final ThreadLocal<String> TRACE_ID_HOLDER = new ThreadLocal<>();
-    private static final ThreadLocal<String> PATH_HOLDER = new ThreadLocal<>();
+    private static final TransmittableThreadLocal<String> TRACE_ID_HOLDER = new TransmittableThreadLocal<>();
+    private static final TransmittableThreadLocal<String> PATH_HOLDER = new TransmittableThreadLocal<>();
 
     private RequestContext() {
     }

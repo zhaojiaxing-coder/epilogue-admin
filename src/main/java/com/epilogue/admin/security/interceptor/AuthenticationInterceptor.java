@@ -1,5 +1,6 @@
 package com.epilogue.admin.security.interceptor;
 
+import com.alibaba.ttl.TransmittableThreadLocal;
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
@@ -21,6 +22,7 @@ import java.util.Optional;
  * 认证拦截器，校验每个请求的 Bearer Token。
  * 校验通过后将用户信息存入 AuthenticationContextHolder。
  * Token 刷新仅在请求成功时执行，避免无效刷新。
+ * 使用 TransmittableThreadLocal 支持跨线程池传递 token。
  *
  * @author epilogue
  */
@@ -32,8 +34,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     private final TokenService tokenService;
     private final ObjectMapper objectMapper;
 
-    // ThreadLocal 保存当前请求的 token，供 afterCompletion 刷新使用
-    private static final ThreadLocal<String> TOKEN_HOLDER = new ThreadLocal<>();
+    // TransmittableThreadLocal 保存当前请求的 token，供 afterCompletion 刷新使用，支持跨线程池传递
+    private static final TransmittableThreadLocal<String> TOKEN_HOLDER = new TransmittableThreadLocal<>();
 
     public AuthenticationInterceptor(TokenService tokenService, ObjectMapper objectMapper) {
         this.tokenService = tokenService;
