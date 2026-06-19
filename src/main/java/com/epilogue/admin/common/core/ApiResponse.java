@@ -85,6 +85,11 @@ public class ApiResponse<T> {
         return new ApiResponse<>(errorCode.getCode(), msg, null, details);
     }
 
+    /** 操作失败（自定义状态码 + 消息 + 错误详情） */
+    public static ApiResponse<Void> error(int code, String msg, Object details) {
+        return new ApiResponse<>(code, msg, null, details);
+    }
+
     // ---------- 便捷方法 ----------
 
     public boolean isSuccess() {

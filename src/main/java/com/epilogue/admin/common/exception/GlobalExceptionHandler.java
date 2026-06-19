@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
     public ApiResponse handleServiceException(ServiceException e) {
         log.warn("业务异常: code={}, message={}", e.getCode(), e.getMessage());
         if (e.getDetails() != null) {
-            return new ApiResponse(e.getCode(), e.getMessage(), null, e.getDetails());
+            return ApiResponse.error(e.getCode(), e.getMessage(), e.getDetails());
         }
         return ApiResponse.error(e.getCode(), e.getMessage());
     }

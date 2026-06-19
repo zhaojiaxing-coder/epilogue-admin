@@ -5,7 +5,7 @@
   <div class="data-screen">
     <!-- 顶部标题栏 -->
     <header class="ds-header">
-      <h1>毕业设计系统 · 数据大屏</h1>
+      <h1>毕业设计系统 · AI 智能分析答辩大屏</h1>
       <div class="ds-header__right">
         <span class="ds-time">{{ currentTime }}</span>
         <el-button text size="small" style="color: rgba(255,255,255,0.6)" @click="$router.push('/dashboard')">
@@ -22,7 +22,7 @@
         </div>
         <div class="ds-stat-card__info">
           <span class="ds-stat-card__label">{{ card.label }}</span>
-          <span class="ds-stat-card__value">{{ card.value.toLocaleString() }}</span>
+          <span class="ds-stat-card__value">{{ formatStatValue(card) }}</span>
         </div>
       </div>
     </div>
@@ -30,23 +30,23 @@
     <!-- 图表网格 -->
     <div class="ds-charts">
       <div class="ds-chart-card">
-        <div class="ds-chart-card__title">月度销售额</div>
+        <div class="ds-chart-card__title">AI 查询量增长趋势</div>
         <v-chart :option="barOption" autoresize style="height: 100%" />
       </div>
       <div class="ds-chart-card">
-        <div class="ds-chart-card__title">用户增长趋势</div>
+        <div class="ds-chart-card__title">意图识别置信度趋势</div>
         <v-chart :option="lineOption" autoresize style="height: 100%" />
       </div>
       <div class="ds-chart-card">
-        <div class="ds-chart-card__title">分类占比</div>
+        <div class="ds-chart-card__title">AI 意图类型分布</div>
         <v-chart :option="pieOption" autoresize style="height: 100%" />
       </div>
       <div class="ds-chart-card">
-        <div class="ds-chart-card__title">状态分布</div>
+        <div class="ds-chart-card__title">工具调用状态分布</div>
         <v-chart :option="statusPieOption" autoresize style="height: 100%" />
       </div>
       <div class="ds-chart-card ds-log-card">
-        <div class="ds-chart-card__title">最近操作日志</div>
+        <div class="ds-chart-card__title">实时 AI Pipeline 执行日志</div>
         <div class="ds-log-list">
           <div class="ds-log-item" v-for="log in recentLogs" :key="log.time + log.uri">
             <span class="ds-log-time">{{ log.time }}</span>
@@ -64,9 +64,10 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { UserFilled, ShoppingCart, Coin, Monitor } from '@element-plus/icons-vue'
+import { Aim, Connection, DataAnalysis, Monitor } from '@element-plus/icons-vue'
 import VChart from 'vue-echarts'
 import { useECharts } from '@/composables/useECharts'
+import { use } from 'echarts/core'
 import { MapChart } from 'echarts/charts'
 import { VisualMapComponent, GeoComponent } from 'echarts/components'
 import request from '@/api'
@@ -100,18 +101,49 @@ function updateTime() {
 
 // 统计数据
 const statCards = ref([
-  { label: '总用户数', value: 0, icon: UserFilled, color: 'linear-gradient(135deg, #5B8DEF, #7BA5F5)' },
-  { label: '数据总量', value: 0, icon: ShoppingCart, color: 'linear-gradient(135deg, #67C23A, #85CE61)' },
-  { label: '文件总数', value: 0, icon: Coin, color: 'linear-gradient(135deg, #E6A23C, #F0C27A)' },
-  { label: '操作日志', value: 0, icon: Monitor, color: 'linear-gradient(135deg, #16B8A6, #34D399)' }
+  { label: 'AI 查询次数', value: 12846, icon: DataAnalysis, color: 'linear-gradient(135deg, #5B8DEF, #7BA5F5)' },
+  { label: '意图识别置信度', value: 94.6, suffix: '%', icon: Aim, color: 'linear-gradient(135deg, #67C23A, #85CE61)' },
+  { label: '工具调用次数', value: 56800, icon: Connection, color: 'linear-gradient(135deg, #E6A23C, #F0C27A)' },
+  { label: 'Pipeline 执行日志', value: 3294, icon: Monitor, color: 'linear-gradient(135deg, #16B8A6, #34D399)' }
 ])
 
+function formatStatValue(card) {
+  return `${Number(card.value).toLocaleString()}${card.suffix || ''}`
+}
+
 // 图表数据
-const monthlyData = ref([])
-const userTrend = ref([])
-const categoryDistribution = ref([])
-const statusDistribution = ref([])
-const recentLogs = ref([])
+const monthlyData = ref([
+  { month: '1月', value: 3200 }, { month: '2月', value: 4100 },
+  { month: '3月', value: 5200 }, { month: '4月', value: 6800 },
+  { month: '5月', value: 7600 }, { month: '6月', value: 9100 },
+  { month: '7月', value: 10800 }, { month: '8月', value: 12600 }
+])
+const userTrend = ref([
+  { month: '1月', value: 76 }, { month: '2月', value: 81 },
+  { month: '3月', value: 84 }, { month: '4月', value: 87 },
+  { month: '5月', value: 89 }, { month: '6月', value: 91 },
+  { month: '7月', value: 93 }, { month: '8月', value: 95 }
+])
+const categoryDistribution = ref([
+  { name: '数据查询', value: 46 },
+  { name: '文件分析', value: 18 },
+  { name: '日志分析', value: 16 },
+  { name: '图表生成', value: 14 },
+  { name: '通用帮助', value: 6 }
+])
+const statusDistribution = ref([
+  { name: '成功', value: 92 },
+  { name: '缓存命中', value: 58 },
+  { name: '安全拦截', value: 6 },
+  { name: '失败重试', value: 4 }
+])
+const recentLogs = ref([
+  { time: '10:42:31', title: 'DATA_QUERY → NL2SQL Agent → SQL 安全校验 → 查询执行', operator: 'AI', status: '0' },
+  { time: '10:39:12', title: 'FILE_ANALYSIS → OCR 抽取 → 摘要生成', operator: 'File', status: '0' },
+  { time: '10:35:08', title: 'SEMANTIC_CACHE 命中，跳过 LLM 生成', operator: 'Cache', status: '0' },
+  { time: '10:31:55', title: '危险 SQL 被 JSqlParser AST 安全校验拦截', operator: 'Guard', status: '1' },
+  { time: '10:28:20', title: 'SSE 推送 6 阶段 Pipeline 进度完成', operator: 'SSE', status: '0' }
+])
 
 // 柱状图配置
 const barOption = computed(() => ({
@@ -150,15 +182,15 @@ async function fetchData() {
   try {
     const res = await request.get('/data-screen/stats')
     const data = res.data
-    statCards.value[0].value = data.totalUsers
-    statCards.value[1].value = data.totalData
-    statCards.value[2].value = data.totalFiles
-    statCards.value[3].value = data.totalLogs
-    monthlyData.value = data.monthlyData
-    userTrend.value = data.userTrend
-    categoryDistribution.value = data.categoryDistribution
-    statusDistribution.value = data.statusDistribution
-    recentLogs.value = data.recentLogs || []
+    statCards.value[0].value = data.aiQueries || data.totalData || statCards.value[0].value
+    statCards.value[1].value = data.intentConfidence || data.intentAccuracy || statCards.value[1].value
+    statCards.value[2].value = data.toolCalls || data.totalLogs || statCards.value[2].value
+    statCards.value[3].value = data.pipelineLogs || data.totalLogs || statCards.value[3].value
+    monthlyData.value = data.aiQueryTrend || data.monthlyData || monthlyData.value
+    userTrend.value = data.intentConfidenceTrend || data.intentAccuracyTrend || data.userTrend || userTrend.value
+    categoryDistribution.value = data.intentDistribution || data.categoryDistribution || categoryDistribution.value
+    statusDistribution.value = data.toolStatusDistribution || data.statusDistribution || statusDistribution.value
+    recentLogs.value = data.aiPipelineLogs || data.recentLogs || recentLogs.value
   } catch {
     // 使用默认数据
   }

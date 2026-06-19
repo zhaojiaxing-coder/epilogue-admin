@@ -121,8 +121,11 @@ public class OperationLogAsyncWriter {
         if (error != null) {
             return false;
         }
+        if (result instanceof ApiResponse<?> response) {
+            return response.isSuccess();
+        }
         if (result instanceof Map<?, ?> map) {
-            Object code = map.get(ApiResponse.CODE_TAG);
+            Object code = map.get("code");
             return code == null || String.valueOf(ErrorCode.SUCCESS.getCode()).equals(String.valueOf(code));
         }
         return true;
@@ -132,8 +135,11 @@ public class OperationLogAsyncWriter {
         if (error instanceof ServiceException serviceException) {
             return serviceException.getCode();
         }
+        if (result instanceof ApiResponse<?> response) {
+            return response.getCode();
+        }
         if (result instanceof Map<?, ?> map) {
-            Object code = map.get(ApiResponse.CODE_TAG);
+            Object code = map.get("code");
             if (code instanceof Number number) {
                 return number.intValue();
             }
@@ -152,8 +158,11 @@ public class OperationLogAsyncWriter {
         if (error != null) {
             return error.getMessage();
         }
+        if (result instanceof ApiResponse<?> response) {
+            return response.getMessage();
+        }
         if (result instanceof Map<?, ?> map) {
-            Object message = map.get(ApiResponse.MESSAGE_TAG);
+            Object message = map.get("message");
             return message == null ? null : String.valueOf(message);
         }
         return null;

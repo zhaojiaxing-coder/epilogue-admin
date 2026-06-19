@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.content.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.modules.ai.infrastructure.metrics.AiMetricsService;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.system.log.mapper.OperationLogMapper;
@@ -34,15 +35,18 @@ public class DataScreenServiceImpl implements DataScreenService {
     private final TableDataMapper tableDataMapper;
     private final FileMapper fileMapper;
     private final OperationLogMapper operationLogMapper;
+    private final AiMetricsService aiMetricsService;
 
     public DataScreenServiceImpl(UserMapper userMapper,
                                  TableDataMapper tableDataMapper,
                                  FileMapper fileMapper,
-                                 OperationLogMapper operationLogMapper) {
+                                 OperationLogMapper operationLogMapper,
+                                 AiMetricsService aiMetricsService) {
         this.userMapper = userMapper;
         this.tableDataMapper = tableDataMapper;
         this.fileMapper = fileMapper;
         this.operationLogMapper = operationLogMapper;
+        this.aiMetricsService = aiMetricsService;
     }
 
     @Override
@@ -62,6 +66,7 @@ public class DataScreenServiceImpl implements DataScreenService {
         result.put("categoryDistribution", getCategoryDistribution());
         result.put("statusDistribution", getStatusDistribution());
         result.put("recentLogs", getRecentLogs());
+        result.putAll(aiMetricsService.snapshot());
         return result;
     }
 

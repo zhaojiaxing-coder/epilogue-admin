@@ -31,8 +31,8 @@
             <span class="live-pulse"></span>
             <span class="live-text">LIVE DATA</span>
           </div>
-          <h1>系统运行监控台</h1>
-          <p>实时追踪核心指标与用户行为数据</p>
+          <h1>AI 智能分析控制中心</h1>
+          <p>实时追踪自然语言查询、意图识别、工具调用与缓存命中效果</p>
         </div>
         <div class="hero-gauges">
           <div class="gauge-item">
@@ -46,7 +46,7 @@
             </svg>
             <div class="gauge-label">
               <strong>{{ systemHealth }}%</strong>
-              <span>系统健康</span>
+              <span>AI 服务健康</span>
             </div>
           </div>
           <div class="gauge-item">
@@ -60,7 +60,7 @@
             </svg>
             <div class="gauge-label">
               <strong>{{ apiUptime }}%</strong>
-              <span>API 可用</span>
+              <span>SSE 可用</span>
             </div>
           </div>
         </div>
@@ -114,7 +114,7 @@
           <div class="chart-card chart-card--bar">
             <div class="chart-card__header">
               <div class="chart-header-left">
-                <span class="chart-card__title">月度访问量</span>
+                <span class="chart-card__title">AI 查询调用趋势</span>
                 <span class="chart-card__live">
                   <span class="live-dot"></span>
                   实时
@@ -143,13 +143,13 @@
           <div class="chart-card chart-card--line">
             <div class="chart-card__header">
               <div class="chart-header-left">
-                <span class="chart-card__title">用户增长趋势</span>
+                <span class="chart-card__title">意图识别准确率趋势</span>
                 <span class="chart-card__live">
                   <span class="live-dot"></span>
                   实时
                 </span>
               </div>
-              <span class="chart-card__sub">单位：人</span>
+              <span class="chart-card__sub">单位：%</span>
             </div>
             <div class="line-chart">
               <svg viewBox="0 0 400 160" class="line-svg">
@@ -202,7 +202,7 @@
           <div class="chart-card activity-card">
             <div class="chart-card__header">
               <div class="chart-header-left">
-                <span class="chart-card__title">最近活动</span>
+                <span class="chart-card__title">AI 执行链路动态</span>
                 <span class="chart-card__live">
                   <span class="live-dot"></span>
                   实时
@@ -234,27 +234,27 @@
         </div>
       </div>
 
-      <!-- 最新数据表格 -->
+      <!-- 最新 AI 调用记录 -->
       <div class="table-container">
         <div class="toolbar">
-          <span class="toolbar__title">最新数据</span>
+          <span class="toolbar__title">最新 AI 调用记录</span>
           <el-button type="primary" size="small" round>查看更多</el-button>
         </div>
         <el-table :data="recentData" stripe style="width: 100%">
           <el-table-column type="index" label="#" width="60" align="center" />
-          <el-table-column prop="name" label="名称" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="category" label="分类" width="120">
+          <el-table-column prop="name" label="用户问题" min-width="220" show-overflow-tooltip />
+          <el-table-column prop="category" label="识别意图" width="140">
             <template #default="{ row }">
               <el-tag :type="row.tagType" size="small" effect="plain">{{ row.category }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="amount" label="金额" width="120" sortable />
+          <el-table-column prop="amount" label="工具链" min-width="170" show-overflow-tooltip />
           <el-table-column prop="status" label="状态" width="100">
             <template #default="{ row }">
               <el-tag :type="row.statusType" size="small" effect="plain">{{ row.status }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="date" label="日期" width="140" />
+          <el-table-column prop="date" label="耗时" width="120" />
         </el-table>
       </div>
     </template>
@@ -272,29 +272,29 @@ import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 const loading = ref(true)
 
 // ---------- 实时仪表盘 ----------
-const systemHealth = ref(92)
-const apiUptime = ref(99.8)
+const systemHealth = ref(96)
+const apiUptime = ref(99.6)
 
 // ---------- 统计卡片数据（含 sparkline） ----------
 const statCards = reactive([
   {
-    label: '总用户数', value: 12846, trend: 12.5, displayValue: 0,
-    icon: 'UserFilled', gradient: ['#5B8DEF', '#7BA5F5'],
+    label: 'AI 查询次数', value: 12846, trend: 18.5, displayValue: 0,
+    icon: 'Search', gradient: ['#5B8DEF', '#7BA5F5'],
     sparkline: [40, 55, 45, 70, 60, 85, 75, 90]
   },
   {
-    label: '订单总量', value: 8234, trend: 8.2, displayValue: 0,
-    icon: 'ShoppingCart', gradient: ['#67C23A', '#85CE61'],
+    label: '意图识别准确率', value: 94.6, trend: 6.2, displayValue: 0,
+    icon: 'Aim', gradient: ['#67C23A', '#85CE61'],
     sparkline: [30, 45, 60, 50, 80, 65, 90, 75]
   },
   {
-    label: '销售额', value: 568000, trend: -3.1, displayValue: 0,
-    icon: 'Coin', gradient: ['#E6A23C', '#F0C27A'],
-    sparkline: [60, 50, 70, 55, 45, 65, 50, 40]
+    label: '工具调用次数', value: 56800, trend: 21.7, displayValue: 0,
+    icon: 'Connection', gradient: ['#E6A23C', '#F0C27A'],
+    sparkline: [42, 52, 64, 58, 72, 80, 86, 92]
   },
   {
-    label: '转化率', value: 24.6, trend: 15.8, displayValue: 0,
-    icon: 'TrendCharts', gradient: ['#F56C6C', '#F89898'],
+    label: '缓存命中率', value: 72.8, trend: 15.8, displayValue: 0,
+    icon: 'DataAnalysis', gradient: ['#F56C6C', '#F89898'],
     sparkline: [20, 35, 30, 55, 45, 70, 85, 95]
   }
 ])
@@ -302,6 +302,9 @@ const statCards = reactive([
 const numberPopped = ref([false, false, false, false])
 
 function formatNumber(num) {
+  if (!Number.isInteger(num)) {
+    return num.toFixed(1) + '%'
+  }
   if (num >= 10000) {
     return (num / 10000).toFixed(1) + 'w'
   }
@@ -323,7 +326,7 @@ function animateNumber(card, duration = 1200) {
     const elapsed = currentTime - startTime
     const progress = Math.min(elapsed / duration, 1)
     const eased = easeOutCubic(progress)
-    card.displayValue = Math.round(target * eased)
+    card.displayValue = Number.isInteger(target) ? Math.round(target * eased) : Number((target * eased).toFixed(1))
 
     if (progress < 1) {
       animFrameIds.push(requestAnimationFrame(step))
@@ -337,16 +340,16 @@ function animateNumber(card, duration = 1200) {
 
 // ---------- 柱状图数据 ----------
 const barData = [
-  { month: '1月', value: 3200 }, { month: '2月', value: 2800 },
-  { month: '3月', value: 4500 }, { month: '4月', value: 3800 },
-  { month: '5月', value: 5200 }, { month: '6月', value: 6100 },
-  { month: '7月', value: 5800 }, { month: '8月', value: 7200 }
+  { month: '1月', value: 3200 }, { month: '2月', value: 4100 },
+  { month: '3月', value: 5200 }, { month: '4月', value: 6800 },
+  { month: '5月', value: 7600 }, { month: '6月', value: 9100 },
+  { month: '7月', value: 10800 }, { month: '8月', value: 12600 }
 ]
 const maxBarValue = Math.max(...barData.map(b => b.value))
 
 // ---------- 折线图数据 ----------
 const lineMonths = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月']
-const lineValues = [120, 280, 450, 620, 890, 1100, 1450, 1680]
+const lineValues = [76, 81, 84, 87, 89, 91, 93, 95]
 const maxLine = Math.max(...lineValues)
 const W = 400, H = 160, PAD = 20
 
@@ -370,20 +373,20 @@ const areaPoints = computed(() => {
 
 // ---------- 最近活动 ----------
 const activities = [
-  { id: 1, content: '新增了项目「智能数据分析平台」', user: '管理员', time: '10 分钟前', type: 'primary' },
-  { id: 2, content: '更新了用户权限配置', user: '系统', time: '30 分钟前', type: 'success' },
-  { id: 3, content: '完成了月度数据报表导出', user: '张三', time: '1 小时前', type: 'warning' },
-  { id: 4, content: '审核通过了项目「在线教育系统」', user: '李四', time: '2 小时前', type: 'success' },
-  { id: 5, content: '系统自动备份数据库完成', user: '系统', time: '3 小时前', type: 'info' }
+  { id: 1, content: '识别 DATA_QUERY 意图并路由到 NL2SQL Agent', user: 'Intent', time: '10 分钟前', type: 'primary' },
+  { id: 2, content: '完成 SQL 安全校验与只读查询执行', user: 'Tool', time: '18 分钟前', type: 'success' },
+  { id: 3, content: '语义缓存命中，跳过 LLM 生成阶段', user: 'Cache', time: '30 分钟前', type: 'warning' },
+  { id: 4, content: '文件分析 Pipeline 生成 OCR 摘要', user: 'File Agent', time: '1 小时前', type: 'success' },
+  { id: 5, content: 'SSE 推送查询进度并完成图表渲染', user: 'Stream', time: '2 小时前', type: 'info' }
 ]
 
 // ---------- 最新数据表格 ----------
 const recentData = [
-  { name: '项目 Alpha', category: '科技', amount: '¥12,500', status: '已完成', tagType: '', statusType: 'success', date: '2024-06-01' },
-  { name: '项目 Beta', category: '教育', amount: '¥8,200', status: '进行中', tagType: 'warning', statusType: '', date: '2024-06-03' },
-  { name: '项目 Gamma', category: '金融', amount: '¥23,100', status: '待审核', tagType: 'danger', statusType: 'warning', date: '2024-06-05' },
-  { name: '项目 Delta', category: '医疗', amount: '¥15,800', status: '已完成', tagType: '', statusType: 'success', date: '2024-06-08' },
-  { name: '项目 Epsilon', category: '零售', amount: '¥6,400', status: '已取消', tagType: 'info', statusType: 'info', date: '2024-06-10' }
+  { name: '统计本月各角色用户数量', category: 'DATA_QUERY', amount: 'intent → sql → validate → query', status: '已完成', tagType: '', statusType: 'success', date: '842ms' },
+  { name: '分析最近登录失败日志', category: 'LOG_ANALYSIS', amount: 'intent → log_search → insight', status: '已完成', tagType: 'warning', statusType: 'success', date: '1260ms' },
+  { name: '上传 PDF 并提取摘要', category: 'FILE_ANALYSIS', amount: 'detect → extract → summarize', status: '进行中', tagType: 'success', statusType: 'warning', date: '2100ms' },
+  { name: '生成用户增长折线图', category: 'CHART_GENERATION', amount: 'query → chart → render', status: '已完成', tagType: 'danger', statusType: 'success', date: '980ms' },
+  { name: '如何使用 AI 查询功能', category: 'GENERAL_HELP', amount: 'intent → help_template', status: '缓存命中', tagType: 'info', statusType: 'info', date: '86ms' }
 ]
 
 // ---------- 生命周期 ----------
