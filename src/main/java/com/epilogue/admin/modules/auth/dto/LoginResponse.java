@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.auth.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -14,6 +15,7 @@ import java.io.Serializable;
 @Builder
 public class LoginResponse implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     // 登录 Token
@@ -27,6 +29,7 @@ public class LoginResponse implements Serializable {
     @Builder
     public static class UserInfo implements Serializable {
 
+        @Serial
         private static final long serialVersionUID = 1L;
 
         // 用户 ID

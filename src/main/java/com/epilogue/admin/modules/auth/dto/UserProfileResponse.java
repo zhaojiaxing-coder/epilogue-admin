@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.auth.dto;
 import com.epilogue.admin.modules.auth.model.User;
 import lombok.Getter;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -13,6 +14,7 @@ import java.io.Serializable;
 @Getter
 public class UserProfileResponse implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final Long id;

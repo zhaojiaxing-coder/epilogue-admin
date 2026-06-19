@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.ai.model;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -14,6 +15,7 @@ import java.io.Serializable;
 @Setter
 public class AiFileAnalysisResult implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private String fileName;

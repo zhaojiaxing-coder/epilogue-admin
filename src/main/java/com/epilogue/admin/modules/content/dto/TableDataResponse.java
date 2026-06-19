@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.content.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -14,6 +15,7 @@ import java.io.Serializable;
 @Builder
 public class TableDataResponse implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     // 主键 ID

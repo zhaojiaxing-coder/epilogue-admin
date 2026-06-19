@@ -5,6 +5,7 @@ import com.epilogue.admin.common.core.HttpStatus;
 import com.epilogue.admin.common.exception.ErrorCode;
 import lombok.Getter;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -21,6 +22,7 @@ import java.time.LocalDateTime;
 @Getter
 public class ApiResponse<T> implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final int code;

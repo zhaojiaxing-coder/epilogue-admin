@@ -2,6 +2,7 @@ package com.epilogue.admin.modules.auth.model;
 
 import lombok.Getter;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -13,6 +14,7 @@ import java.util.Objects;
 @Getter
 public class Token implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final String value;

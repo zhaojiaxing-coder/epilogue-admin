@@ -7,6 +7,7 @@ import com.epilogue.admin.modules.ai.query.IntentResult;
 import com.epilogue.admin.modules.ai.query.AgentPlan;
 import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.Map;
 @Setter
 public class AiQueryResult implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private String question;

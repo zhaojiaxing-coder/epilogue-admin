@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.io.Serial;
+
 /**
  * 操作日志查询参数
  */
@@ -15,6 +17,7 @@ import lombok.EqualsAndHashCode;
 @Schema(description = "操作日志查询参数")
 public class OperationLogQuery extends CommonPageQuery {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "业务类型", example = "LOGIN")

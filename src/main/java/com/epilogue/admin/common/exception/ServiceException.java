@@ -2,6 +2,8 @@ package com.epilogue.admin.common.exception;
 
 import lombok.Getter;
 
+import java.io.Serial;
+
 /**
  * 业务异常，由 Service 层抛出，GlobalExceptionHandler 统一捕获处理
  *
@@ -10,6 +12,7 @@ import lombok.Getter;
 @Getter
 public class ServiceException extends RuntimeException {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     // 错误码

@@ -2,6 +2,7 @@ package com.epilogue.admin.modules.ai.query;
 
 import lombok.Getter;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -12,6 +13,7 @@ import java.io.Serializable;
 @Getter
 public class IntentResult implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final String intentType;

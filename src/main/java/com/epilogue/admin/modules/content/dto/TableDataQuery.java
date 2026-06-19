@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -18,6 +19,7 @@ import java.io.Serializable;
 @Schema(description = "业务数据列表查询参数")
 public class TableDataQuery implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     // 当前页码
