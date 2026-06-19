@@ -2,9 +2,9 @@ package com.epilogue.admin.modules.notification.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.epilogue.admin.modules.notification.controller.SseController;
 import com.epilogue.admin.modules.notification.mapper.NotificationMapper;
 import com.epilogue.admin.modules.notification.model.Notification;
+import com.epilogue.admin.modules.notification.service.NotificationSseService;
 import com.epilogue.admin.modules.notification.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,11 +15,11 @@ import java.util.List;
 public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationMapper notificationMapper;
-    private final SseController sseController;
+    private final NotificationSseService notificationSseService;
 
-    public NotificationServiceImpl(NotificationMapper notificationMapper, SseController sseController) {
+    public NotificationServiceImpl(NotificationMapper notificationMapper, NotificationSseService notificationSseService) {
         this.notificationMapper = notificationMapper;
-        this.sseController = sseController;
+        this.notificationSseService = notificationSseService;
     }
 
     @Override
@@ -64,6 +64,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void createAndPush(Notification notification) {
         notificationMapper.insert(notification);
-        sseController.push(notification);
+        notificationSseService.push(notification);
     }
 }

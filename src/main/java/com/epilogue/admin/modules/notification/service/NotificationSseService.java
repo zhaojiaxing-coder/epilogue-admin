@@ -1,19 +1,28 @@
-package com.epilogue.admin.modules.notification.controller;
+package com.epilogue.admin.modules.notification.service;
 
 import com.epilogue.admin.modules.notification.model.Notification;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
-public class SseController {
+/**
+ * 通知 SSE 连接管理服务。
+ * <p>该类不直接暴露 HTTP 接口，只负责维护用户到 SseEmitter 的连接映射和消息推送。</p>
+ *
+ * @author epilogue
+ */
+@Service
+public class NotificationSseService {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
     public SseEmitter subscribe(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("SSE 订阅缺少用户上下文");
+        }
         SseEmitter emitter = new SseEmitter(0L);
         emitters.put(userId, emitter);
 
@@ -21,7 +30,6 @@ public class SseController {
         emitter.onTimeout(() -> emitters.remove(userId));
         emitter.onError(e -> emitters.remove(userId));
 
-        // 发送连接成功事件
         try {
             emitter.send(SseEmitter.event().name("connected").data("OK"));
         } catch (IOException e) {
@@ -33,15 +41,17 @@ public class SseController {
 
     public void push(Notification notification) {
         Long targetUser = notification.getTargetUser();
-        if (targetUser != null) {
-            SseEmitter emitter = emitters.get(targetUser);
-            if (emitter != null) {
-                try {
-                    emitter.send(SseEmitter.event().name("notification").data(notification));
-                } catch (IOException e) {
-                    emitters.remove(targetUser);
-                }
-            }
+        if (targetUser == null) {
+            return;
+        }
+        SseEmitter emitter = emitters.get(targetUser);
+        if (emitter == null) {
+            return;
+        }
+        try {
+            emitter.send(SseEmitter.event().name("notification").data(notification));
+        } catch (IOException e) {
+            emitters.remove(targetUser);
         }
     }
 }

@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.notification.controller;
 import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.modules.notification.model.Notification;
+import com.epilogue.admin.modules.notification.service.NotificationSseService;
 import com.epilogue.admin.modules.notification.service.NotificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,18 +19,18 @@ import java.util.Map;
 public class NotificationController {
 
     private final NotificationService notificationService;
-    private final SseController sseController;
+    private final NotificationSseService notificationSseService;
 
-    public NotificationController(NotificationService notificationService, SseController sseController) {
+    public NotificationController(NotificationService notificationService, NotificationSseService notificationSseService) {
         this.notificationService = notificationService;
-        this.sseController = sseController;
+        this.notificationSseService = notificationSseService;
     }
 
     @Operation(summary = "SSE 订阅通知")
     @GetMapping("/subscribe")
     public SseEmitter subscribe() {
         Long userId = SecurityUtils.getUserId();
-        return sseController.subscribe(userId);
+        return notificationSseService.subscribe(userId);
     }
 
     @Operation(summary = "获取通知列表")
