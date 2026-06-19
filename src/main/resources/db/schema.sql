@@ -212,8 +212,21 @@ CREATE TABLE ai_query_history (
     query_result  TEXT        DEFAULT NULL COMMENT '查询结果JSON',
     chart_type   VARCHAR(30)  DEFAULT NULL COMMENT '图表类型',
     cache_level  VARCHAR(20)  DEFAULT NULL COMMENT '缓存层级',
+    intent_type  VARCHAR(50)  DEFAULT NULL COMMENT 'AI识别意图类型',
+    agent_plan_json TEXT      DEFAULT NULL COMMENT 'Agent编排计划JSON',
+    tool_calls_json TEXT      DEFAULT NULL COMMENT '工具调用轨迹JSON',
+    summary      TEXT         DEFAULT NULL COMMENT 'AI结果摘要',
+    insights_json TEXT        DEFAULT NULL COMMENT 'AI洞察JSON',
+    suggestions_json TEXT     DEFAULT NULL COMMENT 'AI推荐追问JSON',
+    confidence   DECIMAL(5,4) DEFAULT NULL COMMENT 'AI置信度',
+    row_count    INT          DEFAULT 0 COMMENT '原始结果行数',
+    duration_ms  BIGINT       DEFAULT NULL COMMENT '执行耗时毫秒',
+    status       VARCHAR(20)  DEFAULT 'SUCCESS' COMMENT '执行状态：SUCCESS/FAILURE',
+    error_message TEXT        DEFAULT NULL COMMENT '失败原因',
     create_time  DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     INDEX idx_ai_query_user (user_id),
+    INDEX idx_ai_query_status (status),
+    INDEX idx_ai_query_intent (intent_type),
     INDEX idx_ai_query_time (create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI查询历史表';
 
@@ -235,6 +248,30 @@ CREATE TABLE ai_query_history (
 --     updated_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP
 -- );
 -- CREATE INDEX idx_ai_embedding_vector ON ai_query_embedding USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+
+-- =============================================
+-- AI 文件分析历史表
+-- =============================================
+DROP TABLE IF EXISTS ai_file_analysis_history;
+CREATE TABLE ai_file_analysis_history (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '文件分析历史ID',
+    user_id       BIGINT       DEFAULT NULL COMMENT '用户ID',
+    file_name     VARCHAR(255) DEFAULT NULL COMMENT '文件名',
+    file_type     VARCHAR(100) DEFAULT NULL COMMENT '文件MIME类型',
+    file_size     BIGINT       DEFAULT 0 COMMENT '文件大小字节',
+    file_hash     VARCHAR(64)  DEFAULT NULL COMMENT '文件SHA-256摘要',
+    ocr_text      MEDIUMTEXT   DEFAULT NULL COMMENT 'OCR识别文本',
+    description   MEDIUMTEXT   DEFAULT NULL COMMENT '内容描述',
+    summary       TEXT         DEFAULT NULL COMMENT '摘要',
+    duration_ms   BIGINT       DEFAULT NULL COMMENT '分析耗时毫秒',
+    status        VARCHAR(20)  DEFAULT 'SUCCESS' COMMENT '执行状态：SUCCESS/FAILURE',
+    error_message TEXT         DEFAULT NULL COMMENT '失败原因',
+    create_time   DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_ai_file_user (user_id),
+    INDEX idx_ai_file_hash (file_hash),
+    INDEX idx_ai_file_status (status),
+    INDEX idx_ai_file_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI文件分析历史表';
 
 -- =============================================
 -- 通知表

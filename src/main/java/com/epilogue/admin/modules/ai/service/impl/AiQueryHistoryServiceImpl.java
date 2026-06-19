@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.modules.ai.infrastructure.metrics.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiQueryHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiQueryHistory;
 import com.epilogue.admin.modules.ai.service.AiQueryHistoryService;
@@ -16,6 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * AI 查询历史服务实现
@@ -29,6 +31,7 @@ public class AiQueryHistoryServiceImpl implements AiQueryHistoryService {
     private static final Logger log = LoggerFactory.getLogger(AiQueryHistoryServiceImpl.class);
 
     private final AiQueryHistoryMapper historyMapper;
+    private final AiMetricsService metricsService;
 
     @Value("${ai.history.retention-days:30}")
     private int retentionDays;
@@ -36,10 +39,12 @@ public class AiQueryHistoryServiceImpl implements AiQueryHistoryService {
     @Override
     public TableDataInfo listPage(CommonPageQuery query) {
         Long userId = SecurityUtils.getUserId();
-        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
-        if (userId != null) {
-            wrapper.eq(AiQueryHistory::getUserId, userId);
+        if (userId == null) {
+            log.warn("AI 查询历史列表访问缺少用户上下文，返回空结果");
+            return new TableDataInfo(0, List.of());
         }
+        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AiQueryHistory::getUserId, userId);
         wrapper.orderByDesc(AiQueryHistory::getCreateTime);
 
         Page<AiQueryHistory> result = historyMapper.selectPage(
@@ -49,16 +54,31 @@ public class AiQueryHistoryServiceImpl implements AiQueryHistoryService {
 
     @Override
     public void delete(Long id) {
-        historyMapper.deleteById(id);
+        Long userId = SecurityUtils.getUserId();
+        if (userId == null) {
+            metricsService.recordHistoryAccessDenied(id);
+            log.warn("AI 查询历史删除缺少用户上下文: id={}", id);
+            return;
+        }
+        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AiQueryHistory::getId, id);
+        wrapper.eq(AiQueryHistory::getUserId, userId);
+        long deleted = historyMapper.delete(wrapper);
+        if (deleted == 0) {
+            metricsService.recordHistoryAccessDenied(id);
+            log.warn("AI 查询历史删除被拒绝或记录不存在: id={}, userId={}", id, userId);
+        }
     }
 
     @Override
     public void clear() {
         Long userId = SecurityUtils.getUserId();
-        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
-        if (userId != null) {
-            wrapper.eq(AiQueryHistory::getUserId, userId);
+        if (userId == null) {
+            log.warn("AI 查询历史清空缺少用户上下文，已拒绝执行");
+            return;
         }
+        LambdaQueryWrapper<AiQueryHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AiQueryHistory::getUserId, userId);
         historyMapper.delete(wrapper);
     }
 
