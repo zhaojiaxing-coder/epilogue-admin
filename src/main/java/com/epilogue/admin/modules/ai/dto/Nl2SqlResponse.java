@@ -1,8 +1,8 @@
 package com.epilogue.admin.modules.ai.dto;
 
-import com.epilogue.admin.modules.ai.infrastructure.agent.AgentPlan;
-import com.epilogue.admin.modules.ai.infrastructure.intent.IntentResult;
-import com.epilogue.admin.modules.ai.infrastructure.tool.ToolCallTrace;
+import com.epilogue.admin.modules.ai.agent.AgentPlan;
+import com.epilogue.admin.modules.ai.intent.IntentResult;
+import com.epilogue.admin.modules.ai.tool.ToolCallTrace;
 import lombok.Builder;
 import lombok.Data;
 

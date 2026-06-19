@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.ai.service.impl;
 
-import com.epilogue.admin.modules.ai.infrastructure.client.QwenVLClient;
-import com.epilogue.admin.modules.ai.infrastructure.metrics.AiMetricsService;
+import com.epilogue.admin.modules.ai.client.QwenVLClient;
+import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisHistory;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisResult;

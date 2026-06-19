@@ -3,9 +3,9 @@ package com.epilogue.admin.modules.ai.model;
 import lombok.Getter;
 import lombok.Setter;
 
-import com.epilogue.admin.modules.ai.infrastructure.intent.IntentResult;
-import com.epilogue.admin.modules.ai.infrastructure.agent.AgentPlan;
-import com.epilogue.admin.modules.ai.infrastructure.tool.ToolCallTrace;
+import com.epilogue.admin.modules.ai.intent.IntentResult;
+import com.epilogue.admin.modules.ai.agent.AgentPlan;
+import com.epilogue.admin.modules.ai.tool.ToolCallTrace;
 
 import java.io.Serializable;
 import java.util.ArrayList;

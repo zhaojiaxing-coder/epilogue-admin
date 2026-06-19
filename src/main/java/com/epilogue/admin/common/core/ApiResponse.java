@@ -3,6 +3,7 @@ package com.epilogue.admin.common.core;
 import com.epilogue.admin.common.context.RequestContext;
 import com.epilogue.admin.common.enums.HttpStatus;
 import com.epilogue.admin.common.exception.ErrorCode;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
  * @param <T> data 字段的类型
  * @author epilogue
  */
+@Getter
 public class ApiResponse<T> {
 
     private static final long serialVersionUID = 1L;
@@ -96,33 +98,4 @@ public class ApiResponse<T> {
         return code == HttpStatus.SUCCESS;
     }
 
-    // ---------- Getters ----------
-
-    public int getCode() {
-        return code;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public String getTraceId() {
-        return traceId;
-    }
-
-    public String getTimestamp() {
-        return timestamp;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public Object getDetails() {
-        return details;
-    }
 }

@@ -5,7 +5,6 @@ import com.epilogue.admin.common.annotation.OperationLog;
 import com.epilogue.admin.common.constant.BusinessType;
 import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
-import com.epilogue.admin.common.core.BaseController;
 import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
@@ -33,7 +32,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/table")
 @Validated
-public class TableDataController extends BaseController {
+public class TableDataController {
 
     @Autowired
     private TableDataService tableDataService;

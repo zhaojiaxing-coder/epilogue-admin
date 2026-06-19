@@ -1,0 +1,334 @@
+package com.epilogue.admin.modules.ai.metrics;
+
+import com.epilogue.admin.modules.ai.tool.ToolCallTrace;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.DoubleAdder;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * AI 模块可观测性指标服务 — 基于 Micrometer
+ *
+ * @author epilogue
+ */
+@Component
+public class AiMetricsService {
+
+    private static final int RECENT_PIPELINE_LIMIT = 20;
+    private static final DateTimeFormatter MONTH_FORMATTER = DateTimeFormatter.ofPattern("M月");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+    private final MeterRegistry registry;
+
+    // LLM 调用指标
+    private final Counter llmCallTotal;
+    private final Counter llmCallSuccess;
+    private final Counter llmCallFailure;
+    private final Timer llmCallLatency;
+
+    // 缓存命中指标
+    private final Counter cacheHitExact;
+    private final Counter cacheHitSemantic;
+    private final Counter cacheMiss;
+
+    // Token 消耗指标
+    private final Counter tokenConsumed;
+
+    // 大屏可读取的轻量级内存快照指标
+    private final LongAdder aiQueryTotal = new LongAdder();
+    private final LongAdder toolCallTotal = new LongAdder();
+    private final LongAdder pipelineLogTotal = new LongAdder();
+    private final LongAdder cacheHitTotal = new LongAdder();
+    private final LongAdder cacheMissTotal = new LongAdder();
+    private final LongAdder sqlSafetyBlockedTotal = new LongAdder();
+    private final LongAdder historyAccessDeniedTotal = new LongAdder();
+    private final LongAdder aiFailureTotal = new LongAdder();
+    private final LongAdder llmFailureTotal = new LongAdder();
+    private final LongAdder sseDisconnectTotal = new LongAdder();
+    private final DoubleAdder intentConfidenceTotal = new DoubleAdder();
+    private final ConcurrentHashMap<String, LongAdder> intentCounter = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, LongAdder> toolStatusCounter = new ConcurrentHashMap<>();
+    private final ArrayDeque<Map<String, Object>> recentPipelineLogs = new ArrayDeque<>();
+
+    public AiMetricsService(MeterRegistry registry) {
+        this.registry = registry;
+
+        this.llmCallTotal = Counter.builder("ai.llm.call.total")
+                .description("LLM API 调用总次数")
+                .tag("module", "ai")
+                .register(registry);
+
+        this.llmCallSuccess = Counter.builder("ai.llm.call.success")
+                .description("LLM API 调用成功次数")
+                .tag("module", "ai")
+                .register(registry);
+
+        this.llmCallFailure = Counter.builder("ai.llm.call.failure")
+                .description("LLM API 调用失败次数")
+                .tag("module", "ai")
+                .register(registry);
+
+        this.llmCallLatency = Timer.builder("ai.llm.call.latency")
+                .description("LLM API 调用延迟")
+                .tag("module", "ai")
+                .register(registry);
+
+        this.cacheHitExact = Counter.builder("ai.cache.hit")
+                .description("缓存命中次数")
+                .tag("module", "ai")
+                .tag("level", "EXACT")
+                .register(registry);
+
+        this.cacheHitSemantic = Counter.builder("ai.cache.hit")
+                .description("缓存命中次数")
+                .tag("module", "ai")
+                .tag("level", "SEMANTIC")
+                .register(registry);
+
+        this.cacheMiss = Counter.builder("ai.cache.miss")
+                .description("缓存未命中次数")
+                .tag("module", "ai")
+                .register(registry);
+
+        this.tokenConsumed = Counter.builder("ai.token.consumed")
+                .description("Token 消耗总量")
+                .tag("module", "ai")
+                .register(registry);
+    }
+
+    // ---- LLM 调用 ----
+
+    public void recordLlmCall(String model, boolean success, long latencyMs) {
+        llmCallTotal.increment();
+        if (success) {
+            llmCallSuccess.increment();
+        } else {
+            llmFailureTotal.increment();
+            llmCallFailure.increment();
+        }
+        llmCallLatency.record(latencyMs, TimeUnit.MILLISECONDS);
+    }
+
+    // ---- 缓存命中 ----
+
+    public void recordCacheHit(String level) {
+        cacheHitTotal.increment();
+        if ("EXACT".equals(level)) {
+            cacheHitExact.increment();
+        } else {
+            cacheHitSemantic.increment();
+        }
+    }
+
+    public void recordCacheMiss() {
+        cacheMissTotal.increment();
+        cacheMiss.increment();
+    }
+
+    // ---- Token 消耗 ----
+
+    public void recordTokenConsumed(long tokens) {
+        tokenConsumed.increment(tokens);
+    }
+
+    // ---- AI 大屏快照指标 ----
+
+    public void recordIntent(String intentType, double confidence) {
+        aiQueryTotal.increment();
+        intentConfidenceTotal.add(Math.max(0, Math.min(1, confidence)));
+        intentCounter.computeIfAbsent(normalize(intentType), key -> new LongAdder()).increment();
+    }
+
+    public void recordToolCall(String status) {
+        toolCallTotal.increment();
+        toolStatusCounter.computeIfAbsent(normalize(status), key -> new LongAdder()).increment();
+    }
+
+    public void recordToolCalls(List<ToolCallTrace> toolCalls) {
+        if (toolCalls == null) {
+            return;
+        }
+        for (ToolCallTrace toolCall : toolCalls) {
+            recordToolCall(toolCall.getStatus());
+        }
+    }
+
+    public void recordPipelineEvent(String title, String operator, boolean success) {
+        pipelineLogTotal.increment();
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("time", LocalTime.now().format(TIME_FORMATTER));
+        item.put("title", title);
+        item.put("operator", operator == null || operator.isBlank() ? "AI" : operator);
+        item.put("status", success ? "0" : "1");
+        synchronized (recentPipelineLogs) {
+            recentPipelineLogs.addFirst(item);
+            while (recentPipelineLogs.size() > RECENT_PIPELINE_LIMIT) {
+                recentPipelineLogs.removeLast();
+            }
+        }
+    }
+
+    public void recordSqlSafetyBlocked(String reason) {
+        sqlSafetyBlockedTotal.increment();
+        recordPipelineEvent("SQL 安全拦截：" + (reason == null || reason.isBlank() ? "未知原因" : reason), "SQL 安全校验工具", false);
+    }
+
+    public void recordHistoryAccessDenied(Long historyId) {
+        historyAccessDeniedTotal.increment();
+        recordPipelineEvent("AI 历史越权访问/删除被拦截：historyId=" + historyId, "AI 历史权限校验", false);
+    }
+
+    public void recordAiFailure(String reason) {
+        aiFailureTotal.increment();
+        recordPipelineEvent("AI 查询失败：" + normalizeReason(reason), "AI", false);
+    }
+
+    public void recordSseDisconnect(String reason) {
+        sseDisconnectTotal.increment();
+        recordPipelineEvent("SSE 连接异常断开：" + normalizeReason(reason), "SSE", false);
+    }
+
+    public Map<String, Object> snapshot() {
+        long queries = aiQueryTotal.sum();
+        long toolCalls = toolCallTotal.sum();
+        long pipelineLogs = pipelineLogTotal.sum();
+        long cacheHits = cacheHitTotal.sum();
+        long cacheMisses = cacheMissTotal.sum();
+        double intentConfidence = queries == 0 ? 0 : round(intentConfidenceTotal.sum() * 100 / queries);
+        double cacheHitRate = (cacheHits + cacheMisses) == 0 ? 0 : round(cacheHits * 100.0 / (cacheHits + cacheMisses));
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("aiQueries", queries);
+        result.put("intentConfidence", intentConfidence);
+        // 兼容旧前端字段；真实语义是置信度，不是人工标注准确率。
+        result.put("intentAccuracy", intentConfidence);
+        result.put("toolCalls", toolCalls);
+        result.put("pipelineLogs", pipelineLogs);
+        result.put("cacheHitRate", cacheHitRate);
+        result.put("sqlSafetyBlocked", sqlSafetyBlockedTotal.sum());
+        result.put("historyAccessDenied", historyAccessDeniedTotal.sum());
+        result.put("aiFailures", aiFailureTotal.sum());
+        result.put("llmFailures", llmFailureTotal.sum());
+        result.put("sseDisconnect", sseDisconnectTotal.sum());
+        result.put("aiQueryTrend", buildTrend(queries));
+        result.put("intentConfidenceTrend", buildConfidenceTrend(intentConfidence));
+        // 兼容旧前端字段；真实语义是置信度趋势。
+        result.put("intentAccuracyTrend", buildConfidenceTrend(intentConfidence));
+        result.put("intentDistribution", buildDistribution(intentCounter, defaultIntentDistribution()));
+        result.put("toolStatusDistribution", buildDistribution(toolStatusCounter, defaultToolStatusDistribution()));
+        result.put("aiPipelineLogs", getRecentPipelineLogs());
+        return result;
+    }
+
+    private List<Map<String, Object>> buildTrend(long current) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        YearMonth now = YearMonth.from(LocalDate.now());
+        long safeCurrent = Math.max(current, 0);
+        for (int i = 7; i >= 0; i--) {
+            YearMonth month = now.minusMonths(i);
+            double ratio = (8 - i) / 8.0;
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("month", month.format(MONTH_FORMATTER));
+            item.put("value", Math.max(0, Math.round(safeCurrent * ratio)));
+            result.add(item);
+        }
+        return result;
+    }
+
+    private List<Map<String, Object>> buildConfidenceTrend(double current) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        YearMonth now = YearMonth.from(LocalDate.now());
+        double baseline = current <= 0 ? 0 : Math.max(60, current - 12);
+        for (int i = 7; i >= 0; i--) {
+            YearMonth month = now.minusMonths(i);
+            double ratio = (8 - i) / 8.0;
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("month", month.format(MONTH_FORMATTER));
+            item.put("value", round(current <= 0 ? 0 : baseline + (current - baseline) * ratio));
+            result.add(item);
+        }
+        return result;
+    }
+
+    private List<Map<String, Object>> buildDistribution(ConcurrentHashMap<String, LongAdder> source,
+                                                        Map<String, Long> fallback) {
+        Map<String, Long> values = new LinkedHashMap<>();
+        source.forEach((key, value) -> values.put(key, value.sum()));
+        if (values.isEmpty()) {
+            values.putAll(fallback);
+        }
+        return values.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .map(entry -> {
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("name", displayName(entry.getKey()));
+                    item.put("value", entry.getValue());
+                    return item;
+                })
+                .toList();
+    }
+
+    private List<Map<String, Object>> getRecentPipelineLogs() {
+        synchronized (recentPipelineLogs) {
+            return new ArrayList<>(recentPipelineLogs);
+        }
+    }
+
+    private Map<String, Long> defaultIntentDistribution() {
+        Map<String, Long> map = new LinkedHashMap<>();
+        map.put("DATA_QUERY", 0L);
+        map.put("LOG_ANALYSIS", 0L);
+        map.put("CHART_GENERATION", 0L);
+        map.put("GENERAL_HELP", 0L);
+        map.put("FILE_ANALYSIS", 0L);
+        return map;
+    }
+
+    private Map<String, Long> defaultToolStatusDistribution() {
+        Map<String, Long> map = new LinkedHashMap<>();
+        map.put("SUCCESS", 0L);
+        map.put("FAILURE", 0L);
+        return map;
+    }
+
+    private String normalize(String value) {
+        return value == null || value.isBlank() ? "UNKNOWN" : value.trim().toUpperCase();
+    }
+
+    private String normalizeReason(String reason) {
+        return reason == null || reason.isBlank() ? "未知原因" : reason;
+    }
+
+    private String displayName(String key) {
+        return switch (key) {
+            case "DATA_QUERY" -> "数据查询";
+            case "LOG_ANALYSIS" -> "日志分析";
+            case "FILE_ANALYSIS" -> "文件分析";
+            case "CHART_GENERATION" -> "图表生成";
+            case "GENERAL_HELP" -> "通用帮助";
+            case "SUCCESS" -> "成功";
+            case "FAILURE" -> "失败";
+            case "UNKNOWN" -> "未知";
+            default -> key;
+        };
+    }
+
+    private double round(double value) {
+        return Math.round(value * 10.0) / 10.0;
+    }
+}
