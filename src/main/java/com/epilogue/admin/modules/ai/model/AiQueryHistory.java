@@ -25,6 +25,17 @@ public class AiQueryHistory {
     private String queryResult;
     private String chartType;
     private String cacheLevel;
+    private String intentType;
+    private String agentPlanJson;
+    private String toolCallsJson;
+    private String summary;
+    private String insightsJson;
+    private String suggestionsJson;
+    private Double confidence;
+    private Integer rowCount;
+    private Long durationMs;
+    private String status;
+    private String errorMessage;
     private LocalDateTime createTime;
 
 }

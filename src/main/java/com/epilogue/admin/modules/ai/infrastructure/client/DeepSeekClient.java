@@ -15,8 +15,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
-import java.net.SocketTimeoutException;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -74,7 +75,7 @@ public class DeepSeekClient {
             } catch (ServiceException e) {
                 metricsService.recordLlmCall(model, false, System.currentTimeMillis() - startTime);
                 throw e; // 业务异常不重试
-            } catch (ResourceAccessException | SocketTimeoutException | IOException e) {
+            } catch (ResourceAccessException e) {
                 // 网络层异常：可重试
                 lastException = e;
                 if (attempt < maxAttempts) {
@@ -92,6 +93,53 @@ public class DeepSeekClient {
         log.error("DeepSeek API 调用失败，已重试{}次", maxAttempts, lastException);
         throw new ServiceException(ErrorCode.AI_QUERY_FAILED,
                 "AI 查询服务暂时不可用，已重试" + maxAttempts + "次");
+    }
+
+    /**
+     * 基于查询结果生成前端可展示的数据洞察。
+     *
+     * @param question 用户原始问题
+     * @param sql 生成并执行的 SQL
+     * @param columns 返回列
+     * @param rows 查询结果，调用方应传入裁剪后的样本行
+     * @param chartType 推荐图表类型
+     * @return 包含 summary/insights/suggestions/confidence 的 Map
+     */
+    public Map<String, Object> generateDataInsights(String question, String sql,
+                                                     List<String> columns,
+                                                     List<Map<String, Object>> rows,
+                                                     String chartType) {
+        Map<String, Object> requestBody = Map.of(
+            "model", model,
+            "messages", List.of(
+                Map.of("role", "system", "content", buildInsightPrompt()),
+                Map.of("role", "user", "content", buildInsightUserMessage(question, sql, columns, rows, chartType))
+            ),
+            "temperature", 0.2,
+            "max_tokens", 900
+        );
+
+        String response = restClient.post()
+                .uri("/v1/chat/completions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
+                .retrieve()
+                .body(String.class);
+
+        try {
+            JsonNode root = objectMapper.readTree(response);
+            JsonNode choices = root.path("choices");
+            if (!choices.isArray() || choices.isEmpty()) {
+                throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "AI 洞察返回为空");
+            }
+            String content = choices.get(0).path("message").path("content").asText().trim();
+            return parseInsightJson(content);
+        } catch (ServiceException e) {
+            throw e;
+        } catch (Exception e) {
+            log.warn("AI 洞察解析失败: {}", e.getMessage());
+            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "AI 洞察解析失败");
+        }
     }
 
     private String doGenerateSql(String question, String schemaContext) {
@@ -171,5 +219,92 @@ public class DeepSeekClient {
             数据库表结构：
             %s
             """.formatted(schemaContext);
+    }
+
+    private String buildInsightPrompt() {
+        return """
+            你是一个后台管理系统的数据分析助手。请基于用户问题、SQL 和查询结果样本，生成适合前端展示的数据洞察。
+            要求：
+            1. 只返回 JSON，不要 markdown，不要解释文本。
+            2. JSON 字段固定为：summary(string), insights(array<string>), suggestions(array<string>), confidence(number)。
+            3. summary 控制在 80 字以内，适合作为结果卡片标题下的摘要。
+            4. insights 给出 2-4 条可读性强的关键发现，避免编造样本外数据。
+            5. suggestions 给出 2-3 条用户下一步可以点击追问的问题。
+            6. confidence 取值 0-1；结果为空或样本不足时降低置信度。
+            """;
+    }
+
+    private String buildInsightUserMessage(String question, String sql,
+                                           List<String> columns,
+                                           List<Map<String, Object>> rows,
+                                           String chartType) {
+        try {
+            return """
+                用户问题：%s
+                推荐图表：%s
+                SQL：%s
+                列：%s
+                查询结果样本：%s
+                """.formatted(
+                    question,
+                    chartType,
+                    sql,
+                    objectMapper.writeValueAsString(columns),
+                    objectMapper.writeValueAsString(rows)
+                );
+        } catch (Exception e) {
+            return "用户问题：" + question + "\nSQL：" + sql + "\n推荐图表：" + chartType;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> parseInsightJson(String content) throws IOException {
+        String cleaned = content
+                .replaceAll("```json\\s*", "")
+                .replaceAll("```\\s*", "")
+                .trim();
+        Map<String, Object> raw = objectMapper.readValue(cleaned, Map.class);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("summary", String.valueOf(raw.getOrDefault("summary", "已完成查询，结果可用于进一步分析。")));
+        result.put("insights", normalizeStringList(raw.get("insights")));
+        result.put("suggestions", normalizeStringList(raw.get("suggestions")));
+        result.put("confidence", normalizeConfidence(raw.get("confidence")));
+        return result;
+    }
+
+    private List<String> normalizeStringList(Object value) {
+        List<String> list = new ArrayList<>();
+        if (value instanceof List<?> values) {
+            for (Object item : values) {
+                if (item != null && !String.valueOf(item).isBlank()) {
+                    list.add(String.valueOf(item));
+                }
+            }
+        }
+        return list;
+    }
+
+    private double normalizeConfidence(Object value) {
+        if (value instanceof Number number) {
+            return clampConfidence(number.doubleValue());
+        }
+        if (value != null) {
+            try {
+                return clampConfidence(Double.parseDouble(String.valueOf(value)));
+            } catch (NumberFormatException ignored) {
+                return 0.6;
+            }
+        }
+        return 0.6;
+    }
+
+    private double clampConfidence(double value) {
+        if (value < 0) {
+            return 0;
+        }
+        if (value > 1) {
+            return 1;
+        }
+        return value;
     }
 }

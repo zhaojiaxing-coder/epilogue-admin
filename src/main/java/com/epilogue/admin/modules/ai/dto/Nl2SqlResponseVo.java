@@ -1,5 +1,8 @@
 package com.epilogue.admin.modules.ai.dto;
 
+import com.epilogue.admin.modules.ai.infrastructure.agent.AgentPlan;
+import com.epilogue.admin.modules.ai.infrastructure.intent.IntentResult;
+import com.epilogue.admin.modules.ai.infrastructure.tool.ToolCallTrace;
 import lombok.Builder;
 import lombok.Data;
 
@@ -22,4 +25,11 @@ public class Nl2SqlResponseVo {
     private String chartType;
     private String cacheLevel;
     private long executionTimeMs;
+    private String summary;
+    private List<String> insights;
+    private List<String> suggestions;
+    private Double confidence;
+    private IntentResult intent;
+    private AgentPlan agentPlan;
+    private List<ToolCallTrace> toolCalls;
 }

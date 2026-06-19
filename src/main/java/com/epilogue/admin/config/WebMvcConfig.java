@@ -27,6 +27,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/login",           // 登录接口
                         "/api/notification/subscribe", // SSE 订阅
+                        "/api/ai/query-tasks/*/stream", // AI 查询任务 SSE 订阅，使用短期 taskId 校验
                         "/swagger-ui/**",       // Knife4j 文档
                         "/v3/api-docs/**",      // OpenAPI 文档
                         "/doc.html",            // Knife4j 文档页

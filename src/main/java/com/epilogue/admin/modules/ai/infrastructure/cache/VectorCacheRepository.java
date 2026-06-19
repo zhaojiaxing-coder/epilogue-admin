@@ -112,6 +112,13 @@ public class VectorCacheRepository {
                 AiQueryResult cached = objectMapper.readValue(resultJson, AiQueryResult.class);
                 result.setRows(cached.getRows());
                 result.setColumns(cached.getColumns());
+                result.setSummary(cached.getSummary());
+                result.setInsights(cached.getInsights());
+                result.setSuggestions(cached.getSuggestions());
+                result.setConfidence(cached.getConfidence());
+                result.setIntent(cached.getIntent());
+                result.setAgentPlan(cached.getAgentPlan());
+                result.setToolCalls(cached.getToolCalls());
             }
             return result;
         } catch (Exception e) {

@@ -3,7 +3,12 @@ package com.epilogue.admin.modules.ai.model;
 import lombok.Getter;
 import lombok.Setter;
 
+import com.epilogue.admin.modules.ai.infrastructure.intent.IntentResult;
+import com.epilogue.admin.modules.ai.infrastructure.agent.AgentPlan;
+import com.epilogue.admin.modules.ai.infrastructure.tool.ToolCallTrace;
+
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +28,13 @@ public class AiQueryResult implements Serializable {
     private String chartType;
     private String cacheLevel;
     private long executionTimeMs;
+    private String summary;
+    private List<String> insights;
+    private List<String> suggestions;
+    private Double confidence;
+    private IntentResult intent;
+    private AgentPlan agentPlan;
+    private List<ToolCallTrace> toolCalls = new ArrayList<>();
 
     public AiQueryResult() {}
 
@@ -38,6 +50,25 @@ public class AiQueryResult implements Serializable {
         result.cacheLevel = cacheLevel;
         result.executionTimeMs = executionTimeMs;
         return result;
+    }
+
+    public void applyInsight(String summary, List<String> insights, List<String> suggestions, Double confidence) {
+        this.summary = summary;
+        this.insights = insights;
+        this.suggestions = suggestions;
+        this.confidence = confidence;
+    }
+
+    public void applyIntent(IntentResult intent) {
+        this.intent = intent;
+    }
+
+    public void applyAgentPlan(AgentPlan agentPlan) {
+        this.agentPlan = agentPlan;
+    }
+
+    public void applyToolCalls(List<ToolCallTrace> toolCalls) {
+        this.toolCalls = toolCalls == null ? new ArrayList<>() : toolCalls;
     }
 
 }
