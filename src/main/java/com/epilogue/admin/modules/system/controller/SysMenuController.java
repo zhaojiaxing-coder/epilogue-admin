@@ -2,8 +2,8 @@ package com.epilogue.admin.modules.system.controller;
 
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
-import com.epilogue.admin.common.core.RoleConstants;
-import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.foundation.RoleConstants;
+import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.system.model.Menu;

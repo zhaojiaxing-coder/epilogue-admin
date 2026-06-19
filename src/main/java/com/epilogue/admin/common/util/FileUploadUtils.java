@@ -3,8 +3,8 @@ package com.epilogue.admin.common.util;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
-import com.epilogue.admin.common.core.Constants;
-import com.epilogue.admin.common.core.Messages;
+import com.epilogue.admin.common.foundation.Constants;
+import com.epilogue.admin.common.foundation.Messages;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;

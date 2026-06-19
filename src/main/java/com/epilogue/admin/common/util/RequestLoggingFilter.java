@@ -1,6 +1,6 @@
 package com.epilogue.admin.common.util;
 
-import com.epilogue.admin.common.core.RequestContext;
+import com.epilogue.admin.common.foundation.RequestContext;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,10 +1,10 @@
 package com.epilogue.admin.modules.auth.service;
 
-import com.epilogue.admin.common.core.TableDataInfo;
+import com.epilogue.admin.common.foundation.TableDataInfo;
 import com.epilogue.admin.modules.auth.dto.PasswordRequest;
 import com.epilogue.admin.modules.auth.dto.ProfileRequest;
 import com.epilogue.admin.modules.auth.dto.UserRequest;
-import com.epilogue.admin.common.core.CommonPageQuery;
+import com.epilogue.admin.common.foundation.CommonPageQuery;
 
 /**
  * 用户管理服务接口

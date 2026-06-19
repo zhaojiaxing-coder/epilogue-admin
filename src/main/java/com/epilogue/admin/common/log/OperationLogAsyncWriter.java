@@ -1,9 +1,9 @@
 package com.epilogue.admin.common.log;
 
-import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.foundation.Constants;
 import com.epilogue.admin.common.log.OperationStatus;
-import com.epilogue.admin.common.core.RequestContext;
-import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.foundation.RequestContext;
+import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;

@@ -2,8 +2,8 @@ package com.epilogue.admin.modules.ai.controller;
 
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
-import com.epilogue.admin.common.core.Messages;
-import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.foundation.Messages;
+import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;

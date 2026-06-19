@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core;
+package com.epilogue.admin.common.foundation;
 
 /**
  * 用户相关常量

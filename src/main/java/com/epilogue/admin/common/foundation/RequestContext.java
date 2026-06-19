@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core;
+package com.epilogue.admin.common.foundation;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
 

@@ -2,9 +2,9 @@ package com.epilogue.admin.modules.system.controller;
 
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
-import com.epilogue.admin.common.core.Messages;
-import com.epilogue.admin.common.core.ApiResponse;
-import com.epilogue.admin.common.core.TableDataInfo;
+import com.epilogue.admin.common.foundation.Messages;
+import com.epilogue.admin.common.foundation.ApiResponse;
+import com.epilogue.admin.common.foundation.TableDataInfo;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.system.dto.OperationLogQuery;
 import com.epilogue.admin.modules.system.service.OperationLogService;

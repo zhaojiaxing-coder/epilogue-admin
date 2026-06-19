@@ -2,13 +2,13 @@ package com.epilogue.admin.modules.ai.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.epilogue.admin.common.core.TableDataInfo;
-import com.epilogue.admin.common.core.CommonPageQuery;
+import com.epilogue.admin.common.foundation.TableDataInfo;
+import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiQueryHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiQueryHistory;
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.AuthenticationContextHolder;
+import com.epilogue.admin.common.security.AuthenticationContextHolder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core;
+package com.epilogue.admin.common.foundation;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;

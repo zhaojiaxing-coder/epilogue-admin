@@ -1,7 +1,7 @@
-package com.epilogue.admin.common.core;
+package com.epilogue.admin.common.foundation;
 
-import com.epilogue.admin.common.core.RequestContext;
-import com.epilogue.admin.common.core.HttpStatus;
+import com.epilogue.admin.common.foundation.RequestContext;
+import com.epilogue.admin.common.foundation.HttpStatus;
 import com.epilogue.admin.common.exception.ErrorCode;
 import lombok.Getter;
 

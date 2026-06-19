@@ -1,12 +1,12 @@
 package com.epilogue.admin.modules.auth.controller;
 
-import com.epilogue.admin.common.core.ApiResponse;
-import com.epilogue.admin.common.core.TableDataInfo;
-import com.epilogue.admin.common.core.Messages;
+import com.epilogue.admin.common.foundation.ApiResponse;
+import com.epilogue.admin.common.foundation.TableDataInfo;
+import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
-import com.epilogue.admin.common.core.CommonPageQuery;
+import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.modules.auth.dto.LoginResponse;
 import com.epilogue.admin.modules.auth.dto.PasswordRequest;
 import com.epilogue.admin.modules.auth.dto.ProfileRequest;

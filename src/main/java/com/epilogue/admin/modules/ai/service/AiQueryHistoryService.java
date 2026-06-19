@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.ai.service;
 
-import com.epilogue.admin.common.core.TableDataInfo;
-import com.epilogue.admin.common.core.CommonPageQuery;
+import com.epilogue.admin.common.foundation.TableDataInfo;
+import com.epilogue.admin.common.foundation.CommonPageQuery;
 
 /**
  * AI 查询历史服务

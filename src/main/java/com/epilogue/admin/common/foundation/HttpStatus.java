@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core;
+package com.epilogue.admin.common.foundation;
 
 /**
  * 通用 HTTP 状态码常量

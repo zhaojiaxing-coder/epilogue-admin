@@ -2,8 +2,8 @@ package com.epilogue.admin.modules.ai.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.epilogue.admin.common.core.TableDataInfo;
-import com.epilogue.admin.common.core.CommonPageQuery;
+import com.epilogue.admin.common.foundation.TableDataInfo;
+import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;

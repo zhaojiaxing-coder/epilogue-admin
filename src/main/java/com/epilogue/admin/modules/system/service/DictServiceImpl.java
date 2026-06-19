@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.foundation.Constants;
 import com.epilogue.admin.modules.system.mapper.DictDataMapper;
 import com.epilogue.admin.modules.system.mapper.DictTypeMapper;
 import com.epilogue.admin.modules.system.model.DictData;

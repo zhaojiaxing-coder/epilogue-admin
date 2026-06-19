@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.auth.dto;
 
-import com.epilogue.admin.common.core.Constants;
-import com.epilogue.admin.common.core.RoleConstants;
+import com.epilogue.admin.common.foundation.Constants;
+import com.epilogue.admin.common.foundation.RoleConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.core;
+package com.epilogue.admin.common.foundation;
 
 /**
  * 提示消息常量 — 统一管理所有中文提示消息
