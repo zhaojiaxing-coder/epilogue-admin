@@ -7,8 +7,8 @@ import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
-import com.epilogue.admin.modules.system.log.mapper.OperationLogMapper;
-import com.epilogue.admin.modules.system.log.model.OperationLog;
+import com.epilogue.admin.modules.system.mapper.OperationLogMapper;
+import com.epilogue.admin.modules.system.model.OperationLog;
 import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
