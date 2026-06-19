@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.tool;
+package com.epilogue.admin.modules.ai.runtime;
 
 import lombok.Getter;
 

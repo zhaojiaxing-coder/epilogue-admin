@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.sse;
+package com.epilogue.admin.modules.ai.runtime;
 
 import com.epilogue.admin.modules.auth.model.User;
 import org.springframework.beans.factory.annotation.Value;

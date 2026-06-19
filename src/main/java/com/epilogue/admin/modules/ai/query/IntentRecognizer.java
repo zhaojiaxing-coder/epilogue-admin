@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.intent;
+package com.epilogue.admin.modules.ai.query;
 
 import org.springframework.stereotype.Component;
 

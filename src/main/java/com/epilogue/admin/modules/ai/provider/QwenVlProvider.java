@@ -2,7 +2,7 @@ package com.epilogue.admin.modules.ai.provider;
 
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
-import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
+import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;

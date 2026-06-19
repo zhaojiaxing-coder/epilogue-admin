@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.ai.agent;
 
-import com.epilogue.admin.modules.ai.intent.IntentResult;
-import com.epilogue.admin.modules.ai.intent.IntentType;
+import com.epilogue.admin.modules.ai.query.IntentResult;
+import com.epilogue.admin.modules.ai.query.IntentType;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

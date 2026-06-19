@@ -1,7 +1,7 @@
-package com.epilogue.admin.modules.ai.sse;
+package com.epilogue.admin.modules.ai.runtime;
 
-import com.epilogue.admin.modules.ai.sse.AiQueryTaskRegistry.QueryTask;
-import com.epilogue.admin.modules.ai.sse.AiQueryTaskRegistry.TaskStatus;
+import com.epilogue.admin.modules.ai.runtime.AiQueryTaskRegistry.QueryTask;
+import com.epilogue.admin.modules.ai.runtime.AiQueryTaskRegistry.TaskStatus;
 import com.epilogue.admin.modules.auth.model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

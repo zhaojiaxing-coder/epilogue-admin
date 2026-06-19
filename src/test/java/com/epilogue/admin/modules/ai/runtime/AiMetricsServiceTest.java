@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.metrics;
+package com.epilogue.admin.modules.ai.runtime;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;

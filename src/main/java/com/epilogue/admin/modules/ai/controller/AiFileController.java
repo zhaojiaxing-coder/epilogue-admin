@@ -8,7 +8,7 @@ import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.modules.ai.dto.FileAnalysisResponse;
-import com.epilogue.admin.modules.ai.ratelimit.RateLimiter;
+import com.epilogue.admin.modules.ai.runtime.RateLimiter;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisResult;
 import com.epilogue.admin.modules.ai.service.AiFileService;
 import io.swagger.v3.oas.annotations.Operation;

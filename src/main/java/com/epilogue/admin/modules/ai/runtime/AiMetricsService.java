@@ -1,6 +1,6 @@
-package com.epilogue.admin.modules.ai.metrics;
+package com.epilogue.admin.modules.ai.runtime;
 
-import com.epilogue.admin.modules.ai.tool.ToolCallTrace;
+import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;

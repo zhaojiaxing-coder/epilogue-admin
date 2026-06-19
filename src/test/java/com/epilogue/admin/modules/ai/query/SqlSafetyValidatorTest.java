@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.support;
+package com.epilogue.admin.modules.ai.query;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

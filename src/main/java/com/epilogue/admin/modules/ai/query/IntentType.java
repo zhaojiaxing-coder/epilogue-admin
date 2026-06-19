@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.intent;
+package com.epilogue.admin.modules.ai.query;
 
 /**
  * 后台管理场景下的 AI 任务意图类型。

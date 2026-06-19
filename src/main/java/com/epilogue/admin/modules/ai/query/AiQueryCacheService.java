@@ -1,8 +1,8 @@
-package com.epilogue.admin.modules.ai.cache;
+package com.epilogue.admin.modules.ai.query;
 
 import com.epilogue.admin.modules.ai.provider.DeepSeekEmbeddingProvider;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
-import com.epilogue.admin.modules.ai.repository.AiQueryVectorRepository;
+import com.epilogue.admin.modules.ai.query.AiQueryVectorRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

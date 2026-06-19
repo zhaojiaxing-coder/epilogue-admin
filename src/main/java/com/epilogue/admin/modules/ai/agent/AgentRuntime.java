@@ -1,10 +1,10 @@
 package com.epilogue.admin.modules.ai.agent;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.epilogue.admin.modules.ai.intent.IntentResult;
-import com.epilogue.admin.modules.ai.intent.IntentType;
-import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
-import com.epilogue.admin.modules.ai.tool.ToolCallTrace;
+import com.epilogue.admin.modules.ai.query.IntentResult;
+import com.epilogue.admin.modules.ai.query.IntentType;
+import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
+import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.epilogue.admin.modules.system.log.mapper.OperationLogMapper;

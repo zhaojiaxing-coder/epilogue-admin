@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.repository;
+package com.epilogue.admin.modules.ai.query;
 
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.dto.CommonPageQuery;
 import com.epilogue.admin.common.utils.SecurityUtils;
-import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
+import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisHistory;
 import com.epilogue.admin.modules.ai.service.AiFileAnalysisHistoryService;

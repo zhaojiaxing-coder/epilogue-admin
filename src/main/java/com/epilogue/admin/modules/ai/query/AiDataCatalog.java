@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.support;
+package com.epilogue.admin.modules.ai.query;
 
 import java.util.Set;
 
