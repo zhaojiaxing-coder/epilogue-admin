@@ -6,13 +6,13 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * 修改密码表单
+ * 修改密码请求。
  *
  * @author epilogue
  */
 @Data
-@Schema(description = "修改密码表单")
-public class PasswordForm {
+@Schema(description = "修改密码请求")
+public class PasswordRequest {
 
     @Schema(description = "原密码")
     @NotBlank(message = "原密码不能为空")

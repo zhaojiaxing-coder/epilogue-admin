@@ -4,13 +4,13 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 文件分析响应 VO
+ * 文件分析响应。
  *
  * @author epilogue
  */
 @Data
 @Builder
-public class FileAnalysisResponseVo {
+public class FileAnalysisResponse {
 
     private String fileName;
     private String fileType;

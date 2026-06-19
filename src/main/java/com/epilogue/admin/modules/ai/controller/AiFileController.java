@@ -7,7 +7,7 @@ import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
-import com.epilogue.admin.modules.ai.dto.FileAnalysisResponseVo;
+import com.epilogue.admin.modules.ai.dto.FileAnalysisResponse;
 import com.epilogue.admin.modules.ai.infrastructure.ratelimit.RateLimiter;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisResult;
 import com.epilogue.admin.modules.ai.service.AiFileService;
@@ -52,14 +52,14 @@ public class AiFileController {
         }
         try {
             AiFileAnalysisResult result = aiFileService.analyze(file);
-            return ApiResponse.success(toVo(result));
+            return ApiResponse.success(toResponse(result));
         } catch (IllegalArgumentException e) {
             throw new ServiceException(e.getMessage());
         }
     }
 
-    private FileAnalysisResponseVo toVo(AiFileAnalysisResult result) {
-        return FileAnalysisResponseVo.builder()
+    private FileAnalysisResponse toResponse(AiFileAnalysisResult result) {
+        return FileAnalysisResponse.builder()
                 .fileName(result.getFileName())
                 .fileType(result.getFileType())
                 .ocrText(result.getOcrText())

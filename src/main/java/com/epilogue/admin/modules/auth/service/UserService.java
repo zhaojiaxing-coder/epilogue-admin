@@ -1,9 +1,9 @@
 package com.epilogue.admin.modules.auth.service;
 
 import com.epilogue.admin.common.core.TableDataInfo;
-import com.epilogue.admin.modules.auth.dto.PasswordForm;
-import com.epilogue.admin.modules.auth.dto.ProfileForm;
-import com.epilogue.admin.modules.auth.dto.UserForm;
+import com.epilogue.admin.modules.auth.dto.PasswordRequest;
+import com.epilogue.admin.modules.auth.dto.ProfileRequest;
+import com.epilogue.admin.modules.auth.dto.UserRequest;
 import com.epilogue.admin.common.dto.CommonPageQuery;
 
 /**
@@ -15,9 +15,9 @@ public interface UserService {
 
     TableDataInfo listPage(CommonPageQuery query);
 
-    void add(UserForm form);
+    void add(UserRequest request);
 
-    void edit(Long id, UserForm form);
+    void edit(Long id, UserRequest request);
 
     void delete(Long id);
 
@@ -25,7 +25,7 @@ public interface UserService {
 
     String toggleStatus(Long id);
 
-    void updateProfile(ProfileForm form);
+    void updateProfile(ProfileRequest request);
 
-    void changePassword(PasswordForm form);
+    void changePassword(PasswordRequest request);
 }

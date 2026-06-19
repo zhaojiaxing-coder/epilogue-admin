@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * NL2SQL 查询请求 DTO
+ * NL2SQL 查询请求。
  *
  * @author epilogue
  */

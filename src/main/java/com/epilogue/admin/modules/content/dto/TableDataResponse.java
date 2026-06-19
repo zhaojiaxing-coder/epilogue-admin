@@ -4,13 +4,13 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 表格数据响应 VO，匹配前端表格列定义
+ * 表格数据响应，匹配前端表格列定义。
  *
  * @author epilogue
  */
 @Data
 @Builder
-public class TableDataVo {
+public class TableDataResponse {
 
     // 主键 ID
     private Long id;

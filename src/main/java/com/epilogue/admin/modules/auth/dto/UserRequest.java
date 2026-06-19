@@ -10,13 +10,13 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * 用户新增/编辑表单
+ * 用户新增/编辑请求。
  *
  * @author epilogue
  */
 @Data
-@Schema(description = "用户新增/编辑表单")
-public class UserForm {
+@Schema(description = "用户新增/编辑请求")
+public class UserRequest {
 
     @Schema(description = "用户名", example = "zhangsan")
     @NotBlank(message = "用户名不能为空")

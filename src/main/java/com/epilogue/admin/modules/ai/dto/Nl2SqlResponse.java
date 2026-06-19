@@ -10,13 +10,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * NL2SQL 查询响应 VO
+ * NL2SQL 查询响应。
  *
  * @author epilogue
  */
 @Data
 @Builder
-public class Nl2SqlResponseVo {
+public class Nl2SqlResponse {
 
     private String question;
     private String generatedSql;

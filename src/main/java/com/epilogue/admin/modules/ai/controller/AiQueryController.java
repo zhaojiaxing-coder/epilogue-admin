@@ -7,7 +7,7 @@ import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.modules.ai.dto.AiQueryTaskResponse;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlRequest;
-import com.epilogue.admin.modules.ai.dto.Nl2SqlResponseVo;
+import com.epilogue.admin.modules.ai.dto.Nl2SqlResponse;
 import com.epilogue.admin.modules.ai.infrastructure.metrics.AiMetricsService;
 import com.epilogue.admin.modules.ai.infrastructure.sse.AiQueryTaskRegistry;
 import com.epilogue.admin.modules.ai.infrastructure.sse.AiQueryTaskRegistry.QueryTask;
@@ -75,7 +75,7 @@ public class AiQueryController {
     public ApiResponse query(@Valid @RequestBody Nl2SqlRequest request) {
         try {
             AiQueryResult result = aiQueryService.query(request.getQuestion());
-            return ApiResponse.success(toVo(result));
+            return ApiResponse.success(toResponse(result));
         } catch (IllegalArgumentException e) {
             throw new ServiceException(e.getMessage());
         }
@@ -141,7 +141,7 @@ public class AiQueryController {
                     "stage", "DONE",
                     "message", "查询完成",
                     "progress", 100,
-                    "result", toVo(result)
+                    "result", toResponse(result)
             ));
             emitter.complete();
         } catch (Exception e) {
@@ -177,7 +177,7 @@ public class AiQueryController {
                     "message", "查询完成",
                     "progress", 100,
                     "taskId", task.taskId(),
-                    "result", toVo(result)
+                    "result", toResponse(result)
             ));
             taskRegistry.complete(task.taskId());
             emitter.complete();
@@ -223,8 +223,8 @@ public class AiQueryController {
         }
     }
 
-    private Nl2SqlResponseVo toVo(AiQueryResult result) {
-        return Nl2SqlResponseVo.builder()
+    private Nl2SqlResponse toResponse(AiQueryResult result) {
+        return Nl2SqlResponse.builder()
                 .question(result.getQuestion())
                 .generatedSql(result.getGeneratedSql())
                 .rows(result.getRows())

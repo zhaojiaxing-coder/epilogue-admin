@@ -2,8 +2,8 @@ package com.epilogue.admin.modules.auth.service.impl;
 
 import com.epilogue.admin.common.constant.Constants;
 import com.epilogue.admin.common.constant.Messages;
-import com.epilogue.admin.modules.auth.dto.LoginDTO;
-import com.epilogue.admin.modules.auth.dto.UserProfileDTO;
+import com.epilogue.admin.modules.auth.dto.LoginRequest;
+import com.epilogue.admin.modules.auth.dto.UserProfileResponse;
 import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
@@ -57,15 +57,15 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public LoginResult login(LoginDTO dto, String clientIp) {
+    public LoginResult login(LoginRequest request, String clientIp) {
         if (loginAttemptService.isLocked(clientIp)) {
             throw new IllegalStateException(Messages.LOGIN_LOCKED);
         }
 
-        Optional<User> userOpt = authenticationService.authenticate(dto.getUsername(), dto.getPassword());
+        Optional<User> userOpt = authenticationService.authenticate(request.getUsername(), request.getPassword());
         if (userOpt.isEmpty()) {
             loginAttemptService.recordFailure(clientIp);
-            log.warn("登录失败：username={}, ip={}", dto.getUsername(), clientIp);
+            log.warn("登录失败：username={}, ip={}", request.getUsername(), clientIp);
             throw new IllegalArgumentException(Messages.BAD_CREDENTIALS);
         }
 
@@ -99,7 +99,7 @@ public class AuthServiceImpl implements AuthService {
             }
         });
 
-        return new LoginResult(tokenValue, new UserProfileDTO(user));
+        return new LoginResult(tokenValue, new UserProfileResponse(user));
     }
 
     @Override
@@ -111,12 +111,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public UserProfileDTO getCurrentUser(Long userId) {
+    public UserProfileResponse getCurrentUser(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
             throw new IllegalArgumentException(Messages.USER_NOT_FOUND);
         }
-        return new UserProfileDTO(user);
+        return new UserProfileResponse(user);
     }
 
     @Override

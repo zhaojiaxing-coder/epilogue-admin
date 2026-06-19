@@ -7,13 +7,13 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * 个人资料表单
+ * 个人资料请求。
  *
  * @author epilogue
  */
 @Data
-@Schema(description = "个人资料表单")
-public class ProfileForm {
+@Schema(description = "个人资料请求")
+public class ProfileRequest {
 
     @Schema(description = "昵称", example = "admin")
     @Size(max = 50, message = "昵称长度不能超过 50 个字符")

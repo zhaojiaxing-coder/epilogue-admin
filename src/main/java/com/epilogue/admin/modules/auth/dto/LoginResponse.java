@@ -4,24 +4,24 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 登录响应 VO，前端期望: { token: "xxx", userInfo: { id, username, ... } }
+ * 登录响应，前端期望: { token: "xxx", userInfo: { id, username, ... } }
  *
  * @author epilogue
  */
 @Data
 @Builder
-public class LoginUserVo {
+public class LoginResponse {
 
     // 登录 Token
     private String token;
 
     // 用户信息
-    private UserInfoVo userInfo;
+    private UserInfo userInfo;
 
-    // 用户信息 VO
+    // 用户信息
     @Data
     @Builder
-    public static class UserInfoVo {
+    public static class UserInfo {
 
         // 用户 ID
         private Long id;

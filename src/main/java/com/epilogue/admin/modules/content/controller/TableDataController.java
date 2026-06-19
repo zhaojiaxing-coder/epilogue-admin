@@ -10,7 +10,7 @@ import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.modules.content.dto.TableDataQuery;
-import com.epilogue.admin.modules.content.dto.TableDataVo;
+import com.epilogue.admin.modules.content.dto.TableDataResponse;
 import com.epilogue.admin.modules.content.model.TableData;
 import com.epilogue.admin.modules.content.service.TableDataService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,11 +46,11 @@ public class TableDataController extends BaseController {
                 query.getPage(), query.getSize(),
                 query.getKeyword(), query.getCategory(), query.getStatus());
 
-        List<TableDataVo> voList = page.getRecords().stream()
-                .map(this::toVo)
+        List<TableDataResponse> responseList = page.getRecords().stream()
+                .map(this::toResponse)
                 .collect(Collectors.toList());
 
-        TableDataInfo dataInfo = new TableDataInfo(page.getTotal(), voList);
+        TableDataInfo dataInfo = new TableDataInfo(page.getTotal(), responseList);
         return ApiResponse.success(dataInfo);
     }
 
@@ -62,7 +62,7 @@ public class TableDataController extends BaseController {
         if (entity == null) {
             throw new ServiceException(ErrorCode.NOT_FOUND, Messages.RECORD_NOT_FOUND);
         }
-        return ApiResponse.success(toVo(entity));
+        return ApiResponse.success(toResponse(entity));
     }
 
     @Operation(summary = "新增记录")
@@ -99,13 +99,13 @@ public class TableDataController extends BaseController {
         return ApiResponse.success();
     }
 
-    private TableDataVo toVo(TableData entity) {
+    private TableDataResponse toResponse(TableData entity) {
         String statusType = switch (entity.getStatus()) {
             case "已完成" -> "success";
             case "待审核" -> "warning";
             default -> "";
         };
-        return TableDataVo.builder()
+        return TableDataResponse.builder()
                 .id(entity.getId())
                 .name(entity.getName())
                 .category(entity.getCategory())

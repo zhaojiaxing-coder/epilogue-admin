@@ -5,9 +5,9 @@ import com.epilogue.admin.common.constant.BusinessType;
 import com.epilogue.admin.common.constant.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.utils.ServletUtils;
-import com.epilogue.admin.modules.auth.dto.LoginDTO;
-import com.epilogue.admin.modules.auth.dto.LoginUserVo;
-import com.epilogue.admin.modules.auth.dto.UserProfileDTO;
+import com.epilogue.admin.modules.auth.dto.LoginRequest;
+import com.epilogue.admin.modules.auth.dto.LoginResponse;
+import com.epilogue.admin.modules.auth.dto.UserProfileResponse;
 import com.epilogue.admin.modules.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,10 +37,10 @@ public class AuthController {
     @Operation(summary = "用户登录")
     @OperationLog(title = "登录管理", businessType = BusinessType.LOGIN)
     @PostMapping("/login")
-    public ApiResponse login(@Valid @RequestBody LoginDTO dto, HttpServletRequest request) {
+    public ApiResponse login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
         String clientIp = ServletUtils.getClientIp(request);
-        AuthService.LoginResult result = authService.login(dto, clientIp);
-        return ApiResponse.success(toLoginUserVo(result));
+        AuthService.LoginResult result = authService.login(loginRequest, clientIp);
+        return ApiResponse.success(toLoginResponse(result));
     }
 
     @Operation(summary = "用户登出")
@@ -51,9 +51,9 @@ public class AuthController {
         return ApiResponse.success(Messages.LOGOUT_SUCCESS);
     }
 
-    private LoginUserVo toLoginUserVo(AuthService.LoginResult result) {
-        UserProfileDTO profile = result.userInfo();
-        LoginUserVo.UserInfoVo userInfo = LoginUserVo.UserInfoVo.builder()
+    private LoginResponse toLoginResponse(AuthService.LoginResult result) {
+        UserProfileResponse profile = result.userInfo();
+        LoginResponse.UserInfo userInfo = LoginResponse.UserInfo.builder()
                 .id(profile.getId())
                 .username(profile.getUsername())
                 .nickname(profile.getNickname())
@@ -63,7 +63,7 @@ public class AuthController {
                 .role(profile.getRole())
                 .createTime(profile.getCreateTime())
                 .build();
-        return LoginUserVo.builder()
+        return LoginResponse.builder()
                 .token(result.token())
                 .userInfo(userInfo)
                 .build();

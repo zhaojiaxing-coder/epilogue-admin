@@ -10,9 +10,9 @@ import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.common.dto.CommonPageQuery;
-import com.epilogue.admin.modules.auth.dto.PasswordForm;
-import com.epilogue.admin.modules.auth.dto.ProfileForm;
-import com.epilogue.admin.modules.auth.dto.UserForm;
+import com.epilogue.admin.modules.auth.dto.PasswordRequest;
+import com.epilogue.admin.modules.auth.dto.ProfileRequest;
+import com.epilogue.admin.modules.auth.dto.UserRequest;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.auth.service.AuthenticationService;
@@ -58,33 +58,33 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void add(UserForm form) {
-        if (form.getPassword() == null || form.getPassword().isBlank()) {
+    public void add(UserRequest request) {
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new ServiceException(ErrorCode.PARAM_VALIDATION_FAILED, Messages.VALIDATION_FAILED,
                     List.of(Map.of("field", "password", "message", Messages.PASSWORD_REQUIRED)));
         }
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(User::getUsername, form.getUsername());
+        wrapper.eq(User::getUsername, request.getUsername());
         if (userMapper.selectCount(wrapper) > 0) {
             throw new ServiceException(Messages.USERNAME_EXISTS);
         }
-        User user = User.create(form.getUsername(), passwordEncoder.encode(form.getPassword()), form.getNickname());
-        user.setEmail(form.getEmail());
-        user.setPhone(form.getPhone());
-        user.setRole(form.getRole());
+        User user = User.create(request.getUsername(), passwordEncoder.encode(request.getPassword()), request.getNickname());
+        user.setEmail(request.getEmail());
+        user.setPhone(request.getPhone());
+        user.setRole(request.getRole());
         userMapper.insert(user);
     }
 
     @Override
-    public void edit(Long id, UserForm form) {
+    public void edit(Long id, UserRequest request) {
         User user = userMapper.selectById(id);
         if (user == null) {
             throw new ServiceException(ErrorCode.NOT_FOUND, Messages.USER_NOT_FOUND);
         }
-        user.setNickname(form.getNickname());
-        user.setEmail(form.getEmail());
-        user.setPhone(form.getPhone());
-        user.setRole(form.getRole());
+        user.setNickname(request.getNickname());
+        user.setEmail(request.getEmail());
+        user.setPhone(request.getPhone());
+        user.setRole(request.getRole());
         user.setUpdateTime(LocalDateTime.now());
         userMapper.updateById(user);
     }
@@ -124,7 +124,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateProfile(ProfileForm form) {
+    public void updateProfile(ProfileRequest request) {
         Long userId = SecurityUtils.getUserId();
         if (userId == null) {
             throw new ServiceException(ErrorCode.UNAUTHORIZED);
@@ -133,12 +133,12 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new ServiceException(ErrorCode.NOT_FOUND, Messages.USER_NOT_FOUND);
         }
-        user.updateProfile(form.getNickname(), form.getEmail(), form.getPhone(), form.getAvatar());
+        user.updateProfile(request.getNickname(), request.getEmail(), request.getPhone(), request.getAvatar());
         userMapper.updateById(user);
     }
 
     @Override
-    public void changePassword(PasswordForm form) {
+    public void changePassword(PasswordRequest request) {
         Long userId = SecurityUtils.getUserId();
         if (userId == null) {
             throw new ServiceException(ErrorCode.UNAUTHORIZED);
@@ -147,10 +147,10 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new ServiceException(ErrorCode.NOT_FOUND, Messages.USER_NOT_FOUND);
         }
-        if (!passwordEncoder.matches(form.getOldPassword(), user.getPassword())) {
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
             throw new ServiceException(Messages.WRONG_OLD_PASSWORD);
         }
-        user.changePassword(passwordEncoder.encode(form.getNewPassword()));
+        user.changePassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(user);
     }
 }

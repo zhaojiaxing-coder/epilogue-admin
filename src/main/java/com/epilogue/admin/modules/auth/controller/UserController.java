@@ -7,11 +7,11 @@ import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.utils.SecurityUtils;
 import com.epilogue.admin.common.dto.CommonPageQuery;
-import com.epilogue.admin.modules.auth.dto.LoginUserVo;
-import com.epilogue.admin.modules.auth.dto.PasswordForm;
-import com.epilogue.admin.modules.auth.dto.ProfileForm;
-import com.epilogue.admin.modules.auth.dto.UserForm;
-import com.epilogue.admin.modules.auth.dto.UserProfileDTO;
+import com.epilogue.admin.modules.auth.dto.LoginResponse;
+import com.epilogue.admin.modules.auth.dto.PasswordRequest;
+import com.epilogue.admin.modules.auth.dto.ProfileRequest;
+import com.epilogue.admin.modules.auth.dto.UserRequest;
+import com.epilogue.admin.modules.auth.dto.UserProfileResponse;
 import com.epilogue.admin.modules.auth.service.AuthService;
 import com.epilogue.admin.modules.auth.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,8 +50,8 @@ public class UserController {
         if (userId == null) {
             throw new ServiceException(ErrorCode.UNAUTHORIZED);
         }
-        UserProfileDTO profile = authService.getCurrentUser(userId);
-        LoginUserVo.UserInfoVo userInfo = LoginUserVo.UserInfoVo.builder()
+        UserProfileResponse profile = authService.getCurrentUser(userId);
+        LoginResponse.UserInfo userInfo = LoginResponse.UserInfo.builder()
                 .id(profile.getId())
                 .username(profile.getUsername())
                 .nickname(profile.getNickname())
@@ -73,15 +73,15 @@ public class UserController {
 
     @Operation(summary = "新增用户")
     @PostMapping
-    public ApiResponse add(@Valid @RequestBody UserForm form) {
-        userService.add(form);
+    public ApiResponse add(@Valid @RequestBody UserRequest request) {
+        userService.add(request);
         return ApiResponse.success(Messages.CREATE_SUCCESS);
     }
 
     @Operation(summary = "编辑用户")
     @PutMapping("/{id}")
-    public ApiResponse edit(@PathVariable Long id, @Valid @RequestBody UserForm form) {
-        userService.edit(id, form);
+    public ApiResponse edit(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
+        userService.edit(id, request);
         return ApiResponse.success(Messages.UPDATE_SUCCESS);
     }
 
@@ -108,15 +108,15 @@ public class UserController {
 
     @Operation(summary = "修改当前用户个人信息")
     @PutMapping("/profile")
-    public ApiResponse updateProfile(@Valid @RequestBody ProfileForm form) {
-        userService.updateProfile(form);
+    public ApiResponse updateProfile(@Valid @RequestBody ProfileRequest request) {
+        userService.updateProfile(request);
         return ApiResponse.success(Messages.UPDATE_SUCCESS);
     }
 
     @Operation(summary = "修改当前用户密码")
     @PutMapping("/password")
-    public ApiResponse changePassword(@Valid @RequestBody PasswordForm form) {
-        userService.changePassword(form);
+    public ApiResponse changePassword(@Valid @RequestBody PasswordRequest request) {
+        userService.changePassword(request);
         return ApiResponse.success(Messages.PASSWORD_CHANGED);
     }
 }

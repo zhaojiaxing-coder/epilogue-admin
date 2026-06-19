@@ -4,12 +4,12 @@ import com.epilogue.admin.modules.auth.model.User;
 import lombok.Getter;
 
 /**
- * 用户资料 DTO（原 UserProfileQuery）
+ * 用户资料响应。
  *
  * @author epilogue
  */
 @Getter
-public class UserProfileDTO {
+public class UserProfileResponse {
 
     private final Long id;
     private final String username;
@@ -20,7 +20,7 @@ public class UserProfileDTO {
     private final String role;
     private final String createTime;
 
-    public UserProfileDTO(User user) {
+    public UserProfileResponse(User user) {
         this.id = user.getId();
         this.username = user.getUsername();
         this.nickname = user.getNickname();
