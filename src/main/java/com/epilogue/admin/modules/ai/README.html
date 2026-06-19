@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>epilogue-admin AI 模块说明</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --paper: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.75;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+    }
+    main, .toc {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    main { padding: 36px 44px; min-width: 0; }
+    .toc {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 20px;
+    }
+    .toc h2 { margin-top: 0; font-size: 18px; }
+    .toc ol { list-style: none; margin: 0; padding: 0; }
+    .toc li { margin: 6px 0; font-size: 14px; }
+    .toc-level-2 { padding-left: 12px; }
+    .toc-level-3 { padding-left: 24px; color: var(--muted); }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 {
+      margin-top: 0;
+      font-size: 34px;
+      line-height: 1.25;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+    }
+    h2 { margin-top: 40px; padding-top: 8px; font-size: 26px; }
+    h3 { margin-top: 28px; font-size: 20px; }
+    h4, h5, h6 { margin-top: 20px; }
+    p { margin: 12px 0; }
+    blockquote {
+      margin: 16px 0;
+      padding: 12px 18px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      color: #1e3a8a;
+      border-radius: 8px;
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #be123c;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.92em;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      border: 1px solid #0f172a;
+    }
+    pre code {
+      padding: 0;
+      background: transparent;
+      color: var(--code-text);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; vertical-align: top; }
+    th { background: #f9fafb; text-align: left; font-weight: 700; }
+    tr:nth-child(even) td { background: #fcfcfd; }
+    ul, ol { padding-left: 24px; }
+    @media (max-width: 980px) {
+      body { padding: 16px 10px; }
+      .container { display: block; }
+      .toc { position: static; margin-bottom: 16px; max-height: none; }
+      main { padding: 24px 18px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="toc"><h2>目录</h2><ol><li class="toc-level-1"><a href="#epilogue-admin-ai-模块说明">epilogue-admin AI 模块说明</a></li><li class="toc-level-2"><a href="#1-模块定位">1. 模块定位</a></li><li class="toc-level-2"><a href="#2-目录结构">2. 目录结构</a></li><li class="toc-level-3"><a href="#2-1-controller">2.1 controller</a></li><li class="toc-level-3"><a href="#2-2-query">2.2 query</a></li><li class="toc-level-3"><a href="#2-3-provider">2.3 provider</a></li><li class="toc-level-3"><a href="#2-4-runtime">2.4 runtime</a></li><li class="toc-level-2"><a href="#3-核心业务链路">3. 核心业务链路</a></li><li class="toc-level-3"><a href="#3-1-同步自然语言查询">3.1 同步自然语言查询</a></li><li class="toc-level-3"><a href="#3-2-sse-流式查询">3.2 SSE 流式查询</a></li><li class="toc-level-3"><a href="#3-3-文件分析">3.3 文件分析</a></li><li class="toc-level-2"><a href="#4-意图类型与-agent">4. 意图类型与 Agent</a></li><li class="toc-level-2"><a href="#5-缓存设计">5. 缓存设计</a></li><li class="toc-level-2"><a href="#6-sql-安全边界">6. SQL 安全边界</a></li><li class="toc-level-2"><a href="#7-数据表">7. 数据表</a></li><li class="toc-level-3"><a href="#7-1-mysql-表">7.1 MySQL 表</a></li><li class="toc-level-3"><a href="#7-2-postgresql-pgvector-表">7.2 PostgreSQL + pgvector 表</a></li><li class="toc-level-2"><a href="#8-接口清单">8. 接口清单</a></li><li class="toc-level-3"><a href="#8-1-查询接口">8.1 查询接口</a></li><li class="toc-level-3"><a href="#8-2-文件分析接口">8.2 文件分析接口</a></li><li class="toc-level-3"><a href="#8-3-历史接口">8.3 历史接口</a></li><li class="toc-level-2"><a href="#9-配置项">9. 配置项</a></li><li class="toc-level-2"><a href="#10-可观测性">10. 可观测性</a></li><li class="toc-level-3"><a href="#10-1-micrometer-指标">10.1 Micrometer 指标</a></li><li class="toc-level-3"><a href="#10-2-大屏快照">10.2 大屏快照</a></li><li class="toc-level-2"><a href="#11-安全设计">11. 安全设计</a></li><li class="toc-level-2"><a href="#12-常量与枚举">12. 常量与枚举</a></li><li class="toc-level-2"><a href="#13-本地开发与验证">13. 本地开发与验证</a></li><li class="toc-level-3"><a href="#13-1-必要依赖">13.1 必要依赖</a></li><li class="toc-level-3"><a href="#13-2-推荐环境变量">13.2 推荐环境变量</a></li><li class="toc-level-3"><a href="#13-3-测试">13.3 测试</a></li><li class="toc-level-2"><a href="#14-扩展指南">14. 扩展指南</a></li><li class="toc-level-3"><a href="#14-1-新增可查询业务表">14.1 新增可查询业务表</a></li><li class="toc-level-3"><a href="#14-2-新增意图类型">14.2 新增意图类型</a></li><li class="toc-level-3"><a href="#14-3-新增图表类型">14.3 新增图表类型</a></li><li class="toc-level-3"><a href="#14-4-新增外部模型供应商">14.4 新增外部模型供应商</a></li><li class="toc-level-2"><a href="#15-常见问题">15. 常见问题</a></li><li class="toc-level-3"><a href="#15-1-为什么-llm-生成的-sql-还要二次校验">15.1 为什么 LLM 生成的 SQL 还要二次校验？</a></li><li class="toc-level-3"><a href="#15-2-pgvector-不可用会影响查询吗">15.2 pgvector 不可用会影响查询吗？</a></li><li class="toc-level-3"><a href="#15-3-为什么查询历史只保存前-20-行">15.3 为什么查询历史只保存前 20 行？</a></li><li class="toc-level-3"><a href="#15-4-文件分析为什么要校验魔数">15.4 文件分析为什么要校验魔数？</a></li><li class="toc-level-3"><a href="#15-5-为什么限流器-redis-异常时默认放行">15.5 为什么限流器 Redis 异常时默认放行？</a></li><li class="toc-level-2"><a href="#16-维护注意事项">16. 维护注意事项</a></li></ol></nav>
+    <main>
+<h1 id="epilogue-admin-ai-模块说明">epilogue-admin AI 模块说明</h1>
+<blockquote>
+<p>本文档面向后端开发、前端联调、测试验证和后续维护人员，说明 <code>com.epilogue.admin.modules.ai</code> 模块的业务能力、代码结构、核心链路、安全边界、接口协议、配置项和扩展方式。</p>
+</blockquote>
+<h2 id="1-模块定位">1. 模块定位</h2>
+<p>AI 模块为后台管理系统提供三类智能能力：</p>
+<ol>
+<li>1. <strong>自然语言查数（NL2SQL）</strong>：用户输入自然语言问题，系统识别意图、生成只读 SQL、执行查询、推荐图表、生成摘要洞察并保存历史。主入口在 <code>AiQueryController</code> 的 <code>/api/ai/query</code>、<code>/api/ai/query-stream</code> 与短期任务流接口，见 <code>src/main/java/com/epilogue/admin/modules/ai/controller/AiQueryController.java:78</code>。</li>
+<li>2. <strong>多 Agent 编排</strong>：先做意图识别，再根据意图路由到 NL2SQL、日志分析、文件分析引导或通用帮助 Agent。意图识别入口见 <code>src/main/java/com/epilogue/admin/modules/ai/query/IntentRecognizer.java:35</code>，Agent 计划生成入口见 <code>src/main/java/com/epilogue/admin/modules/ai/query/AgentOrchestrator.java:17</code>。</li>
+<li>3. <strong>文件智能分析</strong>：支持图片和 PDF 上传，通过多模态模型提取 OCR、内容描述与摘要，并记录分析历史。入口见 <code>src/main/java/com/epilogue/admin/modules/ai/controller/AiFileController.java:43</code>，实现见 <code>src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:65</code>。</li>
+</ol>
+<p>模块同时提供：</p>
+<ul>
+<li>- Redis 精确缓存与语义缓存。</li>
+<li>- PostgreSQL + pgvector 语义相似度检索。</li>
+<li>- JSqlParser AST 级 SQL 安全校验。</li>
+<li>- Redis Lua 滑动窗口限流。</li>
+<li>- SSE 流式进度推送。</li>
+<li>- 查询历史、文件分析历史、工具调用轨迹与可观测性指标。</li>
+</ul>
+<h2 id="2-目录结构">2. 目录结构</h2>
+<pre><code class=" language-text">src/main/java/com/epilogue/admin/modules/ai
+├── config/        # AI 相关数据源配置：只读 MySQL、pgvector PostgreSQL
+├── constant/      # AI 协议、状态、图表、缓存层级、链路阶段常量/枚举
+├── controller/    # HTTP API：查询、文件分析、历史记录
+├── dto/           # 请求/响应 DTO
+├── mapper/        # MyBatis-Plus Mapper
+├── model/         # 持久化模型与运行结果模型
+├── provider/      # 外部模型能力封装：DeepSeek、Embedding、Qwen-VL、图片压缩
+├── query/         # NL2SQL、Agent、缓存、数据目录、图表推断、SQL 安全
+├── runtime/       # 运行态能力：指标、短期任务注册表、限流器、工具调用轨迹
+└── service/       # 业务服务：查询、文件分析、历史管理</code></pre>
+<h3 id="2-1-controller">2.1 controller</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>类</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>AiQueryController</code></td>
+<td>自然语言查询、SSE 流式查询、短期任务创建和任务状态查询，主路由为 <code>/api/ai</code>，见 <code>src/main/java/com/epilogue/admin/modules/ai/controller/AiQueryController.java:54</code>。</td>
+</tr>
+<tr>
+<td><code>AiFileController</code></td>
+<td>文件上传分析接口，主路由为 <code>/api/ai/file/analyze</code>。</td>
+</tr>
+<tr>
+<td><code>AiQueryHistoryController</code></td>
+<td>查询历史分页、删除、清空。</td>
+</tr>
+<tr>
+<td><code>AiFileAnalysisHistoryController</code></td>
+<td>文件分析历史分页、删除、清空。</td>
+</tr>
+</tbody></table></div>
+<h3 id="2-2-query">2.2 query</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>类</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>IntentRecognizer</code></td>
+<td>基于关键词打分的轻量级意图识别器，避免每次分类都调用 LLM。</td>
+</tr>
+<tr>
+<td><code>AgentOrchestrator</code></td>
+<td>将意图转换为 Agent 执行计划。</td>
+</tr>
+<tr>
+<td><code>AgentRuntime</code></td>
+<td>执行非 NL2SQL Agent，包括日志分析、通用帮助和文件分析引导，见 <code>src/main/java/com/epilogue/admin/modules/ai/query/AgentRuntime.java:86</code>。</td>
+</tr>
+<tr>
+<td><code>AiQueryCacheService</code></td>
+<td>Redis 精确缓存、Redis 语义缓存、pgvector 语义检索协调。</td>
+</tr>
+<tr>
+<td><code>AiQueryVectorRepository</code></td>
+<td>PostgreSQL + pgvector 向量读写，语义检索阈值和 TopK 来自配置。</td>
+</tr>
+<tr>
+<td><code>AiDataCatalog</code></td>
+<td>NL2SQL 可见表、字段说明和安全白名单的单一目录，见 <code>src/main/java/com/epilogue/admin/modules/ai/query/AiDataCatalog.java:42</code>。</td>
+</tr>
+<tr>
+<td><code>SqlSafetyValidator</code></td>
+<td>SQL 安全闸门，只允许单条 SELECT、白名单表、禁止敏感字段/危险函数/<code>SELECT *</code>，见 <code>src/main/java/com/epilogue/admin/modules/ai/query/SqlSafetyValidator.java:78</code>。</td>
+</tr>
+<tr>
+<td><code>ChartTypeDetector</code></td>
+<td>根据 SQL 结构推断 <code>TABLE</code>、<code>LINE</code>、<code>BAR</code>、<code>PIE</code>。</td>
+</tr>
+</tbody></table></div>
+<h3 id="2-3-provider">2.3 provider</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>类</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>DeepSeekProvider</code></td>
+<td>调用 DeepSeek Chat API 生成 SQL 和数据洞察，生成 SQL 入口见 <code>src/main/java/com/epilogue/admin/modules/ai/provider/DeepSeekProvider.java:66</code>。</td>
+</tr>
+<tr>
+<td><code>DeepSeekEmbeddingProvider</code></td>
+<td>调用 Embedding 能力，将自然语言问题转为向量。</td>
+</tr>
+<tr>
+<td><code>QwenVlProvider</code></td>
+<td>调用 Qwen-VL 多模态模型分析图片/PDF，入口见 <code>src/main/java/com/epilogue/admin/modules/ai/provider/QwenVlProvider.java:61</code>。</td>
+</tr>
+<tr>
+<td><code>ImageCompressionUtil</code></td>
+<td>上传图片进入模型前的压缩工具，降低多模态请求体积。</td>
+</tr>
+</tbody></table></div>
+<h3 id="2-4-runtime">2.4 runtime</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>类</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>RateLimiter</code></td>
+<td>Redis Lua 滑动窗口限流器，查询和文件分析分 scope 限流，见 <code>src/main/java/com/epilogue/admin/modules/ai/runtime/RateLimiter.java:74</code>。</td>
+</tr>
+<tr>
+<td><code>AiQueryTaskRegistry</code></td>
+<td>短期 query task 注册表，用于解决 EventSource URL 暴露登录 Token 的问题。</td>
+</tr>
+<tr>
+<td><code>AiMetricsService</code></td>
+<td>Micrometer 指标和大屏内存快照，快照入口见 <code>src/main/java/com/epilogue/admin/modules/ai/runtime/AiMetricsService.java:217</code>。</td>
+</tr>
+<tr>
+<td><code>ToolCallTrace</code></td>
+<td>记录工具调用名称、耗时、状态和附加信息，返回给前端与历史记录。</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-核心业务链路">3. 核心业务链路</h2>
+<h3 id="3-1-同步自然语言查询">3.1 同步自然语言查询</h3>
+<p>接口：<code>POST /api/ai/query</code></p>
+<p>主流程：</p>
+<pre><code class=" language-text">用户问题
+  ↓
+限流校验 RateLimiter
+  ↓
+IntentRecognizer 识别意图
+  ↓
+AgentOrchestrator 生成 AgentPlan
+  ↓
+AgentRuntime 尝试执行非 NL2SQL Agent
+  ├─ LOG_ANALYSIS      → 直接查询操作日志并生成规则洞察
+  ├─ GENERAL_HELP      → 返回系统能力说明
+  ├─ FILE_ANALYSIS     → 返回文件上传入口指引
+  └─ DATA_QUERY/CHART  → 继续 NL2SQL 主链路
+        ↓
+Redis 精确缓存 EXACT
+        ↓ 未命中
+Redis/pgvector 语义缓存 SEMANTIC
+        ↓ 未命中
+DeepSeek 生成 SQL
+        ↓
+SqlSafetyValidator 安全校验和 LIMIT 规范化
+        ↓
+只读 JdbcTemplate 执行 SQL
+        ↓
+ChartTypeDetector 推荐图表
+        ↓
+DeepSeek 生成 summary/insights/suggestions
+        ↓
+写缓存、写 pgvector、写查询历史、记录指标
+        ↓
+返回 Nl2SqlResponse</code></pre>
+<p>关键实现位置：</p>
+<ul>
+<li>- 查询服务主入口：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:102</code></li>
+<li>- 精确缓存检查：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:140</code></li>
+<li>- 语义缓存检查：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:158</code></li>
+<li>- LLM 生成 SQL：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:181</code></li>
+<li>- SQL 安全校验：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:193</code></li>
+<li>- 只读查询执行：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:219</code></li>
+<li>- 查询历史保存：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:400</code></li>
+</ul>
+<h3 id="3-2-sse-流式查询">3.2 SSE 流式查询</h3>
+<p>模块提供两种流式方式：</p>
+<ol>
+<li>1. <code>GET /api/ai/query-stream?question=...</code>：直接用 query 参数订阅。</li>
+<li>2. 推荐方式：</li>
+</ol>
+<ul>
+<li>- <code>POST /api/ai/query-tasks</code> 创建短期 <code>taskId</code>。</li>
+<li>- <code>GET /api/ai/query-tasks/{taskId}/stream</code> 用 <code>taskId</code> 建立 SSE。</li>
+</ul>
+<p>推荐短期任务方式的原因：浏览器 <code>EventSource</code> 不方便设置自定义鉴权 Header，直接把 Token 放 URL 有泄露风险；短期 <code>taskId</code> 可以通过普通鉴权请求创建，再由 SSE 使用一次性任务订阅。</p>
+<p>SSE 响应会设置：</p>
+<ul>
+<li>- <code>Cache-Control: no-cache</code></li>
+<li>- <code>X-Accel-Buffering: no</code></li>
+</ul>
+<p>配置位置见 <code>src/main/java/com/epilogue/admin/modules/ai/controller/AiQueryController.java:163</code>。</p>
+<h4 id="sse-事件">SSE 事件</h4>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>事件名</th>
+<th>说明</th>
+<th>数据字段</th>
+</tr></thead><tbody>
+<tr>
+<td><code>connected</code></td>
+<td>SSE 连接建立</td>
+<td><code>message</code>, <code>progress</code>, 可选 <code>taskId</code></td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>阶段进度</td>
+<td><code>stage</code>, <code>message</code>, <code>progress</code>, <code>payload</code></td>
+</tr>
+<tr>
+<td><code>done</code></td>
+<td>查询完成</td>
+<td><code>stage</code>, <code>message</code>, <code>progress</code>, <code>result</code>, 可选 <code>taskId</code></td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>查询失败</td>
+<td><code>stage</code>, <code>message</code>, <code>progress</code>, 可选 <code>taskId</code></td>
+</tr>
+</tbody></table></div>
+<p>事件名、字段名、阶段名统一定义在 <code>src/main/java/com/epilogue/admin/modules/ai/constant/AiSseConstants.java:8</code> 和 <code>src/main/java/com/epilogue/admin/modules/ai/constant/AiPipelineStage.java:8</code>。</p>
+<h3 id="3-3-文件分析">3.3 文件分析</h3>
+<p>接口：<code>POST /api/ai/file/analyze</code></p>
+<p>处理流程：</p>
+<pre><code class=" language-text">MultipartFile
+  ↓
+Content-Type 白名单校验
+  ↓
+文件大小校验（最大 10MB）
+  ↓
+读取文件字节并计算 SHA-256
+  ↓
+魔数校验，防止伪造 Content-Type
+  ↓
+图片压缩（仅 image/*）
+  ↓
+Base64 编码
+  ↓
+Qwen-VL 分析 OCR/描述/摘要
+  ↓
+解析 JSON；失败则降级为文本摘要
+  ↓
+写文件分析历史、记录指标
+  ↓
+返回 FileAnalysisResponse</code></pre>
+<p>安全相关实现：</p>
+<ul>
+<li>- 文件类型白名单：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:35</code></li>
+<li>- 单文件大小上限：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:40</code></li>
+<li>- 魔数校验：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:138</code></li>
+<li>- 历史保存：<code>src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:183</code></li>
+</ul>
+<h2 id="4-意图类型与-agent">4. 意图类型与 Agent</h2>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>意图</th>
+<th>触发场景</th>
+<th>主 Agent</th>
+<th>当前执行方式</th>
+</tr></thead><tbody>
+<tr>
+<td><code>DATA_QUERY</code></td>
+<td>统计、查询、排行、分布、金额、数量等问题</td>
+<td><code>NL2SQL_AGENT</code></td>
+<td>走 NL2SQL 主链路</td>
+</tr>
+<tr>
+<td><code>CHART_GENERATION</code></td>
+<td>图表、趋势、柱状图、折线图、饼图、可视化</td>
+<td><code>CHART_AGENT</code></td>
+<td>走 NL2SQL 主链路并强化图表推荐</td>
+</tr>
+<tr>
+<td><code>LOG_ANALYSIS</code></td>
+<td>日志、失败、异常、报错、接口耗时、trace</td>
+<td><code>LOG_ANALYSIS_AGENT</code></td>
+<td><code>AgentRuntime</code> 直接查询操作日志并生成规则洞察</td>
+</tr>
+<tr>
+<td><code>FILE_ANALYSIS</code></td>
+<td>文件、上传、附件、图片、文档解析</td>
+<td><code>FILE_ANALYSIS_AGENT</code></td>
+<td>文本查询接口返回上传入口指引，真实分析走文件接口</td>
+</tr>
+<tr>
+<td><code>GENERAL_HELP</code></td>
+<td>未命中明确业务关键词或通用咨询</td>
+<td><code>GENERAL_AGENT</code></td>
+<td>返回系统 AI 能力说明</td>
+</tr>
+</tbody></table></div>
+<p>意图关键词规则见 <code>src/main/java/com/epilogue/admin/modules/ai/query/IntentRecognizer.java:18</code>。</p>
+<h2 id="5-缓存设计">5. 缓存设计</h2>
+<p>AI 查询结果来源/缓存层级统一定义在 <code>AiCacheLevel</code>：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>层级</th>
+<th>含义</th>
+<th>存储</th>
+<th>典型来源</th>
+</tr></thead><tbody>
+<tr>
+<td><code>EXACT</code></td>
+<td>精确缓存命中，自然语言问题 Hash 完全一致</td>
+<td>Redis <code>ai:query:exact:{hash}</code></td>
+<td>重复问题</td>
+</tr>
+<tr>
+<td><code>SEMANTIC</code></td>
+<td>语义缓存命中，向量相似问题复用结果</td>
+<td>Redis <code>ai:query:semantic:{hash}</code> + pgvector</td>
+<td>相似表达</td>
+</tr>
+<tr>
+<td><code>LLM</code></td>
+<td>缓存未命中，实时调用模型生成 SQL</td>
+<td>无直接缓存来源，生成后回写缓存</td>
+<td>新问题</td>
+</tr>
+<tr>
+<td><code>AGENT</code></td>
+<td>Agent 规则直出，不走 NL2SQL</td>
+<td>运行时生成并写历史</td>
+<td>日志分析、通用帮助、文件分析引导</td>
+</tr>
+</tbody></table></div>
+<p>缓存协调入口见 <code>src/main/java/com/epilogue/admin/modules/ai/query/AiQueryCacheService.java:54</code>。pgvector 语义查询见 <code>src/main/java/com/epilogue/admin/modules/ai/query/AiQueryVectorRepository.java:48</code>。</p>
+<h2 id="6-sql-安全边界">6. SQL 安全边界</h2>
+<p>NL2SQL 链路并不信任模型输出，所有候选 SQL 都必须经过 <code>SqlSafetyValidator</code>：</p>
+<ol>
+<li>1. SQL 不能为空。</li>
+<li>2. 移除注释后禁止多语句和分号拼接。</li>
+<li>3. 只允许单条 <code>SELECT</code>。</li>
+<li>4. 禁止 <code>SELECT *</code>。</li>
+<li>5. 禁止查询敏感字段，例如 <code>password</code>。</li>
+<li>6. 禁止访问系统库，例如 <code>information_schema</code>、<code>mysql</code>、<code>performance_schema</code>、<code>sys</code>。</li>
+<li>7. 禁止危险函数，例如 <code>SLEEP</code>、<code>BENCHMARK</code>、<code>LOAD_FILE</code>、<code>GET_LOCK</code> 等。</li>
+<li>8. 只允许访问 <code>AiDataCatalog.queryableTables()</code> 白名单表。</li>
+<li>9. 强制追加或修正 <code>LIMIT</code>，最大值来自 <code>ai.nl2sql.cache.max-results</code>。</li>
+</ol>
+<p>安全校验入口见 <code>src/main/java/com/epilogue/admin/modules/ai/query/SqlSafetyValidator.java:78</code>，白名单数据目录见 <code>src/main/java/com/epilogue/admin/modules/ai/query/AiDataCatalog.java:13</code>。</p>
+<h2 id="7-数据表">7. 数据表</h2>
+<h3 id="7-1-mysql-表">7.1 MySQL 表</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>表名</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ai_query_history</code></td>
+<td>保存自然语言问题、生成 SQL、查询结果裁剪、图表类型、缓存层级、意图、Agent 计划、工具调用、洞察、状态和失败原因。表结构见 <code>src/main/resources/db/schema.sql:206</code>。</td>
+</tr>
+<tr>
+<td><code>ai_file_analysis_history</code></td>
+<td>保存文件名、类型、大小、SHA-256、OCR、描述、摘要、耗时、状态和失败原因。表结构见 <code>src/main/resources/db/schema.sql:255</code>。</td>
+</tr>
+</tbody></table></div>
+<p>NL2SQL 允许查询的业务表包括：</p>
+<ul>
+<li>- <code>table_data</code></li>
+<li>- <code>sys_user</code></li>
+<li>- <code>sys_menu</code></li>
+<li>- <code>sys_operation_log</code></li>
+<li>- <code>sys_file</code></li>
+<li>- <code>sys_dict_type</code></li>
+<li>- <code>sys_dict_data</code></li>
+<li>- <code>sys_config</code></li>
+<li>- <code>sys_notification</code></li>
+<li>- <code>ai_query_history</code></li>
+<li>- <code>ai_file_analysis_history</code></li>
+</ul>
+<h3 id="7-2-postgresql-pgvector-表">7.2 PostgreSQL + pgvector 表</h3>
+<p>语义缓存使用 <code>ai_query_embedding</code>，DDL 在 <code>schema.sql</code> 中以注释形式给出，见 <code>src/main/resources/db/schema.sql:233</code>。启用时需要在 PostgreSQL 中创建 <code>vector</code> 扩展和 <code>ivfflat</code> 索引。</p>
+<h2 id="8-接口清单">8. 接口清单</h2>
+<h3 id="8-1-查询接口">8.1 查询接口</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/ai/query</code></td>
+<td>同步自然语言查询。</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/ai/query-stream?question=...</code></td>
+<td>直接 SSE 查询流。</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/ai/query-tasks</code></td>
+<td>创建短期 SSE 查询任务。</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/ai/query-tasks/{taskId}</code></td>
+<td>查询短期任务状态。</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/ai/query-tasks/{taskId}/stream</code></td>
+<td>通过短期任务订阅 SSE 查询流。</td>
+</tr>
+</tbody></table></div>
+<p>同步查询请求体示例：</p>
+<pre><code class=" language-json">{
+  &quot;question&quot;: &quot;按分类统计项目金额，并按金额从高到低排序&quot;
+}</code></pre>
+<p>同步查询响应核心字段：</p>
+<pre><code class=" language-json">{
+  &quot;question&quot;: &quot;按分类统计项目金额，并按金额从高到低排序&quot;,
+  &quot;generatedSql&quot;: &quot;SELECT category, SUM(amount) AS total_amount FROM table_data GROUP BY category ORDER BY total_amount DESC LIMIT 500&quot;,
+  &quot;rows&quot;: [],
+  &quot;columns&quot;: [&quot;category&quot;, &quot;total_amount&quot;],
+  &quot;chartType&quot;: &quot;BAR&quot;,
+  &quot;cacheLevel&quot;: &quot;LLM&quot;,
+  &quot;executionTimeMs&quot;: 1234,
+  &quot;summary&quot;: &quot;已按分类汇总项目金额。&quot;,
+  &quot;insights&quot;: [&quot;科技分类金额最高&quot;],
+  &quot;suggestions&quot;: [&quot;按月份查看金额趋势&quot;],
+  &quot;confidence&quot;: 0.83,
+  &quot;intent&quot;: {},
+  &quot;agentPlan&quot;: {},
+  &quot;toolCalls&quot;: []
+}</code></pre>
+<h3 id="8-2-文件分析接口">8.2 文件分析接口</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/ai/file/analyze</code></td>
+<td>上传图片或 PDF 并分析。</td>
+</tr>
+</tbody></table></div>
+<p>限制：</p>
+<ul>
+<li>- 支持类型：<code>image/png</code>、<code>image/jpeg</code>、<code>image/jpg</code>、<code>image/gif</code>、<code>image/webp</code>、<code>application/pdf</code>。</li>
+<li>- 单文件最大：10MB。</li>
+<li>- 会校验文件头魔数，Content-Type 与真实文件不匹配会拒绝。</li>
+</ul>
+<h3 id="8-3-历史接口">8.3 历史接口</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>方法</th>
+<th>路径</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/ai/query-history/list</code></td>
+<td>查询当前用户的 AI 查询历史。</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/ai/query-history/{id}</code></td>
+<td>删除当前用户自己的某条查询历史。</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/ai/query-history/clear</code></td>
+<td>清空当前用户查询历史。</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/ai/file-history/list</code></td>
+<td>查询当前用户的文件分析历史。</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/ai/file-history/{id}</code></td>
+<td>删除当前用户自己的某条文件分析历史。</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/ai/file-history/clear</code></td>
+<td>清空当前用户文件分析历史。</td>
+</tr>
+</tbody></table></div>
+<p>历史服务会检查用户上下文，缺少用户上下文时返回空列表或拒绝删除，越权访问会记录指标。</p>
+<h2 id="9-配置项">9. 配置项</h2>
+<p>配置位于 <code>src/main/resources/application.yml:92</code>。</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>配置</th>
+<th>默认值</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ai.deepseek.api-key</code></td>
+<td><code>${DEEPSEEK_API_KEY:sk-your-api-key}</code></td>
+<td>DeepSeek API Key。</td>
+</tr>
+<tr>
+<td><code>ai.deepseek.base-url</code></td>
+<td><code>https://api.deepseek.com</code></td>
+<td>DeepSeek API Base URL。</td>
+</tr>
+<tr>
+<td><code>ai.deepseek.model</code></td>
+<td><code>deepseek-chat</code></td>
+<td>SQL 与洞察生成模型。</td>
+</tr>
+<tr>
+<td><code>ai.deepseek.timeout</code></td>
+<td><code>60s</code></td>
+<td>DeepSeek 请求超时。</td>
+</tr>
+<tr>
+<td><code>ai.deepseek.embedding.base-url</code></td>
+<td><code>https://api.deepseek.com</code></td>
+<td>Embedding Base URL。</td>
+</tr>
+<tr>
+<td><code>ai.deepseek.embedding.api-key</code></td>
+<td><code>${DEEPSEEK_API_KEY:sk-your-api-key}</code></td>
+<td>Embedding API Key。</td>
+</tr>
+<tr>
+<td><code>ai.deepseek.embedding.model</code></td>
+<td><code>deepseek-chat</code></td>
+<td>Embedding 模型名。</td>
+</tr>
+<tr>
+<td><code>ai.qwen-vl.api-key</code></td>
+<td><code>${QWEN_VL_API_KEY:sk-your-api-key}</code></td>
+<td>Qwen-VL API Key。</td>
+</tr>
+<tr>
+<td><code>ai.qwen-vl.base-url</code></td>
+<td><code>https://dashscope.aliyuncs.com/compatible-mode/v1</code></td>
+<td>Qwen-VL Base URL。</td>
+</tr>
+<tr>
+<td><code>ai.qwen-vl.model</code></td>
+<td><code>qwen-vl-max</code></td>
+<td>文件分析多模态模型。</td>
+</tr>
+<tr>
+<td><code>ai.qwen-vl.timeout</code></td>
+<td><code>120s</code></td>
+<td>Qwen-VL 请求超时。</td>
+</tr>
+<tr>
+<td><code>ai.nl2sql.cache.exact-ttl</code></td>
+<td><code>3600</code></td>
+<td>精确缓存 TTL，单位秒。</td>
+</tr>
+<tr>
+<td><code>ai.nl2sql.cache.semantic-ttl</code></td>
+<td><code>7200</code></td>
+<td>语义缓存 TTL，单位秒。</td>
+</tr>
+<tr>
+<td><code>ai.nl2sql.cache.max-results</code></td>
+<td><code>500</code></td>
+<td>查询最大返回行数，同时用于 SQL LIMIT 规范化。</td>
+</tr>
+<tr>
+<td><code>ai.nl2sql.cache.semantic-threshold</code></td>
+<td><code>0.85</code></td>
+<td>pgvector 语义命中阈值。</td>
+</tr>
+<tr>
+<td><code>ai.nl2sql.cache.semantic-topk</code></td>
+<td><code>3</code></td>
+<td>pgvector 候选 TopK。</td>
+</tr>
+<tr>
+<td><code>ai.ratelimit.file-analysis.max-requests</code></td>
+<td><code>5</code></td>
+<td>文件分析窗口内最大请求数。</td>
+</tr>
+<tr>
+<td><code>ai.ratelimit.file-analysis.window-seconds</code></td>
+<td><code>60</code></td>
+<td>文件分析限流窗口秒数。</td>
+</tr>
+<tr>
+<td><code>ai.history.retention-days</code></td>
+<td><code>30</code></td>
+<td>历史保留天数配置。</td>
+</tr>
+<tr>
+<td><code>ai.history.cleanup-cron</code></td>
+<td><code>0 0 3 * * ?</code></td>
+<td>历史清理 Cron 配置。</td>
+</tr>
+</tbody></table></div>
+<p><code>RateLimiter</code> 代码还支持查询接口限流默认值：<code>query.max-requests=20</code>、<code>query.window-seconds=60</code>，见 <code>src/main/java/com/epilogue/admin/modules/ai/runtime/RateLimiter.java:41</code>。</p>
+<h2 id="10-可观测性">10. 可观测性</h2>
+<h3 id="10-1-micrometer-指标">10.1 Micrometer 指标</h3>
+<p><code>AiMetricsService</code> 注册的主要指标包括：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>指标</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ai.llm.call.total</code></td>
+<td>LLM 调用总数。</td>
+</tr>
+<tr>
+<td><code>ai.llm.call.success</code></td>
+<td>LLM 调用成功数。</td>
+</tr>
+<tr>
+<td><code>ai.llm.call.failure</code></td>
+<td>LLM 调用失败数。</td>
+</tr>
+<tr>
+<td><code>ai.llm.call.latency</code></td>
+<td>LLM 调用延迟。</td>
+</tr>
+<tr>
+<td><code>ai.cache.hit</code></td>
+<td>缓存命中次数，按 <code>level</code> 区分 <code>EXACT</code> / <code>SEMANTIC</code>。</td>
+</tr>
+<tr>
+<td><code>ai.cache.miss</code></td>
+<td>缓存未命中次数。</td>
+</tr>
+<tr>
+<td><code>ai.token.consumed</code></td>
+<td>Token 消耗总量预留指标。</td>
+</tr>
+</tbody></table></div>
+<h3 id="10-2-大屏快照">10.2 大屏快照</h3>
+<p><code>snapshot()</code> 会返回：</p>
+<ul>
+<li>- AI 查询总数。</li>
+<li>- 意图平均置信度。</li>
+<li>- 工具调用数。</li>
+<li>- Pipeline 日志数。</li>
+<li>- 缓存命中率。</li>
+<li>- SQL 安全拦截数。</li>
+<li>- 历史越权拦截数。</li>
+<li>- AI/LLM/SSE 失败数。</li>
+<li>- 查询趋势、置信度趋势。</li>
+<li>- 意图分布、工具状态分布。</li>
+<li>- 最近 Pipeline 日志。</li>
+</ul>
+<h2 id="11-安全设计">11. 安全设计</h2>
+<ol>
+<li>1. <strong>鉴权与用户隔离</strong>：查询和历史接口使用当前登录用户上下文；历史删除/清空只操作当前用户数据。</li>
+<li>2. <strong>SSE Token 防泄露</strong>：推荐短期 <code>taskId</code> 方案，避免将登录 Token 放入 EventSource URL。</li>
+<li>3. <strong>SQL 只读执行</strong>：模型只负责生成候选 SQL，最终执行前必须通过 AST 安全校验。</li>
+<li>4. <strong>只读数据源</strong>：查询执行使用 <code>readOnlyJdbcTemplate</code>，由 <code>ReadOnlyDataSourceConfig</code> 提供。</li>
+<li>5. <strong>表/字段白名单</strong>：只允许查询 <code>AiDataCatalog</code> 中声明的业务表，并禁止敏感字段。</li>
+<li>6. <strong>文件魔数校验</strong>：避免仅依赖 Content-Type，降低伪造上传风险。</li>
+<li>7. <strong>限流</strong>：Redis Lua 滑动窗口限制高频 AI 请求；Redis 异常时默认放行，避免限流基础设施故障影响主业务。</li>
+<li>8. <strong>历史裁剪</strong>：查询历史只保存前 20 行结果，避免大结果集长期落库。</li>
+</ol>
+<h2 id="12-常量与枚举">12. 常量与枚举</h2>
+<p>常量统一放在 <code>constant</code> 包，避免魔法值散落：</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>类</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td><code>AiCacheLevel</code></td>
+<td><code>EXACT</code>、<code>SEMANTIC</code>、<code>LLM</code>、<code>AGENT</code>。</td>
+</tr>
+<tr>
+<td><code>AiChartType</code></td>
+<td><code>TABLE</code>、<code>LINE</code>、<code>BAR</code>、<code>PIE</code>。</td>
+</tr>
+<tr>
+<td><code>AiHistoryStatus</code></td>
+<td><code>SUCCESS</code>、<code>FAILURE</code>，并支持从 <code>OperationStatus</code> 转换。</td>
+</tr>
+<tr>
+<td><code>AiPipelineStage</code></td>
+<td>查询/Agent/SSE 链路阶段和默认进度。</td>
+</tr>
+<tr>
+<td><code>AiSseConstants</code></td>
+<td>SSE Header、事件名、字段名和标准阶段名。</td>
+</tr>
+</tbody></table></div>
+<h2 id="13-本地开发与验证">13. 本地开发与验证</h2>
+<h3 id="13-1-必要依赖">13.1 必要依赖</h3>
+<ul>
+<li>- JDK 17。</li>
+<li>- MySQL：主库和只读库可指向同一实例，建议生产上使用真实只读账号。</li>
+<li>- Redis：缓存、限流依赖。</li>
+<li>- PostgreSQL + pgvector：语义缓存可选；异常时会降级跳过，不阻塞主查询。</li>
+<li>- DeepSeek API Key：NL2SQL、数据洞察、Embedding。</li>
+<li>- Qwen-VL API Key：文件分析。</li>
+</ul>
+<h3 id="13-2-推荐环境变量">13.2 推荐环境变量</h3>
+<pre><code class=" language-bash">export DB_USERNAME=root
+export DB_PASSWORD=your-password
+export DB_READONLY_USERNAME=readonly_user
+export DB_READONLY_PASSWORD=readonly-password
+export REDIS_HOST=localhost
+export REDIS_PORT=6379
+export PGVECTOR_HOST=localhost
+export PGVECTOR_DB=epilogue_vector
+export PGVECTOR_USERNAME=postgres
+export PGVECTOR_PASSWORD=your-password
+export DEEPSEEK_API_KEY=sk-xxx
+export QWEN_VL_API_KEY=sk-xxx</code></pre>
+<h3 id="13-3-测试">13.3 测试</h3>
+<pre><code class=" language-bash">mvn test</code></pre>
+<p>当前已有 AI 相关测试覆盖：</p>
+<ul>
+<li>- SQL 安全校验。</li>
+<li>- Schema Context。</li>
+<li>- 查询任务注册表。</li>
+<li>- AI 指标快照。</li>
+<li>- 文件分析服务。</li>
+<li>- 查询历史与文件历史权限边界。</li>
+</ul>
+<p>测试文件位于 <code>src/test/java/com/epilogue/admin/modules/ai</code>。</p>
+<h2 id="14-扩展指南">14. 扩展指南</h2>
+<h3 id="14-1-新增可查询业务表">14.1 新增可查询业务表</h3>
+<ol>
+<li>1. 在 <code>AiDataCatalog.queryableTables()</code> 中加入表名。</li>
+<li>2. 在 <code>AiDataCatalog.schemaContext()</code> 中补充表说明、字段说明、典型问题和示例。</li>
+<li>3. 如存在敏感字段，加入 <code>forbiddenColumns()</code>。</li>
+<li>4. 为 <code>SqlSafetyValidator</code> 增加必要测试。</li>
+</ol>
+<h3 id="14-2-新增意图类型">14.2 新增意图类型</h3>
+<ol>
+<li>1. 在 <code>IntentType</code> 中新增枚举。</li>
+<li>2. 在 <code>IntentRecognizer</code> 中增加关键词或识别规则。</li>
+<li>3. 在 <code>AgentOrchestrator</code> 中增加 Agent 计划。</li>
+<li>4. 如需要直出结果，在 <code>AgentRuntime.tryExecute()</code> 中增加执行分支。</li>
+<li>5. 在 <code>AiMetricsService.displayName()</code> 中增加展示名称。</li>
+<li>6. 更新前端展示文案和测试用例。</li>
+</ol>
+<h3 id="14-3-新增图表类型">14.3 新增图表类型</h3>
+<ol>
+<li>1. 在 <code>AiChartType</code> 中新增枚举。</li>
+<li>2. 在 <code>ChartTypeDetector</code> 中增加推断规则。</li>
+<li>3. 确保前端图表组件支持该类型。</li>
+<li>4. 更新接口文档与前端类型定义。</li>
+</ol>
+<h3 id="14-4-新增外部模型供应商">14.4 新增外部模型供应商</h3>
+<ol>
+<li>1. 新建 <code>provider</code> 类封装鉴权、请求、响应解析和重试策略。</li>
+<li>2. 通过配置注入 <code>base-url</code>、<code>api-key</code>、<code>model</code>、<code>timeout</code>。</li>
+<li>3. 将调用成功/失败写入 <code>AiMetricsService.recordLlmCall()</code>。</li>
+<li>4. 失败时抛出统一 <code>ServiceException</code> 或明确业务异常。</li>
+<li>5. 为降级路径保留可用响应，避免模型故障导致整条链路不可用。</li>
+</ol>
+<h2 id="15-常见问题">15. 常见问题</h2>
+<h3 id="15-1-为什么-llm-生成的-sql-还要二次校验">15.1 为什么 LLM 生成的 SQL 还要二次校验？</h3>
+<p>模型输出不可完全信任。即使 Prompt 中限制“只生成 SELECT”，仍可能输出多语句、系统表访问、敏感字段或危险函数，因此必须通过 <code>SqlSafetyValidator</code> 进行结构化安全校验。</p>
+<h3 id="15-2-pgvector-不可用会影响查询吗">15.2 pgvector 不可用会影响查询吗？</h3>
+<p>不会阻塞主流程。语义检索和向量保存异常都会记录 warning 并降级跳过，查询仍可继续走 LLM 实时生成。</p>
+<h3 id="15-3-为什么查询历史只保存前-20-行">15.3 为什么查询历史只保存前 20 行？</h3>
+<p>为了控制历史表体积和敏感数据扩散面。完整结果仍在本次响应中返回，历史只保存裁剪后的样本和原始行数。</p>
+<h3 id="15-4-文件分析为什么要校验魔数">15.4 文件分析为什么要校验魔数？</h3>
+<p>Content-Type 可以被客户端伪造。魔数校验通过文件头验证真实类型，避免伪装文件进入模型或后续处理链路。</p>
+<h3 id="15-5-为什么限流器-redis-异常时默认放行">15.5 为什么限流器 Redis 异常时默认放行？</h3>
+<p>限流属于保护性基础设施。若 Redis 故障时默认拒绝，会导致 AI 功能不可用；当前选择默认放行，保证业务可用性，同时记录错误日志。</p>
+<h2 id="16-维护注意事项">16. 维护注意事项</h2>
+<ul>
+<li>- 不要在业务代码中散落 <code>EXACT</code>、<code>SEMANTIC</code>、<code>SUCCESS</code>、<code>TABLE</code>、SSE 字段名等魔法值，应使用 <code>constant</code> 包中的枚举/常量。</li>
+<li>- 不要使用 <code>java.util.Date</code>；时间类型统一使用 <code>java.time</code>。</li>
+<li>- 新增 SQL 能力时必须先补安全测试，再放开数据目录。</li>
+<li>- 新增文件类型时必须同步补 Content-Type 白名单、魔数校验和测试。</li>
+<li>- 修改 SSE 协议字段时需要同步前端 EventSource 消费逻辑。</li>
+<li>- 修改模型 Prompt 后需要验证：SQL 安全、空结果、模型返回非 JSON、网络异常、限流、历史落库等路径。</li>
+</ul>
+    </main>
+  </div>
+</body>
+</html>
