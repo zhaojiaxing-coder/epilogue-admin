@@ -43,6 +43,7 @@ public class SysMenuController {
     @Operation(summary = "查询菜单列表")
     @GetMapping("/list")
     public ApiResponse list() {
+        SecurityUtils.requireAdmin();
         return ApiResponse.success(menuService.listAll());
     }
 
@@ -50,6 +51,7 @@ public class SysMenuController {
     @OperationLog(title = "菜单管理", businessType = BusinessType.CREATE)
     @PostMapping
     public ApiResponse create(@Valid @RequestBody Menu menu) {
+        SecurityUtils.requireAdmin();
         menuService.create(menu);
         return ApiResponse.success();
     }
@@ -58,6 +60,7 @@ public class SysMenuController {
     @OperationLog(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ApiResponse update(@Valid @RequestBody Menu menu) {
+        SecurityUtils.requireAdmin();
         menuService.update(menu);
         return ApiResponse.success();
     }
@@ -66,6 +69,7 @@ public class SysMenuController {
     @OperationLog(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
     public ApiResponse delete(@PathVariable Long id) {
+        SecurityUtils.requireAdmin();
         menuService.delete(id);
         return ApiResponse.success();
     }

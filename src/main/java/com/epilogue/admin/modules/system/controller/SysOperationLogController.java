@@ -5,6 +5,7 @@ import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.core.TableDataInfo;
+import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.system.dto.OperationLogQuery;
 import com.epilogue.admin.modules.system.service.OperationLogService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,6 +30,7 @@ public class SysOperationLogController {
     @Operation(summary = "分页查询操作日志")
     @GetMapping("/list")
     public ApiResponse list(@Valid OperationLogQuery query) {
+        SecurityUtils.requireAdmin();
         var page = operationLogService.page(query);
         return ApiResponse.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
@@ -37,6 +39,7 @@ public class SysOperationLogController {
     @OperationLog(title = "操作日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
     public ApiResponse delete(@PathVariable Long id) {
+        SecurityUtils.requireAdmin();
         operationLogService.delete(id);
         return ApiResponse.success(Messages.DELETE_SUCCESS);
     }
@@ -45,6 +48,7 @@ public class SysOperationLogController {
     @OperationLog(title = "操作日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
     public ApiResponse clean() {
+        SecurityUtils.requireAdmin();
         operationLogService.cleanAll();
         return ApiResponse.success(Messages.CLEAR_SUCCESS);
     }

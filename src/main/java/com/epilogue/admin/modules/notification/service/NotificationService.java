@@ -10,7 +10,7 @@ public interface NotificationService {
 
     int countUnread(Long userId);
 
-    void markAsRead(Long id);
+    void markAsRead(Long id, Long userId);
 
     void markAllAsRead(Long userId);
 

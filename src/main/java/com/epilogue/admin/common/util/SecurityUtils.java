@@ -1,5 +1,8 @@
 package com.epilogue.admin.common.util;
 
+import com.epilogue.admin.common.core.RoleConstants;
+import com.epilogue.admin.common.exception.ErrorCode;
+import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.security.AuthenticationContextHolder;
 
@@ -22,5 +25,17 @@ public class SecurityUtils {
     public static String getUsername() {
         User user = getLoginUser();
         return user != null ? user.getUsername() : null;
+    }
+
+    public static boolean isAdmin() {
+        User user = getLoginUser();
+        return user != null && (RoleConstants.SYSTEM_ADMIN.equals(user.getRole())
+                || RoleConstants.SUPER_ADMIN.equals(user.getRole()));
+    }
+
+    public static void requireAdmin() {
+        if (!isAdmin()) {
+            throw new ServiceException(ErrorCode.FORBIDDEN);
+        }
     }
 }

@@ -67,6 +67,7 @@ public class UserController {
     @Operation(summary = "用户分页列表")
     @GetMapping("/list")
     public ApiResponse list(@Valid CommonPageQuery query) {
+        SecurityUtils.requireAdmin();
         TableDataInfo result = userService.listPage(query);
         return ApiResponse.success(result);
     }
@@ -74,6 +75,7 @@ public class UserController {
     @Operation(summary = "新增用户")
     @PostMapping
     public ApiResponse add(@Valid @RequestBody UserRequest request) {
+        SecurityUtils.requireAdmin();
         userService.add(request);
         return ApiResponse.success(Messages.CREATE_SUCCESS);
     }
@@ -81,6 +83,7 @@ public class UserController {
     @Operation(summary = "编辑用户")
     @PutMapping("/{id}")
     public ApiResponse edit(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
+        SecurityUtils.requireAdmin();
         userService.edit(id, request);
         return ApiResponse.success(Messages.UPDATE_SUCCESS);
     }
@@ -88,6 +91,7 @@ public class UserController {
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
     public ApiResponse delete(@PathVariable Long id) {
+        SecurityUtils.requireAdmin();
         userService.delete(id);
         return ApiResponse.success(Messages.DELETE_SUCCESS);
     }
@@ -95,6 +99,7 @@ public class UserController {
     @Operation(summary = "重置密码")
     @PutMapping("/{id}/reset-password")
     public ApiResponse resetPassword(@PathVariable Long id) {
+        SecurityUtils.requireAdmin();
         userService.resetPassword(id);
         return ApiResponse.success(Messages.PASSWORD_RESET);
     }
@@ -102,6 +107,7 @@ public class UserController {
     @Operation(summary = "切换用户状态")
     @PutMapping("/{id}/status")
     public ApiResponse toggleStatus(@PathVariable Long id) {
+        SecurityUtils.requireAdmin();
         String msg = userService.toggleStatus(id);
         return ApiResponse.success(msg);
     }

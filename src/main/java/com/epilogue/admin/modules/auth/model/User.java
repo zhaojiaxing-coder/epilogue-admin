@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.auth.model;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,14 +26,14 @@ public class User implements Serializable {
     private Long id;
 
     private String username;
+    @JsonIgnore
     private String password;
     private String nickname;
     private String email;
     private String phone;
     private String avatar;
 
-    @TableField(exist = false)
-    private UserStatus status;
+    private String status;
 
     private String role;
 
@@ -52,7 +53,7 @@ public class User implements Serializable {
         user.username = username;
         user.password = encodedPassword;
         user.nickname = nickname;
-        user.status = UserStatus.ACTIVE;
+        user.status = UserStatus.ACTIVE.getCode();
         user.createTime = LocalDateTime.now();
         user.updateTime = LocalDateTime.now();
         return user;
@@ -72,17 +73,17 @@ public class User implements Serializable {
     }
 
     public void disable() {
-        this.status = UserStatus.DISABLED;
+        this.status = UserStatus.DISABLED.getCode();
         this.updateTime = LocalDateTime.now();
     }
 
     public void enable() {
-        this.status = UserStatus.ACTIVE;
+        this.status = UserStatus.ACTIVE.getCode();
         this.updateTime = LocalDateTime.now();
     }
 
     public boolean isActive() {
-        return this.status == UserStatus.ACTIVE;
+        return UserStatus.ACTIVE.getCode().equals(this.status);
     }
 
 }

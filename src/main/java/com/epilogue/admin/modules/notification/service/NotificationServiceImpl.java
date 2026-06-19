@@ -2,6 +2,8 @@ package com.epilogue.admin.modules.notification.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.epilogue.admin.common.exception.ErrorCode;
+import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.modules.notification.mapper.NotificationMapper;
 import com.epilogue.admin.modules.notification.model.Notification;
 import org.springframework.stereotype.Service;
@@ -33,15 +35,19 @@ public class NotificationServiceImpl implements NotificationService {
     public int countUnread(Long userId) {
         LambdaQueryWrapper<Notification> w = new LambdaQueryWrapper<>();
         w.eq(Notification::getIsRead, 0)
-            .and(wr -> wr.eq(Notification::getTargetUser, userId).or().isNull(Notification::getTargetUser));
+            .eq(Notification::getTargetUser, userId);
         return Math.toIntExact(notificationMapper.selectCount(w));
     }
 
     @Override
     @Transactional
-    public void markAsRead(Long id) {
+    public void markAsRead(Long id, Long userId) {
+        if (userId == null) {
+            throw new ServiceException(ErrorCode.UNAUTHORIZED);
+        }
         LambdaUpdateWrapper<Notification> w = new LambdaUpdateWrapper<>();
         w.eq(Notification::getId, id);
+        w.eq(Notification::getTargetUser, userId);
         Notification update = new Notification();
         update.setIsRead(1);
         notificationMapper.update(update, w);
@@ -50,9 +56,12 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void markAllAsRead(Long userId) {
+        if (userId == null) {
+            throw new ServiceException(ErrorCode.UNAUTHORIZED);
+        }
         LambdaQueryWrapper<Notification> w = new LambdaQueryWrapper<>();
         w.eq(Notification::getIsRead, 0)
-            .and(wr -> wr.eq(Notification::getTargetUser, userId).or().isNull(Notification::getTargetUser));
+            .eq(Notification::getTargetUser, userId);
         Notification update = new Notification();
         update.setIsRead(1);
         notificationMapper.update(update, w);

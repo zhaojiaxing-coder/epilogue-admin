@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings("ALL")
 @Tag(name = "通知管理", description = "通知列表与 SSE 订阅接口")
 @RestController
 @RequestMapping("/api/notification")
@@ -52,7 +53,8 @@ public class NotificationController {
     @Operation(summary = "标记已读")
     @PutMapping("/read/{id}")
     public ApiResponse markAsRead(@PathVariable Long id) {
-        notificationService.markAsRead(id);
+        Long userId = SecurityUtils.getUserId();
+        notificationService.markAsRead(id, userId);
         return ApiResponse.success();
     }
 

@@ -2,6 +2,7 @@ package com.epilogue.admin.security;
 
 import cn.hutool.core.util.IdUtil;
 import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -20,9 +21,11 @@ import java.util.concurrent.TimeUnit;
 public class TokenService {
 
     private final RedisTemplate<String, Object> redisTemplate;
+    private final UserMapper userMapper;
 
-    public TokenService(RedisTemplate<String, Object> redisTemplate) {
+    public TokenService(RedisTemplate<String, Object> redisTemplate, UserMapper userMapper) {
         this.redisTemplate = Objects.requireNonNull(redisTemplate, "RedisTemplate must not be null");
+        this.userMapper = Objects.requireNonNull(userMapper, "UserMapper must not be null");
     }
 
     /**
@@ -53,8 +56,17 @@ public class TokenService {
             return Optional.empty();
         }
         String key = Constants.LOGIN_TOKEN_KEY + token;
-        User user = (User) redisTemplate.opsForValue().get(key);
-        return Optional.ofNullable(user);
+        User cachedUser = (User) redisTemplate.opsForValue().get(key);
+        if (cachedUser == null || cachedUser.getId() == null) {
+            return Optional.empty();
+        }
+        User currentUser = userMapper.selectById(cachedUser.getId());
+        if (currentUser == null || !currentUser.isActive()
+                || !Objects.equals(currentUser.getPassword(), cachedUser.getPassword())) {
+            redisTemplate.delete(key);
+            return Optional.empty();
+        }
+        return Optional.of(currentUser);
     }
 
     /**
