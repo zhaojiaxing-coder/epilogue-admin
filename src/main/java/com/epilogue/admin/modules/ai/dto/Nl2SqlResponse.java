@@ -1,6 +1,6 @@
 package com.epilogue.admin.modules.ai.dto;
 
-import com.epilogue.admin.modules.ai.agent.AgentPlan;
+import com.epilogue.admin.modules.ai.query.AgentPlan;
 import com.epilogue.admin.modules.ai.query.IntentResult;
 import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import lombok.Builder;

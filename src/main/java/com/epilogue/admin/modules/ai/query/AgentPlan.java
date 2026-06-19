@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.agent;
+package com.epilogue.admin.modules.ai.query;
 
 import lombok.Getter;
 

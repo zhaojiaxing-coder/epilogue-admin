@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import com.epilogue.admin.modules.ai.query.IntentResult;
-import com.epilogue.admin.modules.ai.agent.AgentPlan;
+import com.epilogue.admin.modules.ai.query.AgentPlan;
 import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 
 import java.io.Serializable;
