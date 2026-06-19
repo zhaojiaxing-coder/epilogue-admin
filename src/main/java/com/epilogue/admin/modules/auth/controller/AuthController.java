@@ -1,10 +1,10 @@
 package com.epilogue.admin.modules.auth.controller;
 
-import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.constant.BusinessType;
-import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.log.OperationLog;
+import com.epilogue.admin.common.log.BusinessType;
+import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
-import com.epilogue.admin.common.utils.ServletUtils;
+import com.epilogue.admin.common.util.ServletUtils;
 import com.epilogue.admin.modules.auth.dto.LoginRequest;
 import com.epilogue.admin.modules.auth.dto.LoginResponse;
 import com.epilogue.admin.modules.auth.dto.UserProfileResponse;

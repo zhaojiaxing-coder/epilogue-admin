@@ -4,7 +4,7 @@ import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.modules.auth.dto.PasswordRequest;
 import com.epilogue.admin.modules.auth.dto.ProfileRequest;
 import com.epilogue.admin.modules.auth.dto.UserRequest;
-import com.epilogue.admin.common.dto.CommonPageQuery;
+import com.epilogue.admin.common.core.CommonPageQuery;
 
 /**
  * 用户管理服务接口

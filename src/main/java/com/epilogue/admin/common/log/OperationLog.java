@@ -1,6 +1,6 @@
-package com.epilogue.admin.common.annotation;
+package com.epilogue.admin.common.log;
 
-import com.epilogue.admin.common.constant.BusinessType;
+import com.epilogue.admin.common.log.BusinessType;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

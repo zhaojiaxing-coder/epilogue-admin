@@ -1,7 +1,7 @@
-package com.epilogue.admin.common.aspect;
+package com.epilogue.admin.common.log;
 
-import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.constant.BusinessType;
+import com.epilogue.admin.common.log.OperationLog;
+import com.epilogue.admin.common.log.BusinessType;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +26,7 @@ public class OperationLogAspect {
     @Autowired
     private OperationLogAsyncWriter asyncWriter;
 
-    @Around("@annotation(com.epilogue.admin.common.annotation.OperationLog)")
+    @Around("@annotation(com.epilogue.admin.common.log.OperationLog)")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
         long start = System.currentTimeMillis();
         Throwable error = null;

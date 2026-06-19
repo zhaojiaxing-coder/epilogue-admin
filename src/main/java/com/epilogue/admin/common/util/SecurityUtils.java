@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.utils;
+package com.epilogue.admin.common.util;
 
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.security.context.AuthenticationContextHolder;

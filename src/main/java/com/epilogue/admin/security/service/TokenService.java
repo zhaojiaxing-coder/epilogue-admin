@@ -1,7 +1,7 @@
 package com.epilogue.admin.security.service;
 
 import cn.hutool.core.util.IdUtil;
-import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.core.Constants;
 import com.epilogue.admin.modules.auth.model.User;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;

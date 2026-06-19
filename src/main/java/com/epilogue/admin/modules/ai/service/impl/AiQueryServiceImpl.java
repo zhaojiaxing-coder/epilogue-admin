@@ -2,7 +2,7 @@ package com.epilogue.admin.modules.ai.service.impl;
 
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
-import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.query.ChartTypeDetector;
 import com.epilogue.admin.modules.ai.query.SchemaContextProvider;
 import com.epilogue.admin.modules.ai.query.SqlSafetyValidator;

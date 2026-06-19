@@ -1,10 +1,10 @@
-package com.epilogue.admin.common.utils;
+package com.epilogue.admin.common.util;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
-import com.epilogue.admin.common.constant.Constants;
-import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.core.Messages;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;

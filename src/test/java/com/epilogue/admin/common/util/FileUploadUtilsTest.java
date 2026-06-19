@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.utils;
+package com.epilogue.admin.common.util;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

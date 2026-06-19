@@ -2,7 +2,7 @@ package com.epilogue.admin.modules.content.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.core.Constants;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;

@@ -1,8 +1,8 @@
 package com.epilogue.admin.security.interceptor;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
-import com.epilogue.admin.common.constant.Constants;
-import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.modules.auth.model.User;

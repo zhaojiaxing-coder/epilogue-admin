@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.constant;
+package com.epilogue.admin.common.log;
 
 /**
  * 操作日志状态常量

@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.auth.service.impl;
 
-import com.epilogue.admin.common.constant.Constants;
-import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.modules.auth.dto.LoginRequest;
 import com.epilogue.admin.modules.auth.dto.UserProfileResponse;
 import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;

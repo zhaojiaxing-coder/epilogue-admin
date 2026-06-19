@@ -1,10 +1,10 @@
 package com.epilogue.admin.modules.ai.controller;
 
-import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.constant.BusinessType;
+import com.epilogue.admin.common.log.OperationLog;
+import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ServiceException;
-import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.dto.AiQueryTaskResponse;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlRequest;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlResponse;

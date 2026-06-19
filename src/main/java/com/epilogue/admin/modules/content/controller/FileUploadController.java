@@ -1,18 +1,18 @@
 package com.epilogue.admin.modules.content.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.epilogue.admin.common.annotation.OperationLog;
-import com.epilogue.admin.common.constant.BusinessType;
-import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.log.OperationLog;
+import com.epilogue.admin.common.log.BusinessType;
+import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.exception.ServiceException;
-import com.epilogue.admin.common.utils.FileUploadUtils;
-import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.common.util.FileUploadUtils;
+import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.content.model.File;
 import com.epilogue.admin.modules.content.service.FileService;
-import com.epilogue.admin.common.dto.CommonPageQuery;
+import com.epilogue.admin.common.core.CommonPageQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

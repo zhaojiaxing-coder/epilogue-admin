@@ -1,6 +1,6 @@
 package com.epilogue.admin.config;
 
-import com.epilogue.admin.common.constant.Constants;
+import com.epilogue.admin.common.core.Constants;
 import com.epilogue.admin.security.interceptor.AuthenticationInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;

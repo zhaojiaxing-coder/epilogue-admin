@@ -1,6 +1,6 @@
 package com.epilogue.admin.modules.ai.service.impl;
 
-import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.provider.ImageCompressionUtil;
 import com.epilogue.admin.modules.ai.provider.QwenVlProvider;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;

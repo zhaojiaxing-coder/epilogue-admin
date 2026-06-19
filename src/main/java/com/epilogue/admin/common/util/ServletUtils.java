@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.utils;
+package com.epilogue.admin.common.util;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

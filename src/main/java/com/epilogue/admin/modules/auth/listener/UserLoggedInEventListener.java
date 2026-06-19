@@ -1,9 +1,9 @@
 package com.epilogue.admin.modules.auth.listener;
 
-import com.epilogue.admin.common.constant.BusinessType;
-import com.epilogue.admin.common.constant.Constants;
-import com.epilogue.admin.common.constant.Messages;
-import com.epilogue.admin.common.constant.OperationStatus;
+import com.epilogue.admin.common.log.BusinessType;
+import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.core.Messages;
+import com.epilogue.admin.common.log.OperationStatus;
 import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;
 import com.epilogue.admin.modules.system.mapper.OperationLogMapper;
 import com.epilogue.admin.modules.system.model.OperationLog;

@@ -1,6 +1,6 @@
 package com.epilogue.admin.common.exception;
 
-import com.epilogue.admin.common.constant.Messages;
+import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.common.core.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

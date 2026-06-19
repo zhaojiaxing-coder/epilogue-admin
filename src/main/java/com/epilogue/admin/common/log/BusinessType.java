@@ -1,4 +1,4 @@
-package com.epilogue.admin.common.constant;
+package com.epilogue.admin.common.log;
 
 /**
  * 业务类型枚举 — 替代 @OperationLog 注解中的裸字符串
