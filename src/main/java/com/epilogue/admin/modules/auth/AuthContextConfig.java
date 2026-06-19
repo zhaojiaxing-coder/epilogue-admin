@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.auth.config;
+package com.epilogue.admin.modules.auth;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
