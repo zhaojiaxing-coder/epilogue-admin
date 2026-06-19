@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 文件模型（合并 PO + Domain）
+ * 文件数据模型，映射 sys_file 表。
  *
  * @author epilogue
  */

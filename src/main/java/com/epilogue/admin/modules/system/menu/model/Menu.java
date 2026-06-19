@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 菜单模型（合并 PO + Domain）
+ * 菜单模型，映射 sys_menu 表。
  *
  * @author epilogue
  */

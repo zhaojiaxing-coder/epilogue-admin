@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 用户实体（合并 PO + Domain，映射 sys_user 表）
+ * 用户数据模型，映射 sys_user 表。
  *
  * @author epilogue
  */

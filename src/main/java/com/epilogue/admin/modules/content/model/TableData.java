@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 业务数据模型（合并 PO + Domain）
+ * 业务数据模型，映射 table_data 表。
  *
  * @author epilogue
  */

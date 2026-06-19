@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 参数配置模型（合并 PO + Domain）
+ * 参数配置模型，映射 sys_config 表。
  *
  * @author epilogue
  */

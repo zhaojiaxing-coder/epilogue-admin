@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 操作日志实体（合并 PO + Domain）
+ * 操作日志模型，映射 sys_operation_log 表。
  *
  * @author epilogue
  */
