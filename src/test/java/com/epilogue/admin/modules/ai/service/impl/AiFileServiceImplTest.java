@@ -6,7 +6,7 @@ import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisHistory;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisResult;
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.context.AuthenticationContextHolder;
+import com.epilogue.admin.security.AuthenticationContextHolder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

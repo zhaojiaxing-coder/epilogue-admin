@@ -14,7 +14,7 @@ import com.epilogue.admin.modules.ai.runtime.AiQueryTaskRegistry.QueryTask;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.context.AuthenticationContextHolder;
+import com.epilogue.admin.security.AuthenticationContextHolder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,7 +1,7 @@
 package com.epilogue.admin.common.util;
 
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.context.AuthenticationContextHolder;
+import com.epilogue.admin.security.AuthenticationContextHolder;
 
 /**
  * 安全工具类，用于获取当前登录用户信息

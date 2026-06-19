@@ -8,7 +8,7 @@ import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiQueryHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiQueryHistory;
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.context.AuthenticationContextHolder;
+import com.epilogue.admin.security.AuthenticationContextHolder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
