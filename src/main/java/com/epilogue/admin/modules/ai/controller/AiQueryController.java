@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.ai.controller;
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.dto.AiQueryTaskResponse;
@@ -11,6 +12,7 @@ import com.epilogue.admin.modules.ai.dto.Nl2SqlResponse;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.runtime.AiQueryTaskRegistry;
 import com.epilogue.admin.modules.ai.runtime.AiQueryTaskRegistry.QueryTask;
+import com.epilogue.admin.modules.ai.runtime.RateLimiter;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.epilogue.admin.modules.auth.model.User;
@@ -57,15 +59,18 @@ public class AiQueryController {
     private final AiQueryService aiQueryService;
     private final AiMetricsService metricsService;
     private final AiQueryTaskRegistry taskRegistry;
+    private final RateLimiter rateLimiter;
     private final Executor taskExecutor;
 
     public AiQueryController(AiQueryService aiQueryService,
                              AiMetricsService metricsService,
                              AiQueryTaskRegistry taskRegistry,
+                             RateLimiter rateLimiter,
                              @Qualifier("taskExecutor") Executor taskExecutor) {
         this.aiQueryService = aiQueryService;
         this.metricsService = metricsService;
         this.taskRegistry = taskRegistry;
+        this.rateLimiter = rateLimiter;
         this.taskExecutor = taskExecutor;
     }
 
@@ -74,6 +79,7 @@ public class AiQueryController {
     @PostMapping("/query")
     public ApiResponse query(@Valid @RequestBody Nl2SqlRequest request) {
         try {
+            checkQueryRateLimit();
             AiQueryResult result = aiQueryService.query(request.getQuestion());
             return ApiResponse.success(toResponse(result));
         } catch (IllegalArgumentException e) {
@@ -84,9 +90,33 @@ public class AiQueryController {
     @Operation(summary = "创建 AI 查询流式任务", description = "通过正常鉴权创建短期 taskId，避免 EventSource URL 暴露登录 token")
     @PostMapping("/query-tasks")
     public ApiResponse<AiQueryTaskResponse> createQueryTask(@Valid @RequestBody Nl2SqlRequest request) {
-        QueryTask task = taskRegistry.create(request.getQuestion(), SecurityUtils.getLoginUser());
-        long expiresInSeconds = Math.max(0, Duration.between(Instant.now(), task.expiresAt()).toSeconds());
-        return ApiResponse.success(new AiQueryTaskResponse(task.taskId(), expiresInSeconds));
+        try {
+            checkQueryRateLimit();
+            QueryTask task = taskRegistry.create(request.getQuestion(), SecurityUtils.getLoginUser());
+            long expiresInSeconds = Math.max(0, Duration.between(Instant.now(), task.expiresAt()).toSeconds());
+            return ApiResponse.success(new AiQueryTaskResponse(task.taskId(), expiresInSeconds));
+        } catch (IllegalStateException e) {
+            throw new ServiceException(ErrorCode.AI_RATE_LIMITED, e.getMessage());
+        }
+    }
+
+    @Operation(summary = "查询 AI 查询任务状态", description = "用于前端轮询短期 SSE 任务状态和失败原因")
+    @GetMapping("/query-tasks/{taskId}")
+    public ApiResponse<Map<String, Object>> getQueryTask(@PathVariable String taskId) {
+        QueryTask task = taskRegistry.get(taskId)
+                .orElseThrow(() -> new ServiceException(ErrorCode.NOT_FOUND, "AI 查询任务不存在或已过期"));
+        Long userId = SecurityUtils.getUserId();
+        if (userId == null || task.user() == null || !userId.equals(task.user().getId())) {
+            throw new ServiceException(ErrorCode.FORBIDDEN);
+        }
+        return ApiResponse.success(Map.of(
+                "taskId", task.taskId(),
+                "status", task.status().name(),
+                "createdAt", task.createdAt().toString(),
+                "expiresAt", task.expiresAt().toString(),
+                "expired", task.isExpired(),
+                "errorMessage", task.errorMessage() == null ? "" : task.errorMessage()
+        ));
     }
 
     @Operation(summary = "订阅 AI 查询任务流", description = "通过短期 taskId 订阅 SSE 进度和最终结果")
@@ -122,8 +152,20 @@ public class AiQueryController {
         SseEmitter emitter = new SseEmitter(120_000L);
         emitter.onTimeout(() -> metricsService.recordSseDisconnect("连接超时"));
         emitter.onError(error -> metricsService.recordSseDisconnect(error.getMessage()));
-        taskExecutor.execute(() -> runQueryStream(question, emitter));
+        try {
+            checkQueryRateLimit();
+            taskExecutor.execute(() -> runQueryStream(question, emitter));
+        } catch (Exception e) {
+            taskExecutor.execute(() -> sendImmediateFailureEvent("ERROR", e.getMessage(), emitter));
+        }
         return emitter;
+    }
+
+    private void checkQueryRateLimit() {
+        Long userId = SecurityUtils.getUserId();
+        if (userId != null && !rateLimiter.tryAcquireQuery(userId.toString())) {
+            throw new ServiceException(ErrorCode.AI_RATE_LIMITED);
+        }
     }
 
     private void runQueryStream(String question, SseEmitter emitter) {
@@ -208,6 +250,18 @@ public class AiQueryController {
                     "message", "AI 查询任务不存在、已过期或已被订阅",
                     "progress", 0,
                     "taskId", taskId
+            ));
+        } finally {
+            emitter.complete();
+        }
+    }
+
+    private void sendImmediateFailureEvent(String stage, String message, SseEmitter emitter) {
+        try {
+            sendEvent(emitter, "failed", Map.of(
+                    "stage", stage,
+                    "message", message == null || message.isBlank() ? "AI 查询失败" : message,
+                    "progress", 0
             ));
         } finally {
             emitter.complete();

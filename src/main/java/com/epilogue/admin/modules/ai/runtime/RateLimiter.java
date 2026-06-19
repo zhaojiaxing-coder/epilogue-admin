@@ -3,8 +3,11 @@ package com.epilogue.admin.modules.ai.runtime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.scripting.support.ResourceScriptSource;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -20,45 +23,33 @@ public class RateLimiter {
 
     private static final Logger log = LoggerFactory.getLogger(RateLimiter.class);
 
-    private static final String KEY_PREFIX = "ai:ratelimit:file:";
+    private static final String KEY_PREFIX = "ai:ratelimit:";
+    private static final String FILE_ANALYSIS_SCOPE = "file-analysis";
+    private static final String QUERY_SCOPE = "query";
 
-    // Lua 脚本：原子性地清理过期记录、检查窗口内数量、添加新记录
-    private static final String SLIDING_WINDOW_SCRIPT = """
-            local key = KEYS[1]
-            local now = tonumber(ARGV[1])
-            local windowStart = tonumber(ARGV[2])
-            local maxRequests = tonumber(ARGV[3])
-            local windowSeconds = tonumber(ARGV[4])
-            
-            -- 移除窗口外的旧记录
-            redis.call('ZREMRANGEBYSCORE', key, 0, windowStart)
-            
-            -- 统计当前窗口内的请求数
-            local count = redis.call('ZCOUNT', key, windowStart, now)
-            
-            if count >= maxRequests then
-                return 0
-            end
-            
-            -- 记录本次请求
-            redis.call('ZADD', key, now, now)
-            redis.call('EXPIRE', key, windowSeconds + 10)
-            
-            return 1
-            """;
+    private static final String SLIDING_WINDOW_SCRIPT_PATH = "lua/sliding-window-rate-limit.lua";
 
     private final RedisTemplate<String, String> redisTemplate;
     private final RedisScript<Long> slidingWindowScript;
 
     @Value("${ai.ratelimit.file-analysis.max-requests:5}")
-    private int maxRequests;
+    private int maxRequests = 5;
 
     @Value("${ai.ratelimit.file-analysis.window-seconds:60}")
-    private int windowSeconds;
+    private int windowSeconds = 60;
+
+    @Value("${ai.ratelimit.query.max-requests:20}")
+    private int queryMaxRequests = 20;
+
+    @Value("${ai.ratelimit.query.window-seconds:60}")
+    private int queryWindowSeconds = 60;
 
     public RateLimiter(RedisTemplate<String, String> redisTemplate) {
         this.redisTemplate = redisTemplate;
-        this.slidingWindowScript = RedisScript.of(SLIDING_WINDOW_SCRIPT, Long.class);
+        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource(SLIDING_WINDOW_SCRIPT_PATH)));
+        script.setResultType(Long.class);
+        this.slidingWindowScript = script;
     }
 
     /**
@@ -67,9 +58,24 @@ public class RateLimiter {
      * @return true 表示允许，false 表示被限流
      */
     public boolean tryAcquire(String userId) {
-        String key = KEY_PREFIX + userId;
+        return tryAcquire(FILE_ANALYSIS_SCOPE, userId, maxRequests, windowSeconds);
+    }
+
+    /**
+     * 尝试获取 AI 查询许可。
+     *
+     * @param userId 用户 ID
+     * @return true 表示允许，false 表示被限流
+     */
+    public boolean tryAcquireQuery(String userId) {
+        return tryAcquire(QUERY_SCOPE, userId, queryMaxRequests, queryWindowSeconds);
+    }
+
+    private boolean tryAcquire(String scope, String userId, int maxRequests, int windowSeconds) {
+        String key = KEY_PREFIX + scope + ":" + userId;
         long now = System.currentTimeMillis();
         long windowStart = now - windowSeconds * 1000L;
+        String requestId = now + ":" + java.util.UUID.randomUUID();
 
         try {
             Long result = redisTemplate.execute(
@@ -78,16 +84,17 @@ public class RateLimiter {
                     String.valueOf(now),
                     String.valueOf(windowStart),
                     String.valueOf(maxRequests),
-                    String.valueOf(windowSeconds)
+                    String.valueOf(windowSeconds),
+                    requestId
             );
 
             boolean allowed = result != null && result == 1;
             if (!allowed) {
-                log.warn("AI 文件分析限流: userId={}, max={}", userId, maxRequests);
+                log.warn("AI 请求限流: scope={}, userId={}, max={}", scope, userId, maxRequests);
             }
             return allowed;
         } catch (Exception e) {
-            log.error("限流器 Redis 执行失败，默认放行: userId={}", userId, e);
+            log.error("限流器 Redis 执行失败，默认放行: scope={}, userId={}", scope, userId, e);
             // 限流器故障时默认放行，避免阻塞正常业务
             return true;
         }

@@ -26,9 +26,15 @@ public class AiQueryTaskRegistry {
     @Value("${ai.sse.task-ttl-seconds:300}")
     private long taskTtlSeconds;
 
+    @Value("${ai.sse.max-active-tasks-per-user:5}")
+    private int maxActiveTasksPerUser = 5;
+
     public QueryTask create(String question, User user) {
         if (user == null || user.getId() == null) {
             throw new IllegalStateException("创建 AI 查询任务需要登录用户");
+        }
+        if (countActiveTasks(user.getId()) >= maxActiveTasksPerUser) {
+            throw new IllegalStateException("当前用户 AI 查询任务过多，请稍后再试");
         }
         String taskId = UUID.randomUUID().toString().replace("-", "");
         Instant now = Instant.now();
@@ -80,6 +86,14 @@ public class AiQueryTaskRegistry {
     @Scheduled(fixedDelayString = "${ai.sse.cleanup-interval-ms:60000}")
     public void cleanupExpiredTasks() {
         tasks.entrySet().removeIf(entry -> entry.getValue().isExpired());
+    }
+
+    private long countActiveTasks(Long userId) {
+        return tasks.values().stream()
+                .filter(task -> !task.isExpired())
+                .filter(task -> task.user() != null && userId.equals(task.user().getId()))
+                .filter(task -> task.status() == TaskStatus.PENDING || task.status() == TaskStatus.RUNNING)
+                .count();
     }
 
     public enum TaskStatus {

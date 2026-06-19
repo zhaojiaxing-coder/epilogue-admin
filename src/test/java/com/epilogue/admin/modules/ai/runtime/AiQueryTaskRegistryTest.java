@@ -56,4 +56,28 @@ class AiQueryTaskRegistryTest {
     void createRequiresUser() {
         assertThrows(IllegalStateException.class, () -> registry.create("统计用户数", null));
     }
+
+    @Test
+    @DisplayName("同一用户待执行任务超过上限时拒绝继续创建")
+    void createRejectsWhenUserHasTooManyActiveTasks() {
+        ReflectionTestUtils.setField(registry, "maxActiveTasksPerUser", 1);
+        registry.create("统计用户数", user);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> registry.create("统计订单数", user));
+
+        assertEquals("当前用户 AI 查询任务过多，请稍后再试", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("已完成任务不计入同一用户活跃任务上限")
+    void completedTaskDoesNotCountAsActiveTask() {
+        ReflectionTestUtils.setField(registry, "maxActiveTasksPerUser", 1);
+        QueryTask task = registry.create("统计用户数", user);
+        registry.complete(task.taskId());
+
+        QueryTask nextTask = registry.create("统计订单数", user);
+
+        assertEquals("统计订单数", nextTask.question());
+    }
 }
