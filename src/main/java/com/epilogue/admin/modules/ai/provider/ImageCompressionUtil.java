@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.file;
+package com.epilogue.admin.modules.ai.provider;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

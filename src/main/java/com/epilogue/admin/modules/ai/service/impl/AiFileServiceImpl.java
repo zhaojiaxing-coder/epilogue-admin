@@ -1,9 +1,9 @@
 package com.epilogue.admin.modules.ai.service.impl;
 
 import com.epilogue.admin.common.utils.SecurityUtils;
+import com.epilogue.admin.modules.ai.provider.ImageCompressionUtil;
 import com.epilogue.admin.modules.ai.provider.QwenVlProvider;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
-import com.epilogue.admin.modules.ai.file.ImageCompressionUtil;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisHistory;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisResult;
