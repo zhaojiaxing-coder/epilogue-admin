@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.cache;
+package com.epilogue.admin.modules.ai.repository;
 
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,14 +15,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * pgvector 向量缓存仓储 — 基于 PostgreSQL + pgvector 的语义相似度搜索
+ * AI 查询向量仓储 — 基于 PostgreSQL + pgvector 的语义相似度搜索。
  *
  * @author epilogue
  */
 @Repository
-public class VectorCacheRepository {
+public class AiQueryVectorRepository {
 
-    private static final Logger log = LoggerFactory.getLogger(VectorCacheRepository.class);
+    private static final Logger log = LoggerFactory.getLogger(AiQueryVectorRepository.class);
 
     private final JdbcTemplate pgJdbcTemplate;
     private final ObjectMapper objectMapper;
@@ -33,8 +33,8 @@ public class VectorCacheRepository {
     @Value("${ai.nl2sql.cache.semantic-topk:3}")
     private int topK;
 
-    public VectorCacheRepository(@Qualifier("pgVectorJdbcTemplate") JdbcTemplate pgJdbcTemplate,
-                                  ObjectMapper objectMapper) {
+    public AiQueryVectorRepository(@Qualifier("pgVectorJdbcTemplate") JdbcTemplate pgJdbcTemplate,
+                                   ObjectMapper objectMapper) {
         this.pgJdbcTemplate = pgJdbcTemplate;
         this.objectMapper = objectMapper;
     }
