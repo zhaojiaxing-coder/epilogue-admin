@@ -1,4 +1,4 @@
-package com.epilogue.admin.security;
+package com.epilogue.admin.common.security;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
 import com.epilogue.admin.modules.auth.model.User;

@@ -1,9 +1,9 @@
-package com.epilogue.admin.security;
+package com.epilogue.admin.common.security;
 
 import com.alibaba.ttl.TransmittableThreadLocal;
-import com.epilogue.admin.common.core.Constants;
-import com.epilogue.admin.common.core.Messages;
-import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.foundation.Constants;
+import com.epilogue.admin.common.foundation.Messages;
+import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.modules.auth.model.User;
 import com.fasterxml.jackson.databind.ObjectMapper;

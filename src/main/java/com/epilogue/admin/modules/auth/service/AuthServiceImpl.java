@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.auth.service;
 
-import com.epilogue.admin.common.core.Constants;
-import com.epilogue.admin.common.core.Messages;
+import com.epilogue.admin.common.foundation.Constants;
+import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.modules.auth.dto.LoginRequest;
 import com.epilogue.admin.modules.auth.dto.UserProfileResponse;
 import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;
@@ -11,8 +11,8 @@ import com.epilogue.admin.modules.auth.service.AuthService;
 import com.epilogue.admin.modules.auth.service.AuthenticationService;
 import com.epilogue.admin.modules.notification.model.Notification;
 import com.epilogue.admin.modules.notification.service.NotificationService;
-import com.epilogue.admin.security.LoginAttemptService;
-import com.epilogue.admin.security.TokenService;
+import com.epilogue.admin.common.security.LoginAttemptService;
+import com.epilogue.admin.common.security.TokenService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

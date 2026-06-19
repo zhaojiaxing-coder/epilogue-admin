@@ -1,10 +1,10 @@
 package com.epilogue.admin.common.util;
 
-import com.epilogue.admin.common.core.RoleConstants;
+import com.epilogue.admin.common.foundation.RoleConstants;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.AuthenticationContextHolder;
+import com.epilogue.admin.common.security.AuthenticationContextHolder;
 
 /**
  * 安全工具类，用于获取当前登录用户信息

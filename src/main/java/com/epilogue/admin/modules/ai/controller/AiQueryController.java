@@ -2,7 +2,7 @@ package com.epilogue.admin.modules.ai.controller;
 
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
-import com.epilogue.admin.common.core.ApiResponse;
+import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
@@ -17,7 +17,7 @@ import com.epilogue.admin.modules.ai.runtime.RateLimiter;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.epilogue.admin.modules.auth.model.User;
-import com.epilogue.admin.security.AuthenticationContextHolder;
+import com.epilogue.admin.common.security.AuthenticationContextHolder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;

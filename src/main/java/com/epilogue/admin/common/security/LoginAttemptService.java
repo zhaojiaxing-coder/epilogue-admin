@@ -1,6 +1,6 @@
-package com.epilogue.admin.security;
+package com.epilogue.admin.common.security;
 
-import com.epilogue.admin.common.core.Constants;
+import com.epilogue.admin.common.foundation.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
