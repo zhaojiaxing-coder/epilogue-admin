@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.auth.service.impl;
+package com.epilogue.admin.modules.auth.service;
 
 import com.epilogue.admin.common.core.Constants;
 import com.epilogue.admin.common.core.Messages;

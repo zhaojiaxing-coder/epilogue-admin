@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.system.service.impl;
+package com.epilogue.admin.modules.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.modules.system.dto.OperationLogQuery;
 import com.epilogue.admin.modules.system.mapper.OperationLogMapper;
 import com.epilogue.admin.modules.system.model.OperationLog;
-import com.epilogue.admin.modules.system.service.OperationLogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

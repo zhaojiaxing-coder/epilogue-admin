@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.service.impl;
+package com.epilogue.admin.modules.ai.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

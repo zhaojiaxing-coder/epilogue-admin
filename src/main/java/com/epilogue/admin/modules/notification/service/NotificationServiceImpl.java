@@ -1,11 +1,9 @@
-package com.epilogue.admin.modules.notification.service.impl;
+package com.epilogue.admin.modules.notification.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.epilogue.admin.modules.notification.mapper.NotificationMapper;
 import com.epilogue.admin.modules.notification.model.Notification;
-import com.epilogue.admin.modules.notification.service.NotificationSseService;
-import com.epilogue.admin.modules.notification.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
