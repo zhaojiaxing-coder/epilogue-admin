@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.client;
+package com.epilogue.admin.modules.ai.provider;
 
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
@@ -22,26 +22,26 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DeepSeek-V3 API 客户端 — 负责 Text-to-SQL
+ * DeepSeek-V3 能力提供方 — 负责 Text-to-SQL
  *
  * @author epilogue
  */
 @Component
-public class DeepSeekClient {
+public class DeepSeekProvider {
 
-    private static final Logger log = LoggerFactory.getLogger(DeepSeekClient.class);
+    private static final Logger log = LoggerFactory.getLogger(DeepSeekProvider.class);
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String model;
     private final AiMetricsService metricsService;
 
-    public DeepSeekClient(@Value("${ai.deepseek.base-url}") String baseUrl,
-                          @Value("${ai.deepseek.api-key}") String apiKey,
-                          @Value("${ai.deepseek.model}") String model,
-                          @Value("${ai.deepseek.timeout:60s}") Duration timeout,
-                          ObjectMapper objectMapper,
-                          AiMetricsService metricsService) {
+    public DeepSeekProvider(@Value("${ai.deepseek.base-url}") String baseUrl,
+                            @Value("${ai.deepseek.api-key}") String apiKey,
+                            @Value("${ai.deepseek.model}") String model,
+                            @Value("${ai.deepseek.timeout:60s}") Duration timeout,
+                            ObjectMapper objectMapper,
+                            AiMetricsService metricsService) {
         this.model = model;
         this.objectMapper = objectMapper;
         this.metricsService = metricsService;

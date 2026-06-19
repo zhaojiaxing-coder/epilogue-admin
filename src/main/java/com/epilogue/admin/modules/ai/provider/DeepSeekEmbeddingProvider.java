@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.client;
+package com.epilogue.admin.modules.ai.provider;
 
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
@@ -16,20 +16,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DeepSeek Embedding API 客户端 — 生成文本向量用于语义相似度匹配
+ * DeepSeek Embedding 能力提供方 — 生成文本向量用于语义相似度匹配
  *
  * @author epilogue
  */
 @Component
-public class DeepSeekEmbeddingClient {
+public class DeepSeekEmbeddingProvider {
 
-    private static final Logger log = LoggerFactory.getLogger(DeepSeekEmbeddingClient.class);
+    private static final Logger log = LoggerFactory.getLogger(DeepSeekEmbeddingProvider.class);
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String model;
 
-    public DeepSeekEmbeddingClient(
+    public DeepSeekEmbeddingProvider(
             @Value("${ai.deepseek.embedding.base-url}") String baseUrl,
             @Value("${ai.deepseek.embedding.api-key}") String apiKey,
             @Value("${ai.deepseek.embedding.model:deepseek-chat}") String model,

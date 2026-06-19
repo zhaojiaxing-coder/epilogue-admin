@@ -1,4 +1,4 @@
-package com.epilogue.admin.modules.ai.client;
+package com.epilogue.admin.modules.ai.provider;
 
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
@@ -18,26 +18,26 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Qwen-VL-Max API 客户端 — 负责多模态文件理解
+ * Qwen-VL-Max 能力提供方 — 负责多模态文件理解
  *
  * @author epilogue
  */
 @Component
-public class QwenVLClient {
+public class QwenVlProvider {
 
-    private static final Logger log = LoggerFactory.getLogger(QwenVLClient.class);
+    private static final Logger log = LoggerFactory.getLogger(QwenVlProvider.class);
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String model;
     private final AiMetricsService metricsService;
 
-    public QwenVLClient(@Value("${ai.qwen-vl.base-url}") String baseUrl,
-                        @Value("${ai.qwen-vl.api-key}") String apiKey,
-                        @Value("${ai.qwen-vl.model}") String model,
-                        @Value("${ai.qwen-vl.timeout:120s}") Duration timeout,
-                        ObjectMapper objectMapper,
-                        AiMetricsService metricsService) {
+    public QwenVlProvider(@Value("${ai.qwen-vl.base-url}") String baseUrl,
+                          @Value("${ai.qwen-vl.api-key}") String apiKey,
+                          @Value("${ai.qwen-vl.model}") String model,
+                          @Value("${ai.qwen-vl.timeout:120s}") Duration timeout,
+                          ObjectMapper objectMapper,
+                          AiMetricsService metricsService) {
         this.model = model;
         this.objectMapper = objectMapper;
         this.metricsService = metricsService;

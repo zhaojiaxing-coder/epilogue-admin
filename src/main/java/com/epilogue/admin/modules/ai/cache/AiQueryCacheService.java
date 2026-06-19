@@ -1,6 +1,6 @@
 package com.epilogue.admin.modules.ai.cache;
 
-import com.epilogue.admin.modules.ai.client.DeepSeekEmbeddingClient;
+import com.epilogue.admin.modules.ai.provider.DeepSeekEmbeddingProvider;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -30,7 +30,7 @@ public class AiQueryCacheService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
-    private final DeepSeekEmbeddingClient embeddingClient;
+    private final DeepSeekEmbeddingProvider embeddingProvider;
     private final VectorCacheRepository vectorCacheRepository;
 
     @Value("${ai.nl2sql.cache.exact-ttl:3600}")
@@ -41,11 +41,11 @@ public class AiQueryCacheService {
 
     public AiQueryCacheService(RedisTemplate<String, Object> redisTemplate,
                                ObjectMapper objectMapper,
-                               DeepSeekEmbeddingClient embeddingClient,
+                               DeepSeekEmbeddingProvider embeddingProvider,
                                VectorCacheRepository vectorCacheRepository) {
         this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
-        this.embeddingClient = embeddingClient;
+        this.embeddingProvider = embeddingProvider;
         this.vectorCacheRepository = vectorCacheRepository;
     }
 
@@ -73,7 +73,7 @@ public class AiQueryCacheService {
 
         // 再查 pgvector 语义层（向量相似度）
         try {
-            List<Double> embedding = embeddingClient.embed(question);
+            List<Double> embedding = embeddingProvider.embed(question);
             Optional<AiQueryResult> pgResult = vectorCacheRepository.findSimilar(embedding);
             if (pgResult.isPresent()) {
                 // 回填 Redis 语义层
@@ -100,7 +100,7 @@ public class AiQueryCacheService {
      */
     public void saveEmbedding(String questionHash, String question, AiQueryResult result) {
         try {
-            List<Double> embedding = embeddingClient.embed(question);
+            List<Double> embedding = embeddingProvider.embed(question);
             vectorCacheRepository.save(questionHash, question, embedding, result);
         } catch (Exception e) {
             log.warn("保存 pgvector 向量失败: {}", e.getMessage());

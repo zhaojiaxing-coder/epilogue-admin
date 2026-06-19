@@ -1,6 +1,6 @@
 package com.epilogue.admin.modules.ai.service.impl;
 
-import com.epilogue.admin.modules.ai.client.QwenVLClient;
+import com.epilogue.admin.modules.ai.provider.QwenVlProvider;
 import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisHistory;
@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 
 class AiFileServiceImplTest {
 
-    private QwenVLClient qwenVLClient;
+    private QwenVlProvider qwenVlProvider;
     private AiMetricsService metricsService;
     private AiFileAnalysisHistoryMapper historyMapper;
     private ObjectMapper objectMapper;
@@ -35,11 +35,11 @@ class AiFileServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        qwenVLClient = mock(QwenVLClient.class);
+        qwenVlProvider = mock(QwenVlProvider.class);
         metricsService = mock(AiMetricsService.class);
         historyMapper = mock(AiFileAnalysisHistoryMapper.class);
         objectMapper = new ObjectMapper();
-        fileService = new AiFileServiceImpl(qwenVLClient, objectMapper, metricsService, historyMapper);
+        fileService = new AiFileServiceImpl(qwenVlProvider, objectMapper, metricsService, historyMapper);
 
         User user = new User();
         user.setId(1001L);
@@ -74,7 +74,7 @@ class AiFileServiceImplTest {
     @Test
     @DisplayName("文件分析成功时持久化成功历史与文件哈希")
     void saveSuccessHistory() throws Exception {
-        when(qwenVLClient.analyzeFile(anyString(), anyString(), anyString())).thenReturn(objectMapper.readTree("""
+        when(qwenVlProvider.analyzeFile(anyString(), anyString(), anyString())).thenReturn(objectMapper.readTree("""
                 {
                   "choices": [
                     {"message": {"content": "{\\\"ocrText\\\":\\\"hello\\\",\\\"description\\\":\\\"desc\\\",\\\"summary\\\":\\\"sum\\\"}"}}
@@ -109,7 +109,7 @@ class AiFileServiceImplTest {
     @Test
     @DisplayName("文件分析失败时持久化失败历史并记录失败指标")
     void saveFailureHistory() {
-        when(qwenVLClient.analyzeFile(anyString(), anyString(), anyString()))
+        when(qwenVlProvider.analyzeFile(anyString(), anyString(), anyString()))
                 .thenThrow(new RuntimeException("model down"));
         MockMultipartFile file = new MockMultipartFile(
                 "file", "report.pdf", "application/pdf", "%PDF-1.7\nbody".getBytes()

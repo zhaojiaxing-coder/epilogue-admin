@@ -1,7 +1,7 @@
 package com.epilogue.admin.modules.ai.service.impl;
 
 import com.epilogue.admin.common.utils.SecurityUtils;
-import com.epilogue.admin.modules.ai.client.QwenVLClient;
+import com.epilogue.admin.modules.ai.provider.QwenVlProvider;
 import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
 import com.epilogue.admin.modules.ai.util.ImageCompressionUtil;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
@@ -38,14 +38,14 @@ public class AiFileServiceImpl implements AiFileService {
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-    private final QwenVLClient qwenVLClient;
+    private final QwenVlProvider qwenVlProvider;
     private final ObjectMapper objectMapper;
     private final AiMetricsService metricsService;
     private final AiFileAnalysisHistoryMapper historyMapper;
 
-    public AiFileServiceImpl(QwenVLClient qwenVLClient, ObjectMapper objectMapper, AiMetricsService metricsService,
+    public AiFileServiceImpl(QwenVlProvider qwenVlProvider, ObjectMapper objectMapper, AiMetricsService metricsService,
                              AiFileAnalysisHistoryMapper historyMapper) {
-        this.qwenVLClient = qwenVLClient;
+        this.qwenVlProvider = qwenVlProvider;
         this.objectMapper = objectMapper;
         this.metricsService = metricsService;
         this.historyMapper = historyMapper;
@@ -78,7 +78,7 @@ public class AiFileServiceImpl implements AiFileService {
             }
             String base64Content = Base64.getEncoder().encodeToString(modelBytes);
 
-            JsonNode response = qwenVLClient.analyzeFile(base64Content, contentType, fileName);
+            JsonNode response = qwenVlProvider.analyzeFile(base64Content, contentType, fileName);
             String content = response.path("choices").get(0)
                     .path("message").path("content").asText("");
 

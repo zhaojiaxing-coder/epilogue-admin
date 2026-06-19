@@ -10,7 +10,7 @@ import com.epilogue.admin.modules.ai.agent.AgentOrchestrator;
 import com.epilogue.admin.modules.ai.agent.AgentPlan;
 import com.epilogue.admin.modules.ai.agent.AgentRuntime;
 import com.epilogue.admin.modules.ai.cache.AiQueryCacheService;
-import com.epilogue.admin.modules.ai.client.DeepSeekClient;
+import com.epilogue.admin.modules.ai.provider.DeepSeekProvider;
 import com.epilogue.admin.modules.ai.intent.IntentRecognizer;
 import com.epilogue.admin.modules.ai.intent.IntentResult;
 import com.epilogue.admin.modules.ai.metrics.AiMetricsService;
@@ -43,7 +43,7 @@ public class AiQueryServiceImpl implements AiQueryService {
 
     private static final Logger log = LoggerFactory.getLogger(AiQueryServiceImpl.class);
 
-    private final DeepSeekClient deepSeekClient;
+    private final DeepSeekProvider deepSeekProvider;
     private final AiQueryCacheService cacheService;
     private final SqlSafetyValidator sqlSafetyValidator;
     private final SchemaContextProvider schemaContextProvider;
@@ -59,7 +59,7 @@ public class AiQueryServiceImpl implements AiQueryService {
     @Value("${ai.nl2sql.cache.max-results:500}")
     private int maxResults;
 
-    public AiQueryServiceImpl(DeepSeekClient deepSeekClient,
+    public AiQueryServiceImpl(DeepSeekProvider deepSeekProvider,
                               AiQueryCacheService cacheService,
                               SqlSafetyValidator sqlSafetyValidator,
                               SchemaContextProvider schemaContextProvider,
@@ -71,7 +71,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                               IntentRecognizer intentRecognizer,
                               AgentOrchestrator agentOrchestrator,
                               AgentRuntime agentRuntime) {
-        this.deepSeekClient = deepSeekClient;
+        this.deepSeekProvider = deepSeekProvider;
         this.cacheService = cacheService;
         this.sqlSafetyValidator = sqlSafetyValidator;
         this.schemaContextProvider = schemaContextProvider;
@@ -171,7 +171,7 @@ public class AiQueryServiceImpl implements AiQueryService {
         String schemaContext = schemaContextProvider.getSchemaContext();
         emitProgress(progressListener, "GENERATE_SQL", "正在结合表结构生成 SQL", 48, null);
         toolStart = System.currentTimeMillis();
-        String sql = deepSeekClient.generateSql(trimmedQuestion, schemaContext);
+        String sql = deepSeekProvider.generateSql(trimmedQuestion, schemaContext);
         toolCalls.add(ToolCallTrace.success(
                 "generate_sql",
                 "SQL 生成工具",
@@ -297,7 +297,7 @@ public class AiQueryServiceImpl implements AiQueryService {
             List<Map<String, Object>> sampleRows = result.getRows() == null
                     ? Collections.emptyList()
                     : result.getRows().subList(0, Math.min(result.getRows().size(), 20));
-            Map<String, Object> insight = deepSeekClient.generateDataInsights(
+            Map<String, Object> insight = deepSeekProvider.generateDataInsights(
                     result.getQuestion(),
                     result.getGeneratedSql(),
                     result.getColumns(),
