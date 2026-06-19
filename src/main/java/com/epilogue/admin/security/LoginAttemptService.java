@@ -1,4 +1,4 @@
-package com.epilogue.admin.security.service;
+package com.epilogue.admin.security;
 
 import com.epilogue.admin.common.core.Constants;
 import org.springframework.beans.factory.annotation.Autowired;

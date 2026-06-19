@@ -1,4 +1,4 @@
-package com.epilogue.admin.security.service;
+package com.epilogue.admin.security;
 
 import cn.hutool.core.util.IdUtil;
 import com.epilogue.admin.common.core.Constants;
