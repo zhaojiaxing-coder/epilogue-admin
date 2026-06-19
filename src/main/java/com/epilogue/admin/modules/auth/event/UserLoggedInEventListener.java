@@ -1,10 +1,9 @@
-package com.epilogue.admin.modules.auth.listener;
+package com.epilogue.admin.modules.auth.event;
 
 import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.core.Constants;
 import com.epilogue.admin.common.core.Messages;
 import com.epilogue.admin.common.log.OperationStatus;
-import com.epilogue.admin.modules.auth.event.UserLoggedInEvent;
 import com.epilogue.admin.modules.system.mapper.OperationLogMapper;
 import com.epilogue.admin.modules.system.model.OperationLog;
 import lombok.RequiredArgsConstructor;
