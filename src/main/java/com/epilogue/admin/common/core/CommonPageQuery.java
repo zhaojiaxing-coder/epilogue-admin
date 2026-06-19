@@ -7,12 +7,17 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 通用分页查询参数
  */
 @Data
 @Schema(description = "通用分页查询参数")
-public class CommonPageQuery {
+public class CommonPageQuery implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     @Schema(description = "页码，从 1 开始", example = "1")
     @Min(value = 1, message = "页码必须大于等于 1")
     private Integer page = 1;

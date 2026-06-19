@@ -3,6 +3,8 @@ package com.epilogue.admin.modules.auth.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 登录响应，前端期望: { token: "xxx", userInfo: { id, username, ... } }
  *
@@ -10,7 +12,9 @@ import lombok.Data;
  */
 @Data
 @Builder
-public class LoginResponse {
+public class LoginResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     // 登录 Token
     private String token;
@@ -21,7 +25,9 @@ public class LoginResponse {
     // 用户信息
     @Data
     @Builder
-    public static class UserInfo {
+    public static class UserInfo implements Serializable {
+
+        private static final long serialVersionUID = 1L;
 
         // 用户 ID
         private Long id;

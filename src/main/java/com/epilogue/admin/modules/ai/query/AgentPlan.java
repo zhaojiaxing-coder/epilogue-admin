@@ -15,6 +15,8 @@ import java.util.List;
 @Getter
 public class AgentPlan implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private final String primaryAgent;
     private final String primaryAgentName;
     private final List<String> collaborationAgents;

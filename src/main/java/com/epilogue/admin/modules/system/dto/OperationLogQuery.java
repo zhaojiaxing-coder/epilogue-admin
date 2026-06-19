@@ -14,6 +14,9 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "操作日志查询参数")
 public class OperationLogQuery extends CommonPageQuery {
+
+    private static final long serialVersionUID = 1L;
+
     @Schema(description = "业务类型", example = "LOGIN")
     @Size(max = 30, message = "业务类型长度不能超过 30 个字符")
     @Pattern(regexp = "^[A-Z_]*$", message = "业务类型只能包含大写字母和下划线")

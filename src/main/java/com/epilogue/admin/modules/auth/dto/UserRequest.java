@@ -9,6 +9,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 用户新增/编辑请求。
  *
@@ -16,7 +18,9 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "用户新增/编辑请求")
-public class UserRequest {
+public class UserRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户名", example = "zhangsan")
     @NotBlank(message = "用户名不能为空")

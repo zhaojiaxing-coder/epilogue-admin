@@ -12,6 +12,8 @@ import java.io.Serializable;
 @Getter
 public class ToolCallTrace implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private final String toolName;
     private final String displayName;
     private final String status;

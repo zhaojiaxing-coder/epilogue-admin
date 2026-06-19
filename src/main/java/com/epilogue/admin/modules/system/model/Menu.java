@@ -22,6 +22,8 @@ import java.time.LocalDateTime;
 @TableName("sys_menu")
 public class Menu implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     @Schema(description = "菜单 ID")
     @TableId(type = IdType.AUTO)
     private Long id;

@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 修改密码请求。
  *
@@ -12,7 +14,9 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "修改密码请求")
-public class PasswordRequest {
+public class PasswordRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Schema(description = "原密码")
     @NotBlank(message = "原密码不能为空")

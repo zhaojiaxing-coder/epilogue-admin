@@ -3,6 +3,8 @@ package com.epilogue.admin.modules.ai.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 文件分析响应。
  *
@@ -10,7 +12,9 @@ import lombok.Data;
  */
 @Data
 @Builder
-public class FileAnalysisResponse {
+public class FileAnalysisResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String fileName;
     private String fileType;

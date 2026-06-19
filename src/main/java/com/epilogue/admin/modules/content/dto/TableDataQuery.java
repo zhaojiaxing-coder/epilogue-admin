@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 表格数据列表查询参数
  * 前端发送: GET /api/table/list?page=1&size=10&keyword=xxx&category=xxx&status=xxx
@@ -14,7 +16,9 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "业务数据列表查询参数")
-public class TableDataQuery {
+public class TableDataQuery implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     // 当前页码
     @Schema(description = "页码，从 1 开始", example = "1")

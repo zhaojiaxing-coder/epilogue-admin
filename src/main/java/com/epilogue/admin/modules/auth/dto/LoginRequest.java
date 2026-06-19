@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 /**
  * 登录请求。
  *
@@ -14,7 +16,9 @@ import lombok.Setter;
 @Setter
 @Getter
 @Schema(description = "登录请求")
-public class LoginRequest {
+public class LoginRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户名", example = "admin")
     @NotBlank(message = "用户名不能为空")

@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
 @TableName("sys_notification")
 public class Notification implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     @TableId(type = IdType.AUTO)
     private Long id;
     private String title;

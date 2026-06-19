@@ -14,6 +14,8 @@ import java.io.Serializable;
 @Setter
 public class AiFileAnalysisResult implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private String fileName;
     private String fileType;
     private String ocrText;

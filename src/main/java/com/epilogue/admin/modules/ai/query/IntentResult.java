@@ -12,6 +12,8 @@ import java.io.Serializable;
 @Getter
 public class IntentResult implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private final String intentType;
     private final String intentLabel;
     private final double confidence;

@@ -21,6 +21,8 @@ import java.time.LocalDateTime;
 @Schema(description = "字典数据")
 public class DictData implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     @Schema(description = "字典数据 ID")
     @TableId(type = IdType.AUTO)
     private Long id;

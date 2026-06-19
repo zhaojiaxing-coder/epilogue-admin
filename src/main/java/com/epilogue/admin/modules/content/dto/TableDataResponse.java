@@ -3,6 +3,8 @@ package com.epilogue.admin.modules.content.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 表格数据响应，匹配前端表格列定义。
  *
@@ -10,7 +12,9 @@ import lombok.Data;
  */
 @Data
 @Builder
-public class TableDataResponse {
+public class TableDataResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     // 主键 ID
     private Long id;

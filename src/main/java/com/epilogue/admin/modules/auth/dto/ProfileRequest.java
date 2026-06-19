@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * 个人资料请求。
  *
@@ -13,7 +15,9 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "个人资料请求")
-public class ProfileRequest {
+public class ProfileRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Schema(description = "昵称", example = "admin")
     @Size(max = 50, message = "昵称长度不能超过 50 个字符")

@@ -13,6 +13,8 @@ import java.util.Objects;
 @Getter
 public class Token implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private final String value;
 
     public Token(String value) {

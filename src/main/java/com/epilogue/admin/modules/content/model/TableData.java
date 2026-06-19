@@ -23,6 +23,8 @@ import java.time.LocalDateTime;
 @Schema(description = "业务数据")
 public class TableData implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     @TableId(type = IdType.AUTO)
     @Schema(description = "主键 ID", example = "1")
     private Long id;

@@ -21,6 +21,8 @@ import java.util.Map;
 @Setter
 public class AiQueryResult implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     private String question;
     private String generatedSql;
     private List<Map<String, Object>> rows;

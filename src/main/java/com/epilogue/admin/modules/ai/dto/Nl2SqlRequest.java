@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * NL2SQL 查询请求。
  *
@@ -12,7 +14,9 @@ import lombok.Data;
  */
 @Data
 @Schema(description = "AI 自然语言查询请求")
-public class Nl2SqlRequest {
+public class Nl2SqlRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @Schema(description = "自然语言查询问题", example = "统计最近 7 天新增用户数")
     @NotBlank(message = "问题不能为空")

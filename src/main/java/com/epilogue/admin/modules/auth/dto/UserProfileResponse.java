@@ -3,13 +3,17 @@ package com.epilogue.admin.modules.auth.dto;
 import com.epilogue.admin.modules.auth.model.User;
 import lombok.Getter;
 
+import java.io.Serializable;
+
 /**
  * 用户资料响应。
  *
  * @author epilogue
  */
 @Getter
-public class UserProfileResponse {
+public class UserProfileResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final Long id;
     private final String username;
