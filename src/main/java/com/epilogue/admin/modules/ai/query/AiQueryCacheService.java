@@ -2,6 +2,7 @@ package com.epilogue.admin.modules.ai.query;
 
 import com.epilogue.admin.modules.ai.provider.DeepSeekEmbeddingProvider;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
+import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
 import com.epilogue.admin.modules.ai.query.AiQueryVectorRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -89,9 +90,9 @@ public class AiQueryCacheService {
     }
 
     public void save(String questionHash, AiQueryResult result, String cacheLevel) {
-        String prefix = "SEMANTIC".equals(cacheLevel) ? SEMANTIC_KEY_PREFIX : CACHE_KEY_PREFIX;
+        String prefix = AiCacheLevel.SEMANTIC.code().equals(cacheLevel) ? SEMANTIC_KEY_PREFIX : CACHE_KEY_PREFIX;
         String key = prefix + questionHash;
-        long ttl = "SEMANTIC".equals(cacheLevel) ? semanticTtl : exactTtl;
+        long ttl = AiCacheLevel.SEMANTIC.code().equals(cacheLevel) ? semanticTtl : exactTtl;
         redisTemplate.opsForValue().set(key, result, ttl, TimeUnit.SECONDS);
         log.info("缓存已保存: key={}, level={}, ttl={}s", key, cacheLevel, ttl);
     }

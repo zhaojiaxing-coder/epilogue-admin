@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.ai.service;
 
 import com.epilogue.admin.common.util.SecurityUtils;
+import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
 import com.epilogue.admin.modules.ai.provider.ImageCompressionUtil;
 import com.epilogue.admin.modules.ai.provider.QwenVlProvider;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
@@ -36,7 +37,16 @@ public class AiFileServiceImpl implements AiFileService {
         "application/pdf"
     );
 
+    /** AI 文件分析单文件上限：10MB，避免大文件撑爆内存和模型上下文。 */
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    /** 模型返回非 JSON 时，降级摘要最多截取 200 个字符。 */
+    private static final int FALLBACK_SUMMARY_MAX_LENGTH = 200;
+    /** 魔数校验至少需要读取 4 个文件头字节。 */
+    private static final int MIN_MAGIC_BYTES_LENGTH = 4;
+    /** WebP 文件头需要检查 RIFF 前缀和 WEBP 标识，因此至少需要 12 字节。 */
+    private static final int WEBP_MAGIC_MIN_LENGTH = 12;
+    /** WebP 标识在 RIFF 头中的起始偏移。 */
+    private static final int WEBP_MARKER_OFFSET = 8;
 
     private final QwenVlProvider qwenVlProvider;
     private final ObjectMapper objectMapper;
@@ -89,16 +99,16 @@ public class AiFileServiceImpl implements AiFileService {
                     System.currentTimeMillis() - startTime);
 
             metricsService.recordIntent("FILE_ANALYSIS", 0.92);
-            metricsService.recordToolCall("SUCCESS");
+            metricsService.recordToolCall(AiHistoryStatus.SUCCESS.code());
             metricsService.recordPipelineEvent("FILE_ANALYSIS 文件解析完成：" + fileName, "FILE_ANALYSIS_AGENT", true);
-            saveHistory(fileName, contentType, fileSize, fileHash, result, "SUCCESS", null);
+            saveHistory(fileName, contentType, fileSize, fileHash, result, AiHistoryStatus.SUCCESS.code(), null);
             return result;
         } catch (RuntimeException e) {
-            saveHistory(fileName, contentType, fileSize, fileHash, null, "FAILURE", e.getMessage());
+            saveHistory(fileName, contentType, fileSize, fileHash, null, AiHistoryStatus.FAILURE.code(), e.getMessage());
             metricsService.recordAiFailure("文件分析失败：" + e.getMessage());
             throw e;
         } catch (Exception e) {
-            saveHistory(fileName, contentType, fileSize, fileHash, null, "FAILURE", e.getMessage());
+            saveHistory(fileName, contentType, fileSize, fileHash, null, AiHistoryStatus.FAILURE.code(), e.getMessage());
             metricsService.recordAiFailure("文件分析失败：" + e.getMessage());
             throw new RuntimeException("文件读取失败", e);
         }
@@ -115,7 +125,9 @@ public class AiFileServiceImpl implements AiFileService {
                     resultJson.path("summary").asText("")
             );
         } catch (Exception e) {
-            String summary = content.length() > 200 ? content.substring(0, 200) + "..." : content;
+            String summary = content.length() > FALLBACK_SUMMARY_MAX_LENGTH
+                    ? content.substring(0, FALLBACK_SUMMARY_MAX_LENGTH) + "..."
+                    : content;
             return new ParsedFileAnalysis("", content, summary);
         }
     }
@@ -124,7 +136,7 @@ public class AiFileServiceImpl implements AiFileService {
      * 魔数校验：读取文件头字节验证真实类型，防止伪造 Content-Type。
      */
     void validateMagicBytes(byte[] bytes, String declaredType) {
-        if (bytes == null || bytes.length < 4) {
+        if (bytes == null || bytes.length < MIN_MAGIC_BYTES_LENGTH) {
             throw new IllegalArgumentException("文件内容异常，无法读取文件头");
         }
         String normalizedType = "image/jpg".equals(declaredType) ? "image/jpeg" : declaredType;
@@ -132,9 +144,12 @@ public class AiFileServiceImpl implements AiFileService {
             case "image/png" -> startsWith(bytes, new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47});
             case "image/jpeg" -> startsWith(bytes, new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
             case "image/gif" -> startsWith(bytes, new byte[]{0x47, 0x49, 0x46, 0x38});
-            case "image/webp" -> bytes.length >= 12
+            case "image/webp" -> bytes.length >= WEBP_MAGIC_MIN_LENGTH
                     && startsWith(bytes, new byte[]{0x52, 0x49, 0x46, 0x46})
-                    && bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50;
+                    && bytes[WEBP_MARKER_OFFSET] == 0x57
+                    && bytes[WEBP_MARKER_OFFSET + 1] == 0x45
+                    && bytes[WEBP_MARKER_OFFSET + 2] == 0x42
+                    && bytes[WEBP_MARKER_OFFSET + 3] == 0x50;
             case "application/pdf" -> startsWith(bytes, new byte[]{0x25, 0x50, 0x44, 0x46});
             default -> false;
         };

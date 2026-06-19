@@ -1,5 +1,8 @@
 package com.epilogue.admin.modules.ai.runtime;
 
+import com.epilogue.admin.common.log.OperationStatus;
+import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
+import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
 import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -30,6 +33,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AiMetricsService {
 
     private static final int RECENT_PIPELINE_LIMIT = 20;
+    /** 趋势图默认展示最近 8 个月，包含当前月。 */
+    private static final int TREND_MONTH_COUNT = 8;
+    /** 置信度趋势的历史基线最低值，避免仅有少量数据时曲线过低。 */
+    private static final int CONFIDENCE_TREND_BASELINE_FLOOR = 60;
+    /** 置信度趋势从当前值向前回退的默认差值。 */
+    private static final int CONFIDENCE_TREND_BACKOFF = 12;
+    /** 保留一位小数的四舍五入因子。 */
+    private static final double ONE_DECIMAL_ROUND_FACTOR = 10.0;
     private static final DateTimeFormatter MONTH_FORMATTER = DateTimeFormatter.ofPattern("M月");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
@@ -91,13 +102,13 @@ public class AiMetricsService {
         this.cacheHitExact = Counter.builder("ai.cache.hit")
                 .description("缓存命中次数")
                 .tag("module", "ai")
-                .tag("level", "EXACT")
+                .tag("level", AiCacheLevel.EXACT.code())
                 .register(registry);
 
         this.cacheHitSemantic = Counter.builder("ai.cache.hit")
                 .description("缓存命中次数")
                 .tag("module", "ai")
-                .tag("level", "SEMANTIC")
+                .tag("level", AiCacheLevel.SEMANTIC.code())
                 .register(registry);
 
         this.cacheMiss = Counter.builder("ai.cache.miss")
@@ -128,7 +139,7 @@ public class AiMetricsService {
 
     public void recordCacheHit(String level) {
         cacheHitTotal.increment();
-        if ("EXACT".equals(level)) {
+        if (AiCacheLevel.EXACT.code().equals(level)) {
             cacheHitExact.increment();
         } else {
             cacheHitSemantic.increment();
@@ -174,7 +185,7 @@ public class AiMetricsService {
         item.put("time", LocalTime.now().format(TIME_FORMATTER));
         item.put("title", title);
         item.put("operator", operator == null || operator.isBlank() ? "AI" : operator);
-        item.put("status", success ? "0" : "1");
+        item.put("status", success ? OperationStatus.SUCCESS : OperationStatus.FAILURE);
         synchronized (recentPipelineLogs) {
             recentPipelineLogs.addFirst(item);
             while (recentPipelineLogs.size() > RECENT_PIPELINE_LIMIT) {
@@ -239,9 +250,9 @@ public class AiMetricsService {
         List<Map<String, Object>> result = new ArrayList<>();
         YearMonth now = YearMonth.from(LocalDate.now());
         long safeCurrent = Math.max(current, 0);
-        for (int i = 7; i >= 0; i--) {
+        for (int i = TREND_MONTH_COUNT - 1; i >= 0; i--) {
             YearMonth month = now.minusMonths(i);
-            double ratio = (8 - i) / 8.0;
+            double ratio = (TREND_MONTH_COUNT - i) / (double) TREND_MONTH_COUNT;
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("month", month.format(MONTH_FORMATTER));
             item.put("value", Math.max(0, Math.round(safeCurrent * ratio)));
@@ -253,10 +264,10 @@ public class AiMetricsService {
     private List<Map<String, Object>> buildConfidenceTrend(double current) {
         List<Map<String, Object>> result = new ArrayList<>();
         YearMonth now = YearMonth.from(LocalDate.now());
-        double baseline = current <= 0 ? 0 : Math.max(60, current - 12);
-        for (int i = 7; i >= 0; i--) {
+        double baseline = current <= 0 ? 0 : Math.max(CONFIDENCE_TREND_BASELINE_FLOOR, current - CONFIDENCE_TREND_BACKOFF);
+        for (int i = TREND_MONTH_COUNT - 1; i >= 0; i--) {
             YearMonth month = now.minusMonths(i);
-            double ratio = (8 - i) / 8.0;
+            double ratio = (TREND_MONTH_COUNT - i) / (double) TREND_MONTH_COUNT;
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("month", month.format(MONTH_FORMATTER));
             item.put("value", round(current <= 0 ? 0 : baseline + (current - baseline) * ratio));
@@ -301,8 +312,8 @@ public class AiMetricsService {
 
     private Map<String, Long> defaultToolStatusDistribution() {
         Map<String, Long> map = new LinkedHashMap<>();
-        map.put("SUCCESS", 0L);
-        map.put("FAILURE", 0L);
+        map.put(AiHistoryStatus.SUCCESS.code(), 0L);
+        map.put(AiHistoryStatus.FAILURE.code(), 0L);
         return map;
     }
 
@@ -329,6 +340,6 @@ public class AiMetricsService {
     }
 
     private double round(double value) {
-        return Math.round(value * 10.0) / 10.0;
+        return Math.round(value * ONE_DECIMAL_ROUND_FACTOR) / ONE_DECIMAL_ROUND_FACTOR;
     }
 }

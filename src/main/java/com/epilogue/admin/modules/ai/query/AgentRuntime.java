@@ -1,6 +1,10 @@
 package com.epilogue.admin.modules.ai.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.epilogue.admin.common.log.OperationStatus;
+import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
+import com.epilogue.admin.modules.ai.constant.AiChartType;
+import com.epilogue.admin.modules.ai.constant.AiPipelineStage;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
@@ -31,7 +35,40 @@ import java.util.stream.Collectors;
 @Component
 public class AgentRuntime {
 
+    /** 日志 Agent 首次检索阶段进度；低于 AGENT_EXECUTE 默认值，给后续分析阶段预留进度空间。 */
+    private static final int LOG_AGENT_FETCH_PROGRESS = 42;
+    /** Agent 结果的高置信度：用于规则分析结果确定性较高的场景。 */
+    private static final double HIGH_CONFIDENCE = 0.88;
+    /** Agent 结果的常规置信度：用于系统能力说明类确定性较高但不涉及真实数据查询的场景。 */
+    private static final double NORMAL_CONFIDENCE = 0.86;
+    /** Agent 结果的引导置信度：用于文件分析入口指引等非最终分析结果场景。 */
+    private static final double GUIDANCE_CONFIDENCE = 0.84;
+    /** 操作日志表格字段：记录创建时间。 */
+    private static final String LOG_COLUMN_TIME = "time";
+    /** 操作日志表格字段：操作标题。 */
+    private static final String LOG_COLUMN_TITLE = "title";
+    /** 操作日志表格字段：请求 URI。 */
+    private static final String LOG_COLUMN_URI = "uri";
+    /** 操作日志表格字段：操作人。 */
+    private static final String LOG_COLUMN_OPERATOR = "operator";
+    /** 操作日志表格字段：执行状态。 */
+    private static final String LOG_COLUMN_STATUS = "status";
+    /** 操作日志表格字段：接口耗时。 */
+    private static final String LOG_COLUMN_COST_TIME = "costTime";
+    /** 操作日志表格字段：错误信息。 */
+    private static final String LOG_COLUMN_ERROR_MSG = "errorMsg";
+    /** 能力说明表格字段：能力名称。 */
+    private static final String ABILITY_COLUMN_NAME = "ability";
+    /** 能力说明表格字段：能力描述。 */
+    private static final String ABILITY_COLUMN_DESCRIPTION = "description";
+    /** 能力说明表格字段：入口路径。 */
+    private static final String ABILITY_COLUMN_ENTRY = "entry";
+    /** 工具调用 payload 字段：Agent 名称。 */
+    private static final String PAYLOAD_AGENT = "agent";
+    /** 工具调用 payload 字段：样本数量。 */
+    private static final String PAYLOAD_SAMPLE_SIZE = "sampleSize";
     private static final int LOG_SAMPLE_SIZE = 30;
+    /** 慢请求判定阈值：超过 1000ms 的接口会被纳入慢请求统计。 */
     private static final long SLOW_REQUEST_THRESHOLD_MS = 1000L;
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -67,7 +104,7 @@ public class AgentRuntime {
                                              List<ToolCallTrace> toolCalls,
                                              long startTime,
                                              AiQueryService.ProgressListener progressListener) {
-        emit(progressListener, "AGENT_EXECUTE", "日志分析智能体正在检索操作日志", 42, Map.of("agent", agentPlan.getPrimaryAgent()));
+        emit(progressListener, AiPipelineStage.AGENT_EXECUTE, "日志分析智能体正在检索操作日志", LOG_AGENT_FETCH_PROGRESS, Map.of(PAYLOAD_AGENT, agentPlan.getPrimaryAgent()));
 
         long toolStart = System.currentTimeMillis();
         String keyword = extractLogKeyword(question);
@@ -77,10 +114,10 @@ public class AgentRuntime {
                 "操作日志检索工具",
                 "检索最近操作日志 " + logs.size() + " 条" + (keyword.isBlank() ? "" : "，关键词：" + keyword),
                 System.currentTimeMillis() - toolStart,
-                Map.of("keyword", keyword, "sampleSize", logs.size())
+                Map.of("keyword", keyword, PAYLOAD_SAMPLE_SIZE, logs.size())
         ));
 
-        emit(progressListener, "AGENT_ANALYZE", "正在统计失败、慢请求和错误信息", 70, Map.of("sampleSize", logs.size()));
+        emit(progressListener, AiPipelineStage.AGENT_ANALYZE, "正在统计失败、慢请求和错误信息", Map.of(PAYLOAD_SAMPLE_SIZE, logs.size()));
         toolStart = System.currentTimeMillis();
         LogAnalysis analysis = analyzeLogs(logs);
         List<Map<String, Object>> rows = buildLogRows(logs);
@@ -102,17 +139,17 @@ public class AgentRuntime {
                 question,
                 "-- LOG_ANALYSIS_AGENT: SELECT latest operation logs and aggregate failures / slow requests",
                 rows,
-                List.of("time", "title", "uri", "operator", "status", "costTime", "errorMsg"),
-                "TABLE",
-                "AGENT",
+                List.of(LOG_COLUMN_TIME, LOG_COLUMN_TITLE, LOG_COLUMN_URI, LOG_COLUMN_OPERATOR, LOG_COLUMN_STATUS, LOG_COLUMN_COST_TIME, LOG_COLUMN_ERROR_MSG),
+                AiChartType.TABLE.code(),
+                AiCacheLevel.AGENT.code(),
                 System.currentTimeMillis() - startTime
         );
         result.applyIntent(intent);
         result.applyAgentPlan(agentPlan);
         result.applyToolCalls(toolCalls);
-        result.applyInsight(buildLogSummary(analysis), insights, suggestions, 0.88);
+        result.applyInsight(buildLogSummary(analysis), insights, suggestions, HIGH_CONFIDENCE);
         metricsService.recordPipelineEvent("LOG_ANALYSIS 执行完成：" + question, agentPlan.getPrimaryAgent(), true);
-        emit(progressListener, "DONE", "日志分析智能体执行完成", 96, Map.of("rowCount", rows.size()));
+        emit(progressListener, AiPipelineStage.DONE, "日志分析智能体执行完成", Map.of("rowCount", rows.size()));
         return result;
     }
 
@@ -122,7 +159,7 @@ public class AgentRuntime {
                                              List<ToolCallTrace> toolCalls,
                                              long startTime,
                                              AiQueryService.ProgressListener progressListener) {
-        emit(progressListener, "AGENT_EXECUTE", "通用问答智能体正在整理系统 AI 能力", 58, Map.of("agent", agentPlan.getPrimaryAgent()));
+        emit(progressListener, AiPipelineStage.AGENT_EXECUTE, "通用问答智能体正在整理系统 AI 能力", Map.of(PAYLOAD_AGENT, agentPlan.getPrimaryAgent()));
         long toolStart = System.currentTimeMillis();
         List<Map<String, Object>> rows = List.of(
                 ability("自然语言数据查询", "输入统计/排行/分布类问题，自动生成只读 SQL 并返回表格与图表", "/ai/query"),
@@ -142,9 +179,9 @@ public class AgentRuntime {
                 question,
                 "-- GENERAL_AGENT: capability guide without SQL execution",
                 rows,
-                List.of("ability", "description", "entry"),
-                "TABLE",
-                "AGENT",
+                List.of(ABILITY_COLUMN_NAME, ABILITY_COLUMN_DESCRIPTION, ABILITY_COLUMN_ENTRY),
+                AiChartType.TABLE.code(),
+                AiCacheLevel.AGENT.code(),
                 System.currentTimeMillis() - startTime
         );
         result.applyIntent(intent);
@@ -158,10 +195,10 @@ public class AgentRuntime {
                         "文件分析需要走上传入口，支持图片和 PDF。"
                 ),
                 List.of("统计最近 7 天用户增长", "分析最近失败接口", "生成本月数据趋势图"),
-                0.86
+                NORMAL_CONFIDENCE
         );
         metricsService.recordPipelineEvent("GENERAL_HELP 执行完成：" + question, agentPlan.getPrimaryAgent(), true);
-        emit(progressListener, "DONE", "通用问答智能体执行完成", 96, Map.of("rowCount", rows.size()));
+        emit(progressListener, AiPipelineStage.DONE, "通用问答智能体执行完成", Map.of("rowCount", rows.size()));
         return result;
     }
 
@@ -171,7 +208,7 @@ public class AgentRuntime {
                                                       List<ToolCallTrace> toolCalls,
                                                       long startTime,
                                                       AiQueryService.ProgressListener progressListener) {
-        emit(progressListener, "AGENT_EXECUTE", "文件分析智能体需要文件上传输入", 58, Map.of("agent", agentPlan.getPrimaryAgent()));
+        emit(progressListener, AiPipelineStage.AGENT_EXECUTE, "文件分析智能体需要文件上传输入", Map.of(PAYLOAD_AGENT, agentPlan.getPrimaryAgent()));
         long toolStart = System.currentTimeMillis();
         List<Map<String, Object>> rows = List.of(
                 ability("文件分析入口", "请在 AI 文件分析页面上传图片或 PDF 后执行分析", "/ai/file"),
@@ -190,9 +227,9 @@ public class AgentRuntime {
                 question,
                 "-- FILE_ANALYSIS_AGENT: requires multipart file upload, route to /ai/file/analyze",
                 rows,
-                List.of("ability", "description", "entry"),
-                "TABLE",
-                "AGENT",
+                List.of(ABILITY_COLUMN_NAME, ABILITY_COLUMN_DESCRIPTION, ABILITY_COLUMN_ENTRY),
+                AiChartType.TABLE.code(),
+                AiCacheLevel.AGENT.code(),
                 System.currentTimeMillis() - startTime
         );
         result.applyIntent(intent);
@@ -202,10 +239,10 @@ public class AgentRuntime {
                 "文件分析需要上传真实文件，请使用 AI 文件分析页面完成多模态解析。",
                 List.of("文本查询接口只接收 question，不能承载 multipart 文件内容。", "文件上传接口会执行魔数校验、图片压缩和 Qwen-VL 分析。"),
                 List.of("去 AI 文件分析页面上传 PDF", "上传截图并生成摘要"),
-                0.84
+                GUIDANCE_CONFIDENCE
         );
         metricsService.recordPipelineEvent("FILE_ANALYSIS 引导完成：" + question, agentPlan.getPrimaryAgent(), true);
-        emit(progressListener, "DONE", "文件分析引导完成", 96, Map.of("rowCount", rows.size()));
+        emit(progressListener, AiPipelineStage.DONE, "文件分析引导完成", Map.of("rowCount", rows.size()));
         return result;
     }
 
@@ -227,7 +264,7 @@ public class AgentRuntime {
     }
 
     private LogAnalysis analyzeLogs(List<OperationLog> logs) {
-        long failedCount = logs.stream().filter(log -> "1".equals(log.getStatus())).count();
+        long failedCount = logs.stream().filter(log -> OperationStatus.FAILURE.equals(log.getStatus())).count();
         long slowCount = logs.stream().filter(log -> log.getCostTime() != null && log.getCostTime() >= SLOW_REQUEST_THRESHOLD_MS).count();
         long maxCost = logs.stream()
                 .map(OperationLog::getCostTime)
@@ -244,13 +281,13 @@ public class AgentRuntime {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (OperationLog log : logs) {
             Map<String, Object> row = new LinkedHashMap<>();
-            row.put("time", log.getCreateTime() == null ? "" : DATE_TIME_FORMATTER.format(log.getCreateTime()));
-            row.put("title", log.getTitle());
-            row.put("uri", log.getRequestUri());
-            row.put("operator", log.getOperatorName());
-            row.put("status", "0".equals(log.getStatus()) ? "成功" : "失败");
-            row.put("costTime", log.getCostTime() == null ? 0 : log.getCostTime());
-            row.put("errorMsg", log.getErrorMsg());
+            row.put(LOG_COLUMN_TIME, log.getCreateTime() == null ? "" : DATE_TIME_FORMATTER.format(log.getCreateTime()));
+            row.put(LOG_COLUMN_TITLE, log.getTitle());
+            row.put(LOG_COLUMN_URI, log.getRequestUri());
+            row.put(LOG_COLUMN_OPERATOR, log.getOperatorName());
+            row.put(LOG_COLUMN_STATUS, OperationStatus.SUCCESS.equals(log.getStatus()) ? "成功" : "失败");
+            row.put(LOG_COLUMN_COST_TIME, log.getCostTime() == null ? 0 : log.getCostTime());
+            row.put(LOG_COLUMN_ERROR_MSG, log.getErrorMsg());
             rows.add(row);
         }
         return rows;
@@ -284,9 +321,9 @@ public class AgentRuntime {
 
     private Map<String, Object> ability(String ability, String description, String entry) {
         Map<String, Object> row = new LinkedHashMap<>();
-        row.put("ability", ability);
-        row.put("description", description);
-        row.put("entry", entry);
+        row.put(ABILITY_COLUMN_NAME, ability);
+        row.put(ABILITY_COLUMN_DESCRIPTION, description);
+        row.put(ABILITY_COLUMN_ENTRY, entry);
         return row;
     }
 
@@ -309,6 +346,14 @@ public class AgentRuntime {
         if (listener != null) {
             listener.onProgress(stage, message, progress, payload);
         }
+    }
+
+    private void emit(AiQueryService.ProgressListener listener, AiPipelineStage stage, String message, Object payload) {
+        emit(listener, stage.code(), message, stage.progress(), payload);
+    }
+
+    private void emit(AiQueryService.ProgressListener listener, AiPipelineStage stage, String message, Integer progress, Object payload) {
+        emit(listener, stage.code(), message, progress, payload);
     }
 
     private record LogAnalysis(int total, long failedCount, long slowCount, long maxCost, Map<String, Long> errorTop) {

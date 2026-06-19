@@ -3,6 +3,9 @@ package com.epilogue.admin.modules.ai.service;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
+import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
+import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
+import com.epilogue.admin.modules.ai.constant.AiPipelineStage;
 import com.epilogue.admin.modules.ai.query.ChartTypeDetector;
 import com.epilogue.admin.modules.ai.query.SchemaContextProvider;
 import com.epilogue.admin.modules.ai.query.SqlSafetyValidator;
@@ -42,6 +45,11 @@ import java.util.Optional;
 public class AiQueryServiceImpl implements AiQueryService {
 
     private static final Logger log = LoggerFactory.getLogger(AiQueryServiceImpl.class);
+
+    private static final int INSIGHT_SAMPLE_ROW_LIMIT = 20;
+    private static final int HISTORY_RESULT_ROW_LIMIT = 20;
+    private static final double DEFAULT_INSIGHT_CONFIDENCE = 0.6;
+    private static final double FALLBACK_INSIGHT_CONFIDENCE = 0.55;
 
     private final DeepSeekProvider deepSeekProvider;
     private final AiQueryCacheService cacheService;
@@ -97,7 +105,7 @@ public class AiQueryServiceImpl implements AiQueryService {
         String questionHash = AiQueryCacheService.sha256(trimmedQuestion);
         List<ToolCallTrace> toolCalls = new ArrayList<>();
 
-        emitProgress(progressListener, "UNDERSTAND", "正在识别用户意图", 6, Map.of("question", trimmedQuestion));
+        emitProgress(progressListener, AiPipelineStage.UNDERSTAND, "正在识别用户意图", Map.of("question", trimmedQuestion));
         long toolStart = System.currentTimeMillis();
         IntentResult intent = intentRecognizer.recognize(trimmedQuestion);
         metricsService.recordIntent(intent.getIntentType(), intent.getConfidence());
@@ -108,7 +116,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                 System.currentTimeMillis() - toolStart,
                 Map.of("intent", intent)
         ));
-        emitProgress(progressListener, "INTENT_RECOGNIZED", "已识别意图：" + intent.getIntentLabel(), 12, Map.of("intent", intent));
+        emitProgress(progressListener, AiPipelineStage.INTENT_RECOGNIZED, "已识别意图：" + intent.getIntentLabel(), Map.of("intent", intent));
 
         toolStart = System.currentTimeMillis();
         AgentPlan agentPlan = agentOrchestrator.plan(intent);
@@ -119,7 +127,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                 System.currentTimeMillis() - toolStart,
                 Map.of("agentPlan", agentPlan)
         ));
-        emitProgress(progressListener, "AGENT_PLANNED", "已生成 Agent 编排计划：" + agentPlan.getPrimaryAgentName(), 14, Map.of("agentPlan", agentPlan));
+        emitProgress(progressListener, AiPipelineStage.AGENT_PLANNED, "已生成 Agent 编排计划：" + agentPlan.getPrimaryAgentName(), Map.of("agentPlan", agentPlan));
 
         Optional<AiQueryResult> routedResult = agentRuntime.tryExecute(
                 trimmedQuestion, intent, agentPlan, toolCalls, startTime, progressListener);
@@ -130,46 +138,46 @@ public class AiQueryServiceImpl implements AiQueryService {
         }
 
         // === 第 1 层：精确匹配缓存 ===
-        emitProgress(progressListener, "CACHE_LOOKUP", "正在检查精确匹配缓存", 18, null);
+        emitProgress(progressListener, AiPipelineStage.CACHE_LOOKUP, "正在检查精确匹配缓存", null);
         Optional<AiQueryResult> exactHit = cacheService.findByExactMatch(questionHash);
         if (exactHit.isPresent()) {
             AiQueryResult result = exactHit.get();
-            result.setCacheLevel("EXACT");
+            result.setCacheLevel(AiCacheLevel.EXACT.code());
             result.setExecutionTimeMs(System.currentTimeMillis() - startTime);
             result.applyIntent(intent);
             result.applyAgentPlan(agentPlan);
             result.applyToolCalls(toolCalls);
             metricsService.recordToolCalls(toolCalls);
             metricsService.recordPipelineEvent("EXACT_CACHE 命中，跳过 LLM 生成：" + trimmedQuestion, agentPlan.getPrimaryAgent(), true);
-            metricsService.recordCacheHit("EXACT");
-            saveHistory(trimmedQuestion, result.getGeneratedSql(), result.getRows(), result.getChartType(), "EXACT");
-            emitProgress(progressListener, "CACHE_HIT", "精确缓存命中，跳过 SQL 生成", 90, Map.of("cacheLevel", "EXACT"));
+            metricsService.recordCacheHit(AiCacheLevel.EXACT.code());
+            saveHistory(trimmedQuestion, result.getGeneratedSql(), result.getRows(), result.getChartType(), AiCacheLevel.EXACT.code());
+            emitProgress(progressListener, AiPipelineStage.CACHE_HIT, "精确缓存命中，跳过 SQL 生成", Map.of("cacheLevel", AiCacheLevel.EXACT.code()));
             return result;
         }
 
         // === 第 2 层：语义相似度缓存 ===
-        emitProgress(progressListener, "SEMANTIC_LOOKUP", "正在检查语义相似缓存", 28, null);
+        emitProgress(progressListener, AiPipelineStage.SEMANTIC_LOOKUP, "正在检查语义相似缓存", null);
         Optional<AiQueryResult> semanticHit = cacheService.findBySemanticSimilarity(trimmedQuestion);
         if (semanticHit.isPresent()) {
             AiQueryResult result = semanticHit.get();
-            result.setCacheLevel("SEMANTIC");
+            result.setCacheLevel(AiCacheLevel.SEMANTIC.code());
             result.setExecutionTimeMs(System.currentTimeMillis() - startTime);
             result.applyIntent(intent);
             result.applyAgentPlan(agentPlan);
             result.applyToolCalls(toolCalls);
             metricsService.recordToolCalls(toolCalls);
             metricsService.recordPipelineEvent("SEMANTIC_CACHE 命中，复用相似查询：" + trimmedQuestion, agentPlan.getPrimaryAgent(), true);
-            metricsService.recordCacheHit("SEMANTIC");
-            saveHistory(trimmedQuestion, result.getGeneratedSql(), result.getRows(), result.getChartType(), "SEMANTIC");
-            emitProgress(progressListener, "CACHE_HIT", "语义缓存命中，已复用相似查询结果", 90, Map.of("cacheLevel", "SEMANTIC"));
+            metricsService.recordCacheHit(AiCacheLevel.SEMANTIC.code());
+            saveHistory(trimmedQuestion, result.getGeneratedSql(), result.getRows(), result.getChartType(), AiCacheLevel.SEMANTIC.code());
+            emitProgress(progressListener, AiPipelineStage.CACHE_HIT, "语义缓存命中，已复用相似查询结果", Map.of("cacheLevel", AiCacheLevel.SEMANTIC.code()));
             return result;
         }
 
         // === 第 3 层：LLM 实时生成 ===
         metricsService.recordCacheMiss();
-        emitProgress(progressListener, "CACHE_MISS", "缓存未命中，开始实时生成 SQL", 36, null);
+        emitProgress(progressListener, AiPipelineStage.CACHE_MISS, "缓存未命中，开始实时生成 SQL", null);
         String schemaContext = schemaContextProvider.getSchemaContext();
-        emitProgress(progressListener, "GENERATE_SQL", "正在结合表结构生成 SQL", 48, null);
+        emitProgress(progressListener, AiPipelineStage.GENERATE_SQL, "正在结合表结构生成 SQL", null);
         toolStart = System.currentTimeMillis();
         String sql = deepSeekProvider.generateSql(trimmedQuestion, schemaContext);
         toolCalls.add(ToolCallTrace.success(
@@ -179,7 +187,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                 System.currentTimeMillis() - toolStart,
                 Map.of("sql", sql)
         ));
-        emitProgress(progressListener, "SQL_GENERATED", "SQL 已生成，正在进行安全校验", 58, Map.of("sql", sql));
+        emitProgress(progressListener, AiPipelineStage.SQL_GENERATED, "SQL 已生成，正在进行安全校验", Map.of("sql", sql));
 
         // SQL 安全校验与 LIMIT 规范化
         toolStart = System.currentTimeMillis();
@@ -212,7 +220,7 @@ public class AiQueryServiceImpl implements AiQueryService {
         List<Map<String, Object>> rows;
         List<String> columns;
         try {
-            emitProgress(progressListener, "EXECUTE_SQL", "正在只读数据源中执行查询", 66, Map.of("sql", sql));
+            emitProgress(progressListener, AiPipelineStage.EXECUTE_SQL, "正在只读数据源中执行查询", Map.of("sql", sql));
             toolStart = System.currentTimeMillis();
             rows = readOnlyJdbcTemplate.queryForList(sql);
             if (rows.size() > maxResults) {
@@ -226,7 +234,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                     System.currentTimeMillis() - toolStart,
                     Map.of("rowCount", rows.size(), "columns", columns)
             ));
-            emitProgress(progressListener, "SQL_EXECUTED", "查询执行完成，正在整理结果", 76, Map.of("rowCount", rows.size()));
+            emitProgress(progressListener, AiPipelineStage.SQL_EXECUTED, "查询执行完成，正在整理结果", Map.of("rowCount", rows.size()));
         } catch (Exception e) {
             String errorMessage = "查询执行失败: " + e.getMessage();
             toolCalls.add(ToolCallTrace.failure(
@@ -247,12 +255,12 @@ public class AiQueryServiceImpl implements AiQueryService {
 
         // 构建结果
         AiQueryResult result = AiQueryResult.of(
-                trimmedQuestion, sql, rows, columns, chartType, "LLM",
+                trimmedQuestion, sql, rows, columns, chartType, AiCacheLevel.LLM.code(),
                 System.currentTimeMillis() - startTime);
         result.applyIntent(intent);
         result.applyAgentPlan(agentPlan);
 
-        emitProgress(progressListener, "GENERATE_INSIGHT", "正在生成数据洞察和推荐追问", 84, Map.of("chartType", chartType));
+        emitProgress(progressListener, AiPipelineStage.GENERATE_INSIGHT, "正在生成数据洞察和推荐追问", Map.of("chartType", chartType));
         toolStart = System.currentTimeMillis();
         applyDataInsight(result);
         toolCalls.add(ToolCallTrace.success(
@@ -265,13 +273,13 @@ public class AiQueryServiceImpl implements AiQueryService {
         result.applyToolCalls(toolCalls);
         metricsService.recordToolCalls(toolCalls);
         metricsService.recordPipelineEvent("NL2SQL 查询完成：" + trimmedQuestion, agentPlan.getPrimaryAgent(), true);
-        emitProgress(progressListener, "INSIGHT_GENERATED", "数据洞察已生成，正在写入缓存和历史", 92, null);
+        emitProgress(progressListener, AiPipelineStage.INSIGHT_GENERATED, "数据洞察已生成，正在写入缓存和历史", null);
 
         // 缓存结果（精确匹配 + 语义相似度两层）
-        cacheService.save(questionHash, result, "EXACT");
+        cacheService.save(questionHash, result, AiCacheLevel.EXACT.code());
         String normalizedHash = AiQueryCacheService.sha256(
                 trimmedQuestion.toLowerCase().replaceAll("\\s+", " ").trim());
-        cacheService.save(normalizedHash, result, "SEMANTIC");
+        cacheService.save(normalizedHash, result, AiCacheLevel.SEMANTIC.code());
 
         // 保存 pgvector 向量（异步写入，失败不影响主流程）
         cacheService.saveEmbedding(questionHash, trimmedQuestion, result);
@@ -288,6 +296,10 @@ public class AiQueryServiceImpl implements AiQueryService {
         }
     }
 
+    private void emitProgress(ProgressListener listener, AiPipelineStage stage, String message, Object payload) {
+        emitProgress(listener, stage.code(), message, stage.progress(), payload);
+    }
+
     /**
      * 为查询结果生成前端可展示的摘要、关键洞察和推荐追问。
      */
@@ -296,7 +308,7 @@ public class AiQueryServiceImpl implements AiQueryService {
         try {
             List<Map<String, Object>> sampleRows = result.getRows() == null
                     ? Collections.emptyList()
-                    : result.getRows().subList(0, Math.min(result.getRows().size(), 20));
+                    : result.getRows().subList(0, Math.min(result.getRows().size(), INSIGHT_SAMPLE_ROW_LIMIT));
             Map<String, Object> insight = deepSeekProvider.generateDataInsights(
                     result.getQuestion(),
                     result.getGeneratedSql(),
@@ -308,7 +320,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                     String.valueOf(insight.get("summary")),
                     (List<String>) insight.getOrDefault("insights", Collections.emptyList()),
                     (List<String>) insight.getOrDefault("suggestions", Collections.emptyList()),
-                    insight.get("confidence") instanceof Number number ? number.doubleValue() : 0.6
+                    insight.get("confidence") instanceof Number number ? number.doubleValue() : DEFAULT_INSIGHT_CONFIDENCE
             );
         } catch (Exception e) {
             log.warn("生成 AI 数据洞察失败，使用降级摘要: {}", e.getMessage());
@@ -316,7 +328,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                     buildFallbackSummary(result),
                     buildFallbackInsights(result),
                     buildFallbackSuggestions(result),
-                    0.55
+                    FALLBACK_INSIGHT_CONFIDENCE
             );
         }
     }
@@ -352,7 +364,7 @@ public class AiQueryServiceImpl implements AiQueryService {
         if (result == null) {
             return;
         }
-        saveHistory(result, "SUCCESS", null);
+        saveHistory(result, AiHistoryStatus.SUCCESS.code(), null);
     }
 
     private void saveHistory(String question, String sql, List<Map<String, Object>> rows, String chartType, String cacheLevel) {
@@ -365,7 +377,7 @@ public class AiQueryServiceImpl implements AiQueryService {
                 cacheLevel,
                 0
         );
-        saveHistory(result, "SUCCESS", null);
+        saveHistory(result, AiHistoryStatus.SUCCESS.code(), null);
     }
 
     private void saveFailureHistory(String question, String sql, IntentResult intent, AgentPlan agentPlan,
@@ -376,21 +388,21 @@ public class AiQueryServiceImpl implements AiQueryService {
                 Collections.emptyList(),
                 Collections.emptyList(),
                 null,
-                "LLM",
+                AiCacheLevel.LLM.code(),
                 System.currentTimeMillis() - startTime
         );
         failure.applyIntent(intent);
         failure.applyAgentPlan(agentPlan);
         failure.applyToolCalls(toolCalls);
-        saveHistory(failure, "FAILURE", errorMessage);
+        saveHistory(failure, AiHistoryStatus.FAILURE.code(), errorMessage);
     }
 
     private void saveHistory(AiQueryResult result, String status, String errorMessage) {
         try {
-            // 裁剪结果：只保存前 20 行
+            // 裁剪结果：只保存前 HISTORY_RESULT_ROW_LIMIT 行
             List<Map<String, Object>> safeRows = result.getRows() == null ? Collections.emptyList() : result.getRows();
-            List<Map<String, Object>> trimmedRows = safeRows.size() > 20
-                    ? safeRows.subList(0, 20) : safeRows;
+            List<Map<String, Object>> trimmedRows = safeRows.size() > HISTORY_RESULT_ROW_LIMIT
+                    ? safeRows.subList(0, HISTORY_RESULT_ROW_LIMIT) : safeRows;
 
             AiQueryHistory history = new AiQueryHistory();
             history.setUserId(SecurityUtils.getUserId());

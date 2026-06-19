@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.ai.query;
 
 import com.epilogue.admin.modules.ai.model.AiQueryResult;
+import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pgvector.PGvector;
 import org.slf4j.Logger;
@@ -91,7 +92,7 @@ public class AiQueryVectorRepository {
                     "embedding = EXCLUDED.embedding, result_json = EXCLUDED.result_json, created_at = CURRENT_TIMESTAMP",
                     questionHash, questionText, vector,
                     result.getGeneratedSql(), resultJson,
-                    result.getChartType(), "SEMANTIC"
+                    result.getChartType(), AiCacheLevel.SEMANTIC.code()
             );
             log.debug("向量缓存已保存: hash={}", questionHash);
         } catch (Exception e) {
@@ -105,7 +106,7 @@ public class AiQueryVectorRepository {
             result.setQuestion(rs.getString("question_text"));
             result.setGeneratedSql(rs.getString("sql_text"));
             result.setChartType(rs.getString("chart_type"));
-            result.setCacheLevel("SEMANTIC");
+            result.setCacheLevel(AiCacheLevel.SEMANTIC.code());
 
             String resultJson = rs.getString("result_json");
             if (resultJson != null) {

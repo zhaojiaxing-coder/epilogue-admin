@@ -1,5 +1,6 @@
 package com.epilogue.admin.modules.ai.runtime;
 
+import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
 import lombok.Getter;
 
 import java.io.Serial;
@@ -35,11 +36,11 @@ public class ToolCallTrace implements Serializable {
 
     public static ToolCallTrace success(String toolName, String displayName, String message,
                                         long costMs, Object payload) {
-        return new ToolCallTrace(toolName, displayName, "SUCCESS", message, costMs, payload);
+        return new ToolCallTrace(toolName, displayName, AiHistoryStatus.SUCCESS.code(), message, costMs, payload);
     }
 
     public static ToolCallTrace failure(String toolName, String displayName, String message,
                                         long costMs, Object payload) {
-        return new ToolCallTrace(toolName, displayName, "FAILURE", message, costMs, payload);
+        return new ToolCallTrace(toolName, displayName, AiHistoryStatus.FAILURE.code(), message, costMs, payload);
     }
 }

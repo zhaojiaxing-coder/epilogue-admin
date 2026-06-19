@@ -6,6 +6,7 @@ import com.epilogue.admin.common.core.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
+import com.epilogue.admin.modules.ai.constant.AiSseConstants;
 import com.epilogue.admin.modules.ai.dto.AiQueryTaskResponse;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlRequest;
 import com.epilogue.admin.modules.ai.dto.Nl2SqlResponse;
@@ -110,21 +111,20 @@ public class AiQueryController {
             throw new ServiceException(ErrorCode.FORBIDDEN);
         }
         return ApiResponse.success(Map.of(
-                "taskId", task.taskId(),
-                "status", task.status().name(),
-                "createdAt", task.createdAt().toString(),
-                "expiresAt", task.expiresAt().toString(),
-                "expired", task.isExpired(),
-                "errorMessage", task.errorMessage() == null ? "" : task.errorMessage()
+                AiSseConstants.FIELD_TASK_ID, task.taskId(),
+                AiSseConstants.FIELD_STATUS, task.status().name(),
+                AiSseConstants.FIELD_CREATED_AT, task.createdAt().toString(),
+                AiSseConstants.FIELD_EXPIRES_AT, task.expiresAt().toString(),
+                AiSseConstants.FIELD_EXPIRED, task.isExpired(),
+                AiSseConstants.FIELD_ERROR_MESSAGE, task.errorMessage() == null ? "" : task.errorMessage()
         ));
     }
 
     @Operation(summary = "订阅 AI 查询任务流", description = "通过短期 taskId 订阅 SSE 进度和最终结果")
     @GetMapping(value = "/query-tasks/{taskId}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter queryTaskStream(@PathVariable String taskId, HttpServletResponse response) {
-        response.setHeader("Cache-Control", "no-cache");
-        response.setHeader("X-Accel-Buffering", "no");
-        SseEmitter emitter = new SseEmitter(120_000L);
+        configureSseResponse(response);
+        SseEmitter emitter = new SseEmitter(AiSseConstants.DEFAULT_TIMEOUT_MS);
         emitter.onTimeout(() -> {
             taskRegistry.fail(taskId, "连接超时");
             metricsService.recordSseDisconnect("连接超时");
@@ -147,18 +147,22 @@ public class AiQueryController {
     @Operation(summary = "自然语言查询（SSE 流式进度）", description = "通过 SSE 返回 AI 查询执行阶段，完成后发送最终查询结果")
     @GetMapping(value = "/query-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter queryStream(@RequestParam @NotBlank String question, HttpServletResponse response) {
-        response.setHeader("Cache-Control", "no-cache");
-        response.setHeader("X-Accel-Buffering", "no");
-        SseEmitter emitter = new SseEmitter(120_000L);
+        configureSseResponse(response);
+        SseEmitter emitter = new SseEmitter(AiSseConstants.DEFAULT_TIMEOUT_MS);
         emitter.onTimeout(() -> metricsService.recordSseDisconnect("连接超时"));
         emitter.onError(error -> metricsService.recordSseDisconnect(error.getMessage()));
         try {
             checkQueryRateLimit();
             taskExecutor.execute(() -> runQueryStream(question, emitter));
         } catch (Exception e) {
-            taskExecutor.execute(() -> sendImmediateFailureEvent("ERROR", e.getMessage(), emitter));
+            taskExecutor.execute(() -> sendImmediateFailureEvent(AiSseConstants.STAGE_ERROR, e.getMessage(), emitter));
         }
         return emitter;
+    }
+
+    private void configureSseResponse(HttpServletResponse response) {
+        response.setHeader(AiSseConstants.HEADER_CACHE_CONTROL, AiSseConstants.CACHE_CONTROL_NO_CACHE);
+        response.setHeader(AiSseConstants.HEADER_X_ACCEL_BUFFERING, AiSseConstants.DISABLE_ACCEL_BUFFERING);
     }
 
     private void checkQueryRateLimit() {
@@ -170,30 +174,30 @@ public class AiQueryController {
 
     private void runQueryStream(String question, SseEmitter emitter) {
         try {
-            sendEvent(emitter, "connected", Map.of("message", "AI 查询流已连接", "progress", 0));
+            sendEvent(emitter, AiSseConstants.EVENT_CONNECTED, Map.of(AiSseConstants.FIELD_MESSAGE, "AI 查询流已连接", AiSseConstants.FIELD_PROGRESS, 0));
             AiQueryResult result = aiQueryService.query(question, (stage, message, progress, payload) ->
-                    sendEvent(emitter, "progress", Map.of(
-                            "stage", stage,
-                            "message", message,
-                            "progress", progress == null ? 0 : progress,
-                            "payload", payload == null ? Map.of() : payload
+                    sendEvent(emitter, AiSseConstants.EVENT_PROGRESS, Map.of(
+                            AiSseConstants.FIELD_STAGE, stage,
+                            AiSseConstants.FIELD_MESSAGE, message,
+                            AiSseConstants.FIELD_PROGRESS, progress == null ? 0 : progress,
+                            AiSseConstants.FIELD_PAYLOAD, payload == null ? Map.of() : payload
                     ))
             );
-            sendEvent(emitter, "done", Map.of(
-                    "stage", "DONE",
-                    "message", "查询完成",
-                    "progress", 100,
-                    "result", toResponse(result)
+            sendEvent(emitter, AiSseConstants.EVENT_DONE, Map.of(
+                    AiSseConstants.FIELD_STAGE, AiSseConstants.STAGE_DONE,
+                    AiSseConstants.FIELD_MESSAGE, "查询完成",
+                    AiSseConstants.FIELD_PROGRESS, 100,
+                    AiSseConstants.FIELD_RESULT, toResponse(result)
             ));
             emitter.complete();
         } catch (Exception e) {
             log.warn("AI 查询流式接口失败: {}", e.getMessage(), e);
             metricsService.recordAiFailure(e.getMessage());
             try {
-                sendEvent(emitter, "failed", Map.of(
-                        "stage", "ERROR",
-                        "message", e.getMessage() == null ? "AI 查询失败" : e.getMessage(),
-                        "progress", 0
+                sendEvent(emitter, AiSseConstants.EVENT_FAILED, Map.of(
+                        AiSseConstants.FIELD_STAGE, AiSseConstants.STAGE_ERROR,
+                        AiSseConstants.FIELD_MESSAGE, e.getMessage() == null ? "AI 查询失败" : e.getMessage(),
+                        AiSseConstants.FIELD_PROGRESS, 0
                 ));
             } finally {
                 emitter.complete();
@@ -205,21 +209,21 @@ public class AiQueryController {
         User user = task.user();
         try {
             AuthenticationContextHolder.setContext(user);
-            sendEvent(emitter, "connected", Map.of("message", "AI 查询任务流已连接", "progress", 0, "taskId", task.taskId()));
+            sendEvent(emitter, AiSseConstants.EVENT_CONNECTED, Map.of(AiSseConstants.FIELD_MESSAGE, "AI 查询任务流已连接", AiSseConstants.FIELD_PROGRESS, 0, AiSseConstants.FIELD_TASK_ID, task.taskId()));
             AiQueryResult result = aiQueryService.query(task.question(), (stage, message, progress, payload) ->
-                    sendEvent(emitter, "progress", Map.of(
-                            "stage", stage,
-                            "message", message,
-                            "progress", progress == null ? 0 : progress,
-                            "payload", payload == null ? Map.of() : payload
+                    sendEvent(emitter, AiSseConstants.EVENT_PROGRESS, Map.of(
+                            AiSseConstants.FIELD_STAGE, stage,
+                            AiSseConstants.FIELD_MESSAGE, message,
+                            AiSseConstants.FIELD_PROGRESS, progress == null ? 0 : progress,
+                            AiSseConstants.FIELD_PAYLOAD, payload == null ? Map.of() : payload
                     ))
             );
-            sendEvent(emitter, "done", Map.of(
-                    "stage", "DONE",
-                    "message", "查询完成",
-                    "progress", 100,
-                    "taskId", task.taskId(),
-                    "result", toResponse(result)
+            sendEvent(emitter, AiSseConstants.EVENT_DONE, Map.of(
+                    AiSseConstants.FIELD_STAGE, AiSseConstants.STAGE_DONE,
+                    AiSseConstants.FIELD_MESSAGE, "查询完成",
+                    AiSseConstants.FIELD_PROGRESS, 100,
+                    AiSseConstants.FIELD_TASK_ID, task.taskId(),
+                    AiSseConstants.FIELD_RESULT, toResponse(result)
             ));
             taskRegistry.complete(task.taskId());
             emitter.complete();
@@ -229,11 +233,11 @@ public class AiQueryController {
             taskRegistry.fail(task.taskId(), e.getMessage());
             metricsService.recordAiFailure(e.getMessage());
             try {
-                sendEvent(emitter, "failed", Map.of(
-                        "stage", "ERROR",
-                        "message", e.getMessage() == null ? "AI 查询失败" : e.getMessage(),
-                        "progress", 0,
-                        "taskId", task.taskId()
+                sendEvent(emitter, AiSseConstants.EVENT_FAILED, Map.of(
+                        AiSseConstants.FIELD_STAGE, AiSseConstants.STAGE_ERROR,
+                        AiSseConstants.FIELD_MESSAGE, e.getMessage() == null ? "AI 查询失败" : e.getMessage(),
+                        AiSseConstants.FIELD_PROGRESS, 0,
+                        AiSseConstants.FIELD_TASK_ID, task.taskId()
                 ));
             } finally {
                 emitter.complete();
@@ -245,11 +249,11 @@ public class AiQueryController {
 
     private void sendRejectedTaskEvent(String taskId, SseEmitter emitter) {
         try {
-            sendEvent(emitter, "failed", Map.of(
-                    "stage", "ERROR",
-                    "message", "AI 查询任务不存在、已过期或已被订阅",
-                    "progress", 0,
-                    "taskId", taskId
+            sendEvent(emitter, AiSseConstants.EVENT_FAILED, Map.of(
+                    AiSseConstants.FIELD_STAGE, AiSseConstants.STAGE_ERROR,
+                    AiSseConstants.FIELD_MESSAGE, "AI 查询任务不存在、已过期或已被订阅",
+                    AiSseConstants.FIELD_PROGRESS, 0,
+                    AiSseConstants.FIELD_TASK_ID, taskId
             ));
         } finally {
             emitter.complete();
@@ -258,10 +262,10 @@ public class AiQueryController {
 
     private void sendImmediateFailureEvent(String stage, String message, SseEmitter emitter) {
         try {
-            sendEvent(emitter, "failed", Map.of(
-                    "stage", stage,
-                    "message", message == null || message.isBlank() ? "AI 查询失败" : message,
-                    "progress", 0
+            sendEvent(emitter, AiSseConstants.EVENT_FAILED, Map.of(
+                    AiSseConstants.FIELD_STAGE, stage,
+                    AiSseConstants.FIELD_MESSAGE, message == null || message.isBlank() ? "AI 查询失败" : message,
+                    AiSseConstants.FIELD_PROGRESS, 0
             ));
         } finally {
             emitter.complete();

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.core.TableDataInfo;
 import com.epilogue.admin.common.core.CommonPageQuery;
 import com.epilogue.admin.common.util.SecurityUtils;
+import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
 import com.epilogue.admin.modules.ai.model.AiFileAnalysisHistory;
@@ -52,7 +53,7 @@ public class AiFileAnalysisHistoryServiceImpl implements AiFileAnalysisHistorySe
                     .like(AiFileAnalysisHistory::getSummary, query.getKeyword()));
         }
         if (StringUtils.hasText(query.getStatus())) {
-            wrapper.eq(AiFileAnalysisHistory::getStatus, "0".equals(query.getStatus()) ? "SUCCESS" : "FAILURE");
+            wrapper.eq(AiFileAnalysisHistory::getStatus, AiHistoryStatus.fromOperationStatus(query.getStatus()));
         }
         wrapper.orderByDesc(AiFileAnalysisHistory::getCreateTime);
 
