@@ -1,0 +1,169 @@
+# ============================================
+# Epilogue Admin 全栈 Docker Compose 配置
+# 一键启动：MySQL + Redis + RabbitMQ + PGVector + Backend + Frontend
+# ============================================
+
+version: "3.8"
+
+services:
+  # ---------- MySQL ----------
+  mysql:
+    image: mysql:8.0
+    container_name: epilogue-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: epilogue_admin
+      MYSQL_USER: epilogue
+      MYSQL_PASSWORD: epilogue123
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/main/resources/db/mysql-readonly.sql:/docker-entrypoint-initdb.d/02-readonly-user.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - epilogue-network
+
+  # ---------- Redis ----------
+  redis:
+    image: redis:7-alpine
+    container_name: epilogue-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - epilogue-network
+
+  # ---------- RabbitMQ ----------
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: epilogue-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - epilogue-network
+
+  # ---------- PGVector ----------
+  pgvector:
+    image: ankane/pgvector:latest
+    container_name: epilogue-pgvector
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: epilogue_vector
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+      - ./src/main/resources/db/pgvector-init.sql:/docker-entrypoint-initdb.d/01-pgvector-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d epilogue_vector"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - epilogue-network
+
+  # ---------- Backend ----------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: epilogue-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      pgvector:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 18080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:mysql://mysql:3306/epilogue_admin?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      DB_USERNAME: root
+      DB_PASSWORD: root123
+      DB_READONLY_URL: jdbc:mysql://mysql:3306/epilogue_admin?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      DB_READONLY_USERNAME: epilogue_readonly
+      DB_READONLY_PASSWORD: readonly123
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: admin
+      RABBITMQ_PASSWORD: admin123
+      PGVECTOR_HOST: pgvector
+      PGVECTOR_PORT: 5432
+      PGVECTOR_DB: epilogue_vector
+      PGVECTOR_USERNAME: postgres
+      PGVECTOR_PASSWORD: postgres123
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-sk-your-api-key}
+      QWEN_VL_API_KEY: ${QWEN_VL_API_KEY:-sk-your-api-key}
+      CORS_ORIGINS: http://localhost:8088
+    ports:
+      - "18080:18080"
+    networks:
+      - epilogue-network
+
+  # ---------- Frontend ----------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: epilogue-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8088:80"
+    networks:
+      - epilogue-network
+
+# ---------- 数据卷 ----------
+volumes:
+  mysql_data:
+  redis_data:
+  rabbitmq_data:
+  pgvector_data:
+
+# ---------- 网络 ----------
+networks:
+  epilogue-network:
+    driver: bridge
