@@ -1,16 +1,13 @@
 package com.epilogue.admin.modules.system.model;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.epilogue.admin.common.foundation.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-import java.io.Serial;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 字典数据
@@ -20,14 +17,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("sys_dict_data")
 @Schema(description = "字典数据")
-public class DictData implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
-
-    @Schema(description = "字典数据 ID")
-    @TableId(type = IdType.AUTO)
-    private Long id;
+public class DictData extends BaseEntity {
 
     @Schema(description = "字典类型编码", example = "sys_user_status")
     @NotBlank(message = "字典类型不能为空")
@@ -57,12 +47,6 @@ public class DictData implements Serializable {
     @Size(max = 500, message = "备注长度不能超过 500 个字符")
     private String remark;
 
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
-
     public static DictData create(String dictType, String label, String value, Integer sort) {
         DictData dd = new DictData();
         dd.dictType = dictType;
@@ -70,8 +54,6 @@ public class DictData implements Serializable {
         dd.value = value;
         dd.sort = sort != null ? sort : 0;
         dd.status = "0";
-        dd.createTime = LocalDateTime.now();
-        dd.updateTime = LocalDateTime.now();
         return dd;
     }
 

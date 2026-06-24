@@ -1,16 +1,13 @@
 package com.epilogue.admin.modules.system.model;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.epilogue.admin.common.foundation.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.io.Serial;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 菜单模型，映射 sys_menu 表。
@@ -21,14 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @Schema(description = "系统菜单")
 @TableName("sys_menu")
-public class Menu implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
-
-    @Schema(description = "菜单 ID")
-    @TableId(type = IdType.AUTO)
-    private Long id;
+public class Menu extends BaseEntity {
 
     @Schema(description = "父菜单 ID")
     private Long parentId;
@@ -61,12 +51,6 @@ public class Menu implements Serializable {
     @Schema(description = "菜单状态")
     private MenuStatus status;
 
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
-
     public Menu() {}
 
     public static Menu create(String title, String path, String component, String icon, Integer sort) {
@@ -78,14 +62,11 @@ public class Menu implements Serializable {
         menu.sort = sort != null ? sort : 0;
         menu.hidden = false;
         menu.status = MenuStatus.ACTIVE;
-        menu.createTime = LocalDateTime.now();
-        menu.updateTime = LocalDateTime.now();
         return menu;
     }
 
     public void setParent(Long parentId) {
         this.parentId = parentId;
-        this.updateTime = LocalDateTime.now();
     }
 
     public void update(String title, String path, String component, String icon, Integer sort) {
@@ -94,17 +75,14 @@ public class Menu implements Serializable {
         this.component = component;
         this.icon = icon;
         this.sort = sort != null ? sort : this.sort;
-        this.updateTime = LocalDateTime.now();
     }
 
     public void disable() {
         this.status = MenuStatus.DISABLED;
-        this.updateTime = LocalDateTime.now();
     }
 
     public void enable() {
         this.status = MenuStatus.ACTIVE;
-        this.updateTime = LocalDateTime.now();
     }
 
     public boolean isActive() { return status == MenuStatus.ACTIVE; }

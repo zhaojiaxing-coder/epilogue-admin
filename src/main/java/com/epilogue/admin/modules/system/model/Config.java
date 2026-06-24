@@ -1,16 +1,13 @@
 package com.epilogue.admin.modules.system.model;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.epilogue.admin.common.foundation.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.io.Serial;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 参数配置模型，映射 sys_config 表。
@@ -21,14 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @Schema(description = "系统参数配置")
 @TableName("sys_config")
-public class Config implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
-
-    @TableId(type = IdType.AUTO)
-    @Schema(description = "配置 ID")
-    private Long id;
+public class Config extends BaseEntity {
 
     @Schema(description = "配置名称", example = "系统名称")
     @NotBlank(message = "配置名称不能为空")
@@ -54,12 +44,6 @@ public class Config implements Serializable {
     @Size(max = 500, message = "备注长度不能超过 500 个字符")
     private String remark;
 
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
-
     public Config() {}
 
     public static Config create(String configName, String configKey, String configValue, String configType) {
@@ -68,14 +52,11 @@ public class Config implements Serializable {
         config.configKey = configKey;
         config.configValue = configValue;
         config.configType = configType;
-        config.createTime = LocalDateTime.now();
-        config.updateTime = LocalDateTime.now();
         return config;
     }
 
     public void updateValue(String newValue) {
         this.configValue = newValue;
-        this.updateTime = LocalDateTime.now();
     }
 
 }

@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.content.model;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.epilogue.admin.common.foundation.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -8,11 +9,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 /**
  * 业务数据模型，映射 table_data 表。
@@ -22,14 +20,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("table_data")
 @Schema(description = "业务数据")
-public class TableData implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
-
-    @TableId(type = IdType.AUTO)
-    @Schema(description = "主键 ID", example = "1")
-    private Long id;
+public class TableData extends BaseEntity {
 
     @Schema(description = "名称", example = "示例数据")
     @NotBlank(message = "名称不能为空")
@@ -55,13 +46,6 @@ public class TableData implements Serializable {
     @NotNull(message = "日期不能为空")
     private LocalDate date;
 
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
-    @TableLogic(value = "0", delval = "2")
-    private String delFlag;
-
     public static TableData create(String name, String category, BigDecimal amount,
                                    String status, LocalDate date) {
         TableData data = new TableData();
@@ -70,8 +54,6 @@ public class TableData implements Serializable {
         data.amount = amount;
         data.status = status;
         data.date = date;
-        data.createTime = LocalDateTime.now();
-        data.updateTime = LocalDateTime.now();
         return data;
     }
 
@@ -82,7 +64,6 @@ public class TableData implements Serializable {
         this.amount = amount;
         this.status = status;
         this.date = date;
-        this.updateTime = LocalDateTime.now();
     }
 
 }

@@ -6,11 +6,12 @@ import com.epilogue.admin.common.foundation.RequestContext;
 import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
+import com.epilogue.admin.common.util.JsonUtils;
 import com.epilogue.admin.common.util.SecurityUtils;
+import com.epilogue.admin.common.util.ServletUtils;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.system.model.OperationLog;
 import com.epilogue.admin.modules.system.service.OperationLogService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +22,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,9 +38,6 @@ public class OperationLogAsyncWriter {
 
     @Autowired
     private OperationLogService operationLogService;
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @Async
     public void saveLog(OperationLog logEntity) {
@@ -65,14 +62,13 @@ public class OperationLogAsyncWriter {
         logEntity.setMethod(className + "." + methodName);
         logEntity.setRequestMethod(request != null ? request.getMethod() : null);
         logEntity.setRequestUri(request != null ? request.getRequestURI() : null);
-        logEntity.setOperatorIp(getClientIp(request));
+        logEntity.setOperatorIp(ServletUtils.getClientIp(request));
         logEntity.setOperatorName(getOperatorName());
         logEntity.setParams(serializeArgs(args));
-        logEntity.setResult(truncate(toJson(result), Constants.LOG_TRUNCATE_LENGTH));
+        logEntity.setResult(truncate(JsonUtils.toJson(result), Constants.LOG_TRUNCATE_LENGTH));
         logEntity.setStatus(success ? OperationStatus.SUCCESS : OperationStatus.FAILURE);
         logEntity.setErrorMsg(success ? null : buildErrorMsg(traceId, errorCode, errorMessage));
         logEntity.setCostTime(costTime);
-        logEntity.setCreateTime(LocalDateTime.now());
         return logEntity;
     }
 
@@ -85,36 +81,18 @@ public class OperationLogAsyncWriter {
         }
     }
 
-    private String getClientIp(HttpServletRequest request) {
-        if (request == null) {
-            return null;
-        }
-        String forwarded = request.getHeader(Constants.HEADER_X_FORWARDED_FOR);
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
-    }
-
     private String serializeArgs(Object[] args) {
         String params = Arrays.stream(args)
                 .filter(arg -> !(arg instanceof MultipartFile))
                 .filter(arg -> !(arg instanceof ServletRequest))
                 .filter(arg -> !(arg instanceof ServletResponse))
-                .map(this::toJson)
+                .map(this::toJsonMasked)
                 .collect(Collectors.joining(","));
         return truncate(params, Constants.LOG_TRUNCATE_LENGTH);
     }
 
-    private String toJson(Object value) {
-        if (value == null) {
-            return null;
-        }
-        try {
-            return maskSensitive(objectMapper.writeValueAsString(value));
-        } catch (Exception e) {
-            return maskSensitive(String.valueOf(value));
-        }
+    private String toJsonMasked(Object value) {
+        return maskSensitive(JsonUtils.toJson(value));
     }
 
     private boolean isSuccessResult(Object result, Throwable error) {

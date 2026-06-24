@@ -5,6 +5,7 @@ import com.epilogue.admin.common.foundation.TableDataInfo;
 import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
+import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.modules.auth.dto.LoginResponse;
@@ -66,48 +67,48 @@ public class UserController {
 
     @Operation(summary = "用户分页列表")
     @GetMapping("/list")
+    @RequireAdmin
     public ApiResponse list(@Valid CommonPageQuery query) {
-        SecurityUtils.requireAdmin();
         TableDataInfo result = userService.listPage(query);
         return ApiResponse.success(result);
     }
 
     @Operation(summary = "新增用户")
     @PostMapping
+    @RequireAdmin
     public ApiResponse add(@Valid @RequestBody UserRequest request) {
-        SecurityUtils.requireAdmin();
         userService.add(request);
         return ApiResponse.success(Messages.CREATE_SUCCESS);
     }
 
     @Operation(summary = "编辑用户")
     @PutMapping("/{id}")
+    @RequireAdmin
     public ApiResponse edit(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
-        SecurityUtils.requireAdmin();
         userService.edit(id, request);
         return ApiResponse.success(Messages.UPDATE_SUCCESS);
     }
 
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
+    @RequireAdmin
     public ApiResponse delete(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         userService.delete(id);
         return ApiResponse.success(Messages.DELETE_SUCCESS);
     }
 
     @Operation(summary = "重置密码")
     @PutMapping("/{id}/reset-password")
+    @RequireAdmin
     public ApiResponse resetPassword(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         userService.resetPassword(id);
         return ApiResponse.success(Messages.PASSWORD_RESET);
     }
 
     @Operation(summary = "切换用户状态")
     @PutMapping("/{id}/status")
+    @RequireAdmin
     public ApiResponse toggleStatus(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         String msg = userService.toggleStatus(id);
         return ApiResponse.success(msg);
     }

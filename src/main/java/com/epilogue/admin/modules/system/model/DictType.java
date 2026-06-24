@@ -1,15 +1,12 @@
 package com.epilogue.admin.modules.system.model;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.epilogue.admin.common.foundation.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-import java.io.Serial;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 字典类型
@@ -19,14 +16,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("sys_dict_type")
 @Schema(description = "字典类型")
-public class DictType implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
-
-    @Schema(description = "字典类型 ID")
-    @TableId(type = IdType.AUTO)
-    private Long id;
+public class DictType extends BaseEntity {
 
     @Schema(description = "字典名称", example = "用户状态")
     @NotBlank(message = "字典名称不能为空")
@@ -47,19 +37,11 @@ public class DictType implements Serializable {
     @Size(max = 500, message = "备注长度不能超过 500 个字符")
     private String remark;
 
-    @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
-
     public static DictType create(String dictName, String dictType) {
         DictType dt = new DictType();
         dt.dictName = dictName;
         dt.dictType = dictType;
         dt.status = "0";
-        dt.createTime = LocalDateTime.now();
-        dt.updateTime = LocalDateTime.now();
         return dt;
     }
 

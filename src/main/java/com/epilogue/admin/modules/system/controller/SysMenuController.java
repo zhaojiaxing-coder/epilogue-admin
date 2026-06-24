@@ -4,6 +4,7 @@ import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.foundation.RoleConstants;
 import com.epilogue.admin.common.foundation.ApiResponse;
+import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.system.model.Menu;
@@ -42,16 +43,16 @@ public class SysMenuController {
 
     @Operation(summary = "查询菜单列表")
     @GetMapping("/list")
+    @RequireAdmin
     public ApiResponse list() {
-        SecurityUtils.requireAdmin();
         return ApiResponse.success(menuService.listAll());
     }
 
     @Operation(summary = "新增菜单")
     @OperationLog(title = "菜单管理", businessType = BusinessType.CREATE)
     @PostMapping
+    @RequireAdmin
     public ApiResponse create(@Valid @RequestBody Menu menu) {
-        SecurityUtils.requireAdmin();
         menuService.create(menu);
         return ApiResponse.success();
     }
@@ -59,8 +60,8 @@ public class SysMenuController {
     @Operation(summary = "更新菜单")
     @OperationLog(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
+    @RequireAdmin
     public ApiResponse update(@Valid @RequestBody Menu menu) {
-        SecurityUtils.requireAdmin();
         menuService.update(menu);
         return ApiResponse.success();
     }
@@ -68,8 +69,8 @@ public class SysMenuController {
     @Operation(summary = "删除菜单")
     @OperationLog(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
+    @RequireAdmin
     public ApiResponse delete(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         menuService.delete(id);
         return ApiResponse.success();
     }

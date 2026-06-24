@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.system.controller;
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.foundation.ApiResponse;
+import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.system.model.Config;
 import com.epilogue.admin.modules.system.service.ConfigService;
@@ -29,15 +30,15 @@ public class SysConfigController {
 
     @Operation(summary = "查询参数列表")
     @GetMapping("/list")
+    @RequireAdmin
     public ApiResponse list() {
-        SecurityUtils.requireAdmin();
         return ApiResponse.success(configService.listAll());
     }
 
     @Operation(summary = "根据键名查询参数值")
     @GetMapping("/key/{configKey}")
+    @RequireAdmin
     public ApiResponse getByKey(@PathVariable String configKey) {
-        SecurityUtils.requireAdmin();
         String value = configService.getValueByKey(configKey);
         return ApiResponse.success(value);
     }
@@ -45,8 +46,8 @@ public class SysConfigController {
     @Operation(summary = "新增参数")
     @OperationLog(title = "参数配置", businessType = BusinessType.CREATE)
     @PostMapping
+    @RequireAdmin
     public ApiResponse create(@Valid @RequestBody Config config) {
-        SecurityUtils.requireAdmin();
         configService.create(config);
         return ApiResponse.success();
     }
@@ -54,8 +55,8 @@ public class SysConfigController {
     @Operation(summary = "更新参数")
     @OperationLog(title = "参数配置", businessType = BusinessType.UPDATE)
     @PutMapping
+    @RequireAdmin
     public ApiResponse update(@Valid @RequestBody Config config) {
-        SecurityUtils.requireAdmin();
         configService.update(config);
         return ApiResponse.success();
     }
@@ -63,8 +64,8 @@ public class SysConfigController {
     @Operation(summary = "删除参数")
     @OperationLog(title = "参数配置", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
+    @RequireAdmin
     public ApiResponse delete(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         configService.delete(id);
         return ApiResponse.success();
     }

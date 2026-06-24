@@ -5,8 +5,8 @@ import com.epilogue.admin.common.foundation.Constants;
 import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.exception.ErrorCode;
+import com.epilogue.admin.common.util.JsonUtils;
 import com.epilogue.admin.modules.auth.model.User;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -30,14 +30,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(AuthenticationInterceptor.class);
 
     private final TokenService tokenService;
-    private final ObjectMapper objectMapper;
 
     // TransmittableThreadLocal 保存当前请求的 token，供 afterCompletion 刷新使用，支持跨线程池传递
     private static final TransmittableThreadLocal<String> TOKEN_HOLDER = new TransmittableThreadLocal<>();
 
-    public AuthenticationInterceptor(TokenService tokenService, ObjectMapper objectMapper) {
+    public AuthenticationInterceptor(TokenService tokenService) {
         this.tokenService = tokenService;
-        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -86,10 +84,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
     }
 
-    private void writeJsonResponse(HttpServletResponse response, int status, ApiResponse<?> result)
-            throws Exception {
+    private void writeJsonResponse(HttpServletResponse response, int status, ApiResponse<?> result) {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write(objectMapper.writeValueAsString(result));
+        try {
+            response.getWriter().write(JsonUtils.toJson(result));
+        } catch (Exception e) {
+            log.warn("写入 JSON 响应失败", e);
+        }
     }
 }

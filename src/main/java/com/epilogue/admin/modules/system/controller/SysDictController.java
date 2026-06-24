@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.system.controller;
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.foundation.ApiResponse;
+import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.system.model.DictType;
 import com.epilogue.admin.modules.system.model.DictData;
@@ -41,8 +42,8 @@ public class SysDictController {
     @Operation(summary = "新增字典类型")
     @OperationLog(title = "字典管理", businessType = BusinessType.CREATE)
     @PostMapping("/type")
+    @RequireAdmin
     public ApiResponse createType(@Valid @RequestBody DictType type) {
-        SecurityUtils.requireAdmin();
         dictService.createType(type);
         return ApiResponse.success();
     }
@@ -50,8 +51,8 @@ public class SysDictController {
     @Operation(summary = "更新字典类型")
     @OperationLog(title = "字典管理", businessType = BusinessType.UPDATE)
     @PutMapping("/type")
+    @RequireAdmin
     public ApiResponse updateType(@Valid @RequestBody DictType type) {
-        SecurityUtils.requireAdmin();
         dictService.updateType(type);
         return ApiResponse.success();
     }
@@ -59,8 +60,8 @@ public class SysDictController {
     @Operation(summary = "删除字典类型")
     @OperationLog(title = "字典管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/type/{id}")
+    @RequireAdmin
     public ApiResponse deleteType(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         dictService.deleteType(id);
         return ApiResponse.success();
     }
@@ -82,8 +83,8 @@ public class SysDictController {
     @Operation(summary = "新增字典数据")
     @OperationLog(title = "字典管理", businessType = BusinessType.CREATE)
     @PostMapping("/data")
+    @RequireAdmin
     public ApiResponse createData(@Valid @RequestBody DictData data) {
-        SecurityUtils.requireAdmin();
         dictService.createData(data);
         return ApiResponse.success();
     }
@@ -91,8 +92,8 @@ public class SysDictController {
     @Operation(summary = "更新字典数据")
     @OperationLog(title = "字典管理", businessType = BusinessType.UPDATE)
     @PutMapping("/data")
+    @RequireAdmin
     public ApiResponse updateData(@Valid @RequestBody DictData data) {
-        SecurityUtils.requireAdmin();
         dictService.updateData(data);
         return ApiResponse.success();
     }
@@ -100,8 +101,8 @@ public class SysDictController {
     @Operation(summary = "删除字典数据")
     @OperationLog(title = "字典管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/data/{id}")
+    @RequireAdmin
     public ApiResponse deleteData(@PathVariable Long id) {
-        SecurityUtils.requireAdmin();
         dictService.deleteData(id);
         return ApiResponse.success();
     }
