@@ -139,6 +139,26 @@
         </span>
       </div>
 
+      <!-- 澄清式对话 -->
+      <div v-if="result.requiresClarification" class="clarification-panel">
+        <div class="clarification-panel__header">
+          <span>Clarification</span>
+          <h3>{{ result.clarificationQuestion || '需要补充查询条件' }}</h3>
+        </div>
+        <div class="clarification-options">
+          <el-button
+            v-for="item in result.clarificationOptions || []"
+            :key="item"
+            type="primary"
+            plain
+            round
+            @click="askClarification(item)"
+          >
+            {{ item }}
+          </el-button>
+        </div>
+      </div>
+
       <!-- AI 数据洞察 -->
       <div v-if="hasInsight" class="insight-panel">
         <div class="insight-panel__header">
@@ -193,7 +213,7 @@
       </div>
 
       <!-- 空结果 -->
-      <el-empty v-if="result.rows && result.rows.length === 0" description="查询无结果" />
+      <el-empty v-if="!result.requiresClarification && result.rows && result.rows.length === 0" description="查询无结果" />
 
       <!-- Agent 编排计划 -->
       <div v-if="result.agentPlan" class="agent-plan-panel">
@@ -248,7 +268,7 @@
       </div>
 
       <!-- 生成的 SQL -->
-      <div class="sql-block">
+      <div v-if="result.generatedSql" class="sql-block">
         <div class="sql-block__header">
           <span>生成的 SQL</span>
           <el-button text size="small" @click="copySql">复制</el-button>
@@ -307,12 +327,14 @@ const stageStepMap = {
   UNDERSTAND: 0,
   INTENT_RECOGNIZED: 0,
   AGENT_PLANNED: 0,
+  CLARIFY: 0,
   CACHE_LOOKUP: 1,
   SEMANTIC_LOOKUP: 1,
   CACHE_HIT: 1,
   CACHE_MISS: 1,
   GENERATE_SQL: 2,
   SQL_GENERATED: 2,
+  REPAIR_SQL: 2,
   EXECUTE_SQL: 3,
   SQL_EXECUTED: 3,
   GENERATE_INSIGHT: 4,
@@ -364,6 +386,7 @@ onBeforeUnmount(() => {
 const processVisible = computed(() => processStatus.value !== 'idle')
 
 const processTitle = computed(() => {
+  if (result.value?.requiresClarification) return '需要补充查询条件'
   if (processStatus.value === 'done') return '查询完成，已生成可视化结果'
   if (processStatus.value === 'error') return '查询中断，请查看错误信息'
   return processMessage.value || querySteps[activeStep.value]?.label || 'AI 正在处理'
@@ -377,13 +400,13 @@ const processProgress = computed(() => {
 
 const cacheTagType = computed(() => {
   if (!result.value) return 'info'
-  const map = { EXACT: 'success', SEMANTIC: 'warning', LLM: 'info', AGENT: 'primary' }
+  const map = { EXACT: 'success', SEMANTIC: 'warning', LLM: 'info', AGENT: 'primary', CLARIFICATION: 'warning' }
   return map[result.value.cacheLevel] || 'info'
 })
 
 const cacheLabel = computed(() => {
   if (!result.value) return ''
-  const map = { EXACT: '缓存命中（精确）', SEMANTIC: '缓存命中（语义）', LLM: 'AI 实时生成', AGENT: 'Agent 直接执行' }
+  const map = { EXACT: '缓存命中（精确）', SEMANTIC: '缓存命中（语义）', LLM: 'AI 实时生成', AGENT: 'Agent 直接执行', CLARIFICATION: '等待澄清' }
   return map[result.value.cacheLevel] || result.value.cacheLevel
 })
 
@@ -398,8 +421,9 @@ const chartOption = computed(() => {
   if (!result.value || !result.value.rows || result.value.rows.length === 0) return {}
   const { chartType, columns, rows } = result.value
   if (!columns || columns.length < 2) return {}
-  const labelCol = columns[0]
-  const valueCol = columns[1]
+  const valueCol = findNumericColumn(columns, rows)
+  const labelCol = findLabelColumn(columns, rows, valueCol)
+  if (!labelCol || !valueCol) return {}
 
   if (chartType === 'BAR') {
     return {
@@ -587,6 +611,24 @@ function copySql() {
 function askSuggestion(text) {
   question.value = text
   handleQuery()
+}
+
+function askClarification(text) {
+  question.value = text
+  handleQuery()
+}
+
+function findNumericColumn(columns, rows) {
+  return columns.find(col => rows.some(row => Number.isFinite(Number(row[col]))))
+}
+
+function findLabelColumn(columns, rows, valueCol) {
+  const timeCol = columns.find(col => {
+    const lower = String(col).toLowerCase()
+    return lower.includes('date') || lower.includes('time') || lower.includes('month') || lower.includes('日期') || lower.includes('时间')
+  })
+  if (timeCol) return timeCol
+  return columns.find(col => col !== valueCol)
 }
 </script>
 
@@ -843,6 +885,38 @@ function askSuggestion(text) {
 @keyframes step-breathe {
   0%, 100% { box-shadow: 0 0 0 0 rgba(79, 126, 232, 0.36); }
   50% { box-shadow: 0 0 0 8px rgba(79, 126, 232, 0); }
+}
+
+.clarification-panel {
+  margin-bottom: 20px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(230, 162, 60, 0.24);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(230, 162, 60, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(255, 251, 235, 0.96), rgba(255, 255, 255, 0.9));
+
+  &__header {
+    span {
+      color: #b7791f;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      margin: 6px 0 14px;
+      color: var(--el-text-color-primary);
+      font-size: 18px;
+    }
+  }
+}
+
+.clarification-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .insight-panel {

@@ -3,8 +3,13 @@ package com.epilogue.admin.modules.ai.query;
 import com.epilogue.admin.modules.ai.constant.AiChartType;
 import org.springframework.stereotype.Component;
 
+import java.time.temporal.TemporalAccessor;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
 /**
- * 图表类型智能推断器 — 基于 SQL 关键词自动推荐可视化类型
+ * 图表类型智能推断器 — 结合结果集结构与 SQL 语义推荐可视化类型。
  *
  * @author epilogue
  */
@@ -59,5 +64,98 @@ public class ChartTypeDetector {
 
         // 默认表格
         return AiChartType.TABLE.code();
+    }
+
+    /**
+     * 根据 SQL 和结果集结构推断最佳图表类型。
+     */
+    public String detect(String sql, List<String> columns, List<Map<String, Object>> rows) {
+        if (rows == null || rows.isEmpty() || columns == null || columns.size() < 2) {
+            return AiChartType.TABLE.code();
+        }
+        String timeColumn = firstTimeColumn(columns, rows);
+        String numericColumn = firstNumericColumn(columns, rows);
+        String labelColumn = firstLabelColumn(columns, rows, numericColumn);
+        if (numericColumn == null || labelColumn == null) {
+            return AiChartType.TABLE.code();
+        }
+        if (timeColumn != null) {
+            return AiChartType.LINE.code();
+        }
+        if (isRatioLike(columns) && rows.size() <= 8) {
+            return AiChartType.PIE.code();
+        }
+        String sqlType = detect(sql);
+        if (AiChartType.PIE.code().equals(sqlType) && rows.size() <= 8) {
+            return AiChartType.PIE.code();
+        }
+        return AiChartType.BAR.code();
+    }
+
+    private String firstNumericColumn(List<String> columns, List<Map<String, Object>> rows) {
+        for (String column : columns) {
+            long numericCount = rows.stream()
+                    .map(row -> row.get(column))
+                    .filter(this::isNumeric)
+                    .count();
+            if (numericCount > 0 && numericCount >= Math.max(1, rows.size() / 2)) {
+                return column;
+            }
+        }
+        return null;
+    }
+
+    private String firstLabelColumn(List<String> columns, List<Map<String, Object>> rows, String numericColumn) {
+        for (String column : columns) {
+            if (!column.equals(numericColumn) && hasNonNumericValue(column, rows)) {
+                return column;
+            }
+        }
+        return null;
+    }
+
+    private String firstTimeColumn(List<String> columns, List<Map<String, Object>> rows) {
+        for (String column : columns) {
+            String normalized = column.toLowerCase(Locale.ROOT);
+            if (normalized.contains("date") || normalized.contains("time") || normalized.contains("month")
+                    || normalized.contains("day") || normalized.contains("日期") || normalized.contains("时间")) {
+                return column;
+            }
+            boolean hasTemporalValue = rows.stream()
+                    .map(row -> row.get(column))
+                    .anyMatch(value -> value instanceof java.util.Date || value instanceof TemporalAccessor);
+            if (hasTemporalValue) {
+                return column;
+            }
+        }
+        return null;
+    }
+
+    private boolean isRatioLike(List<String> columns) {
+        return columns.stream()
+                .map(column -> column.toLowerCase(Locale.ROOT))
+                .anyMatch(column -> column.contains("ratio") || column.contains("rate")
+                        || column.contains("percent") || column.contains("占比") || column.contains("比例"));
+    }
+
+    private boolean hasNonNumericValue(String column, List<Map<String, Object>> rows) {
+        return rows.stream()
+                .map(row -> row.get(column))
+                .anyMatch(value -> value != null && !isNumeric(value));
+    }
+
+    private boolean isNumeric(Object value) {
+        if (value instanceof Number) {
+            return true;
+        }
+        if (value == null) {
+            return false;
+        }
+        try {
+            Double.parseDouble(String.valueOf(value));
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 }

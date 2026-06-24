@@ -96,6 +96,25 @@ public class DeepSeekProvider {
     }
 
     /**
+     * 根据失败原因修复 SQL。修复结果仍需调用方再次执行安全校验。
+     */
+    public String repairSql(String question, String schemaContext, String failedSql, String errorReason) {
+        long startTime = System.currentTimeMillis();
+        try {
+            String result = doRepairSql(question, schemaContext, failedSql, errorReason);
+            metricsService.recordLlmCall(model, true, System.currentTimeMillis() - startTime);
+            return result;
+        } catch (ServiceException e) {
+            metricsService.recordLlmCall(model, false, System.currentTimeMillis() - startTime);
+            throw e;
+        } catch (Exception e) {
+            metricsService.recordLlmCall(model, false, System.currentTimeMillis() - startTime);
+            log.error("DeepSeek SQL 修复失败: {}", e.getMessage());
+            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "SQL 自动修复失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 基于查询结果生成前端可展示的数据洞察。
      *
      * @param question 用户原始问题
@@ -189,6 +208,58 @@ public class DeepSeekProvider {
 
         log.info("DeepSeek 生成 SQL: {}", sql);
         return sql;
+    }
+
+    private String doRepairSql(String question, String schemaContext, String failedSql, String errorReason) {
+        String systemPrompt = buildSystemPrompt(schemaContext);
+        String userMessage = """
+                请修复下面这条 MySQL 查询 SQL。要求：
+                1. 只返回修复后的 SELECT SQL，不要解释，不要 markdown。
+                2. 必须遵守表结构上下文，只使用允许的表和字段。
+                3. 需要规避失败原因中指出的问题。
+
+                用户原始问题：%s
+                失败 SQL：%s
+                失败原因：%s
+                """.formatted(question, failedSql, errorReason);
+
+        Map<String, Object> requestBody = Map.of(
+                "model", model,
+                "messages", List.of(
+                        Map.of("role", "system", "content", systemPrompt),
+                        Map.of("role", "user", "content", userMessage)
+                ),
+                "temperature", 0.05,
+                "max_tokens", 1024
+        );
+
+        String response = restClient.post()
+                .uri("/v1/chat/completions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
+                .retrieve()
+                .body(String.class);
+
+        try {
+            JsonNode root = objectMapper.readTree(response);
+            JsonNode choices = root.path("choices");
+            if (!choices.isArray() || choices.isEmpty()) {
+                throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "AI 修复 SQL 返回为空");
+            }
+            String sql = choices.get(0)
+                    .path("message").path("content").asText()
+                    .replaceAll("```sql\\s*", "")
+                    .replaceAll("```\\s*", "")
+                    .trim();
+            sql = validateAndCleanSql(sql);
+            log.info("DeepSeek 修复 SQL: {}", sql);
+            return sql;
+        } catch (ServiceException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("DeepSeek SQL 修复响应解析失败: {}", response);
+            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "AI 修复 SQL 返回了无法解析的响应");
+        }
     }
 
     /**

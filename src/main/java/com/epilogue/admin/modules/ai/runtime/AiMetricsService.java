@@ -1,15 +1,22 @@
 package com.epilogue.admin.modules.ai.runtime;
 
 import com.epilogue.admin.common.log.OperationStatus;
+import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
 import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
-import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
+import com.epilogue.admin.modules.ai.mapper.AiMetricEventMapper;
+import com.epilogue.admin.modules.ai.model.AiMetricEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -32,6 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class AiMetricsService {
 
+    private static final Logger log = LoggerFactory.getLogger(AiMetricsService.class);
+
     private static final int RECENT_PIPELINE_LIMIT = 20;
     /** 趋势图默认展示最近 8 个月，包含当前月。 */
     private static final int TREND_MONTH_COUNT = 8;
@@ -45,6 +54,8 @@ public class AiMetricsService {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final MeterRegistry registry;
+    private AiMetricEventMapper metricEventMapper;
+    private ObjectMapper objectMapper = new ObjectMapper();
 
     // LLM 调用指标
     private final Counter llmCallTotal;
@@ -122,6 +133,18 @@ public class AiMetricsService {
                 .register(registry);
     }
 
+    @Autowired(required = false)
+    public void setMetricEventMapper(AiMetricEventMapper metricEventMapper) {
+        this.metricEventMapper = metricEventMapper;
+    }
+
+    @Autowired(required = false)
+    public void setObjectMapper(ObjectMapper objectMapper) {
+        if (objectMapper != null) {
+            this.objectMapper = objectMapper;
+        }
+    }
+
     // ---- LLM 调用 ----
 
     public void recordLlmCall(String model, boolean success, long latencyMs) {
@@ -133,6 +156,8 @@ public class AiMetricsService {
             llmCallFailure.increment();
         }
         llmCallLatency.record(latencyMs, TimeUnit.MILLISECONDS);
+        persistEvent("LLM", model, "LLM", success ? AiHistoryStatus.SUCCESS.code() : AiHistoryStatus.FAILURE.code(),
+                null, latencyMs, Map.of("model", model, "success", success));
     }
 
     // ---- 缓存命中 ----
@@ -144,17 +169,20 @@ public class AiMetricsService {
         } else {
             cacheHitSemantic.increment();
         }
+        persistEvent("CACHE", "hit", "Cache", AiHistoryStatus.SUCCESS.code(), level, null, Map.of("level", level));
     }
 
     public void recordCacheMiss() {
         cacheMissTotal.increment();
         cacheMiss.increment();
+        persistEvent("CACHE", "miss", "Cache", AiHistoryStatus.FAILURE.code(), null, null, Map.of());
     }
 
     // ---- Token 消耗 ----
 
     public void recordTokenConsumed(long tokens) {
         tokenConsumed.increment(tokens);
+        persistEvent("TOKEN", "consumed", "LLM", AiHistoryStatus.SUCCESS.code(), null, null, Map.of("tokens", tokens));
     }
 
     // ---- AI 大屏快照指标 ----
@@ -163,11 +191,14 @@ public class AiMetricsService {
         aiQueryTotal.increment();
         intentConfidenceTotal.add(Math.max(0, Math.min(1, confidence)));
         intentCounter.computeIfAbsent(normalize(intentType), key -> new LongAdder()).increment();
+        persistEvent("INTENT", normalize(intentType), "IntentRecognizer", AiHistoryStatus.SUCCESS.code(),
+                null, null, Map.of("confidence", confidence));
     }
 
     public void recordToolCall(String status) {
         toolCallTotal.increment();
         toolStatusCounter.computeIfAbsent(normalize(status), key -> new LongAdder()).increment();
+        persistEvent("TOOL", normalize(status), "Tool", normalize(status), null, null, Map.of());
     }
 
     public void recordToolCalls(List<ToolCallTrace> toolCalls) {
@@ -192,25 +223,35 @@ public class AiMetricsService {
                 recentPipelineLogs.removeLast();
             }
         }
+        persistEvent("PIPELINE", title, operator, success ? AiHistoryStatus.SUCCESS.code() : AiHistoryStatus.FAILURE.code(),
+                null, null, Map.of("title", title));
     }
 
     public void recordSqlSafetyBlocked(String reason) {
         sqlSafetyBlockedTotal.increment();
+        persistEvent("SQL_SAFETY", "blocked", "SQL 安全校验工具", AiHistoryStatus.FAILURE.code(),
+                null, null, Map.of("reason", normalizeReason(reason)));
         recordPipelineEvent("SQL 安全拦截：" + (reason == null || reason.isBlank() ? "未知原因" : reason), "SQL 安全校验工具", false);
     }
 
     public void recordHistoryAccessDenied(Long historyId) {
         historyAccessDeniedTotal.increment();
+        persistEvent("SECURITY", "history_access_denied", "AI 历史权限校验", AiHistoryStatus.FAILURE.code(),
+                null, null, Map.of("historyId", historyId == null ? "" : historyId));
         recordPipelineEvent("AI 历史越权访问/删除被拦截：historyId=" + historyId, "AI 历史权限校验", false);
     }
 
     public void recordAiFailure(String reason) {
         aiFailureTotal.increment();
+        persistEvent("AI_FAILURE", "failure", "AI", AiHistoryStatus.FAILURE.code(),
+                null, null, Map.of("reason", normalizeReason(reason)));
         recordPipelineEvent("AI 查询失败：" + normalizeReason(reason), "AI", false);
     }
 
     public void recordSseDisconnect(String reason) {
         sseDisconnectTotal.increment();
+        persistEvent("SSE", "disconnect", "SSE", AiHistoryStatus.FAILURE.code(),
+                null, null, Map.of("reason", normalizeReason(reason)));
         recordPipelineEvent("SSE 连接异常断开：" + normalizeReason(reason), "SSE", false);
     }
 
@@ -341,5 +382,34 @@ public class AiMetricsService {
 
     private double round(double value) {
         return Math.round(value * ONE_DECIMAL_ROUND_FACTOR) / ONE_DECIMAL_ROUND_FACTOR;
+    }
+
+    private void persistEvent(String eventType, String eventName, String operator, String status,
+                              String level, Long latencyMs, Map<String, Object> detail) {
+        if (metricEventMapper == null) {
+            return;
+        }
+        try {
+            AiMetricEvent event = new AiMetricEvent();
+            event.setUserId(SecurityUtils.getUserId());
+            event.setEventType(truncate(eventType, 50));
+            event.setEventName(truncate(eventName, 200));
+            event.setOperator(truncate(operator, 100));
+            event.setStatus(truncate(status, 20));
+            event.setLevel(truncate(level, 30));
+            event.setLatencyMs(latencyMs);
+            event.setDetailJson(objectMapper.writeValueAsString(detail == null ? Map.of() : detail));
+            event.setCreateTime(LocalDateTime.now());
+            metricEventMapper.insert(event);
+        } catch (Exception e) {
+            log.warn("AI 指标事件落库失败: {}", e.getMessage());
+        }
+    }
+
+    private String truncate(String value, int maxLength) {
+        if (value == null) {
+            return null;
+        }
+        return value.length() <= maxLength ? value : value.substring(0, maxLength);
     }
 }

@@ -15,9 +15,12 @@ AI 模块为后台管理系统提供三类智能能力：
 - Redis 精确缓存与语义缓存。
 - PostgreSQL + pgvector 语义相似度检索。
 - JSqlParser AST 级 SQL 安全校验。
+- 澄清式对话，问题过于模糊时先返回追问选项。
+- SQL 自动修复，校验或执行失败时由模型修复并重新过安全闸门。
+- 基于结果集字段和值类型的图表推荐。
 - Redis Lua 滑动窗口限流。
 - SSE 流式进度推送。
-- 查询历史、文件分析历史、工具调用轨迹与可观测性指标。
+- 查询历史、文件分析历史、工具调用轨迹与可观测性指标持久化。
 
 ## 2. 目录结构
 
@@ -55,13 +58,14 @@ src/main/java/com/epilogue/admin/modules/ai
 | `AiQueryVectorRepository` | PostgreSQL + pgvector 向量读写，语义检索阈值和 TopK 来自配置。 |
 | `AiDataCatalog` | NL2SQL 可见表、字段说明和安全白名单的单一目录，见 `src/main/java/com/epilogue/admin/modules/ai/query/AiDataCatalog.java:42`。 |
 | `SqlSafetyValidator` | SQL 安全闸门，只允许单条 SELECT、白名单表、禁止敏感字段/危险函数/`SELECT *`，见 `src/main/java/com/epilogue/admin/modules/ai/query/SqlSafetyValidator.java:78`。 |
-| `ChartTypeDetector` | 根据 SQL 结构推断 `TABLE`、`LINE`、`BAR`、`PIE`。 |
+| `ClarificationAdvisor` | 判断问题是否缺少指标、范围或对象，并返回澄清问题与候选追问。 |
+| `ChartTypeDetector` | 结合 SQL、字段名、字段值类型和结果行数推断 `TABLE`、`LINE`、`BAR`、`PIE`。 |
 
 ### 2.3 provider
 
 | 类 | 说明 |
 | --- | --- |
-| `DeepSeekProvider` | 调用 DeepSeek Chat API 生成 SQL 和数据洞察，生成 SQL 入口见 `src/main/java/com/epilogue/admin/modules/ai/provider/DeepSeekProvider.java:66`。 |
+| `DeepSeekProvider` | 调用 DeepSeek Chat API 生成 SQL、修复 SQL 和生成数据洞察。 |
 | `DeepSeekEmbeddingProvider` | 调用 Embedding 能力，将自然语言问题转为向量。 |
 | `QwenVlProvider` | 调用 Qwen-VL 多模态模型分析图片/PDF，入口见 `src/main/java/com/epilogue/admin/modules/ai/provider/QwenVlProvider.java:61`。 |
 | `ImageCompressionUtil` | 上传图片进入模型前的压缩工具，降低多模态请求体积。 |
@@ -72,7 +76,7 @@ src/main/java/com/epilogue/admin/modules/ai
 | --- | --- |
 | `RateLimiter` | Redis Lua 滑动窗口限流器，查询和文件分析分 scope 限流，见 `src/main/java/com/epilogue/admin/modules/ai/runtime/RateLimiter.java:74`。 |
 | `AiQueryTaskRegistry` | 短期 query task 注册表，用于解决 EventSource URL 暴露登录 Token 的问题。 |
-| `AiMetricsService` | Micrometer 指标和大屏内存快照，快照入口见 `src/main/java/com/epilogue/admin/modules/ai/runtime/AiMetricsService.java:217`。 |
+| `AiMetricsService` | Micrometer 指标、大屏内存快照和 `ai_metric_event` 指标事件持久化。 |
 | `ToolCallTrace` | 记录工具调用名称、耗时、状态和附加信息，返回给前端与历史记录。 |
 
 ## 3. 核心业务链路
@@ -92,6 +96,10 @@ IntentRecognizer 识别意图
   ↓
 AgentOrchestrator 生成 AgentPlan
   ↓
+ClarificationAdvisor 判断是否需要澄清
+  ├─ 问题模糊          → 返回 CLARIFICATION 响应和候选追问
+  └─ 问题明确          → 继续执行
+        ↓
 AgentRuntime 尝试执行非 NL2SQL Agent
   ├─ LOG_ANALYSIS      → 直接查询操作日志并生成规则洞察
   ├─ GENERAL_HELP      → 返回系统能力说明
@@ -105,10 +113,14 @@ Redis/pgvector 语义缓存 SEMANTIC
 DeepSeek 生成 SQL
         ↓
 SqlSafetyValidator 安全校验和 LIMIT 规范化
+  ├─ 校验失败          → DeepSeek 修复 SQL 后重新校验
+  └─ 校验通过          → 继续执行
         ↓
 只读 JdbcTemplate 执行 SQL
+  ├─ 执行失败          → DeepSeek 修复 SQL、重新校验并重试一次
+  └─ 执行成功          → 继续分析
         ↓
-ChartTypeDetector 推荐图表
+ChartTypeDetector 结合结果集推荐图表
         ↓
 DeepSeek 生成 summary/insights/suggestions
         ↓
@@ -122,9 +134,11 @@ DeepSeek 生成 summary/insights/suggestions
 - 查询服务主入口：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:102`
 - 精确缓存检查：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:140`
 - 语义缓存检查：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:158`
-- LLM 生成 SQL：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:181`
-- SQL 安全校验：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:193`
-- 只读查询执行：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:219`
+- 澄清式对话判断：`src/main/java/com/epilogue/admin/modules/ai/query/ClarificationAdvisor.java`
+- LLM 生成和修复 SQL：`src/main/java/com/epilogue/admin/modules/ai/provider/DeepSeekProvider.java`
+- SQL 安全校验：`src/main/java/com/epilogue/admin/modules/ai/query/SqlSafetyValidator.java`
+- 只读查询执行与失败修复：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java`
+- 图表推荐：`src/main/java/com/epilogue/admin/modules/ai/query/ChartTypeDetector.java`
 - 查询历史保存：`src/main/java/com/epilogue/admin/modules/ai/service/AiQueryServiceImpl.java:400`
 
 ### 3.2 SSE 流式查询
@@ -181,6 +195,8 @@ Qwen-VL 分析 OCR/描述/摘要
   ↓
 解析 JSON；失败则降级为文本摘要
   ↓
+生成后端真实工具调用轨迹 toolCalls
+  ↓
 写文件分析历史、记录指标
   ↓
 返回 FileAnalysisResponse
@@ -191,6 +207,7 @@ Qwen-VL 分析 OCR/描述/摘要
 - 文件类型白名单：`src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:35`
 - 单文件大小上限：`src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:40`
 - 魔数校验：`src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:138`
+- 工具调用轨迹：`src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:72`
 - 历史保存：`src/main/java/com/epilogue/admin/modules/ai/service/AiFileServiceImpl.java:183`
 
 ## 4. 意图类型与 Agent
@@ -215,6 +232,7 @@ AI 查询结果来源/缓存层级统一定义在 `AiCacheLevel`：
 | `SEMANTIC` | 语义缓存命中，向量相似问题复用结果 | Redis `ai:query:semantic:{hash}` + pgvector | 相似表达 |
 | `LLM` | 缓存未命中，实时调用模型生成 SQL | 无直接缓存来源，生成后回写缓存 | 新问题 |
 | `AGENT` | Agent 规则直出，不走 NL2SQL | 运行时生成并写历史 | 日志分析、通用帮助、文件分析引导 |
+| `CLARIFICATION` | 问题缺少关键信息，需要用户补充 | 运行时生成并写历史 | “最近怎么样”“看一下数据”等模糊问题 |
 
 缓存协调入口见 `src/main/java/com/epilogue/admin/modules/ai/query/AiQueryCacheService.java:54`。pgvector 语义查询见 `src/main/java/com/epilogue/admin/modules/ai/query/AiQueryVectorRepository.java:48`。
 
@@ -226,7 +244,7 @@ NL2SQL 链路并不信任模型输出，所有候选 SQL 都必须经过 `SqlSaf
 2. 移除注释后禁止多语句和分号拼接。
 3. 只允许单条 `SELECT`。
 4. 禁止 `SELECT *`。
-5. 禁止查询敏感字段，例如 `password`。
+5. 禁止查询敏感字段，例如 `password`、`detail_json`。
 6. 禁止访问系统库，例如 `information_schema`、`mysql`、`performance_schema`、`sys`。
 7. 禁止危险函数，例如 `SLEEP`、`BENCHMARK`、`LOAD_FILE`、`GET_LOCK` 等。
 8. 只允许访问 `AiDataCatalog.queryableTables()` 白名单表。
@@ -242,6 +260,7 @@ NL2SQL 链路并不信任模型输出，所有候选 SQL 都必须经过 `SqlSaf
 | --- | --- |
 | `ai_query_history` | 保存自然语言问题、生成 SQL、查询结果裁剪、图表类型、缓存层级、意图、Agent 计划、工具调用、洞察、状态和失败原因。表结构见 `src/main/resources/db/schema.sql:206`。 |
 | `ai_file_analysis_history` | 保存文件名、类型、大小、SHA-256、OCR、描述、摘要、耗时、状态和失败原因。表结构见 `src/main/resources/db/schema.sql:255`。 |
+| `ai_metric_event` | 保存 LLM、缓存、意图、工具调用、Pipeline、SQL 安全、失败、SSE 等指标事件，用于审计、趋势统计和大屏分析。 |
 
 NL2SQL 允许查询的业务表包括：
 
@@ -256,10 +275,11 @@ NL2SQL 允许查询的业务表包括：
 - `sys_notification`
 - `ai_query_history`
 - `ai_file_analysis_history`
+- `ai_metric_event`（仅用于聚合指标查询，禁止读取 `detail_json` 明细）
 
 ### 7.2 PostgreSQL + pgvector 表
 
-语义缓存使用 `ai_query_embedding`，DDL 在 `schema.sql` 中以注释形式给出，见 `src/main/resources/db/schema.sql:233`。启用时需要在 PostgreSQL 中创建 `vector` 扩展和 `ivfflat` 索引。
+语义缓存使用 `ai_query_embedding`，DDL 见 `src/main/resources/db/pgvector-init.sql`。Docker Compose 首次启动 PostgreSQL 时会自动创建 `vector` 扩展、缓存表和 `ivfflat` 索引。
 
 ## 8. 接口清单
 
@@ -296,9 +316,29 @@ NL2SQL 允许查询的业务表包括：
   "insights": ["科技分类金额最高"],
   "suggestions": ["按月份查看金额趋势"],
   "confidence": 0.83,
+  "requiresClarification": false,
+  "clarificationQuestion": null,
+  "clarificationOptions": [],
   "intent": {},
   "agentPlan": {},
   "toolCalls": []
+}
+```
+
+如果问题过于模糊，接口会返回正常响应而不是错误：
+
+```json
+{
+  "question": "最近怎么样",
+  "generatedSql": null,
+  "rows": [],
+  "columns": [],
+  "chartType": "TABLE",
+  "cacheLevel": "CLARIFICATION",
+  "summary": "你想优先分析哪个方向？",
+  "requiresClarification": true,
+  "clarificationQuestion": "你想优先分析哪个方向？",
+  "clarificationOptions": ["按分类统计金额总和", "查看最近 30 天数据趋势", "查看最近失败的操作日志"]
 }
 ```
 
@@ -313,6 +353,7 @@ NL2SQL 允许查询的业务表包括：
 - 支持类型：`image/png`、`image/jpeg`、`image/jpg`、`image/gif`、`image/webp`、`application/pdf`。
 - 单文件最大：10MB。
 - 会校验文件头魔数，Content-Type 与真实文件不匹配会拒绝。
+- 响应包含后端真实 `toolCalls`，前端用于展示文件校验、输入预处理、模型分析和结果解析链路。
 
 ### 8.3 历史接口
 
@@ -372,7 +413,21 @@ NL2SQL 允许查询的业务表包括：
 | `ai.cache.miss` | 缓存未命中次数。 |
 | `ai.token.consumed` | Token 消耗总量预留指标。 |
 
-### 10.2 大屏快照
+### 10.2 指标事件持久化
+
+除 Micrometer 运行时指标外，`AiMetricsService` 会将关键事件写入 `ai_metric_event`：
+
+- `LLM`：SQL 生成、SQL 修复、洞察生成、文件模型调用。
+- `CACHE`：精确缓存、语义缓存命中和未命中。
+- `INTENT`：意图识别类型、置信度和执行耗时。
+- `TOOL`：工具调用名称、状态和耗时。
+- `PIPELINE`：查询链路阶段进度、状态和耗时。
+- `SQL_SAFETY`：SQL 安全拦截原因。
+- `AI_FAILURE`、`SECURITY`、`SSE`：失败、越权和流式连接异常。
+
+事件持久化失败只记录 warning，不会中断用户查询。
+
+### 10.3 大屏快照
 
 `snapshot()` 会返回：
 
@@ -405,10 +460,10 @@ NL2SQL 允许查询的业务表包括：
 
 | 类 | 说明 |
 | --- | --- |
-| `AiCacheLevel` | `EXACT`、`SEMANTIC`、`LLM`、`AGENT`。 |
+| `AiCacheLevel` | `EXACT`、`SEMANTIC`、`LLM`、`AGENT`、`CLARIFICATION`。 |
 | `AiChartType` | `TABLE`、`LINE`、`BAR`、`PIE`。 |
 | `AiHistoryStatus` | `SUCCESS`、`FAILURE`，并支持从 `OperationStatus` 转换。 |
-| `AiPipelineStage` | 查询/Agent/SSE 链路阶段和默认进度。 |
+| `AiPipelineStage` | 查询、澄清、SQL 修复、Agent、SSE 链路阶段和默认进度。 |
 | `AiSseConstants` | SSE Header、事件名、字段名和标准阶段名。 |
 
 ## 13. 本地开发与验证
@@ -451,8 +506,11 @@ mvn test
 - Schema Context。
 - 查询任务注册表。
 - AI 指标快照。
+- 澄清式对话判断。
+- 结果集驱动图表推荐。
 - 文件分析服务。
 - 查询历史与文件历史权限边界。
+- 指标事件表聚合查询与敏感明细字段拦截。
 
 测试文件位于 `src/test/java/com/epilogue/admin/modules/ai`。
 
@@ -495,19 +553,27 @@ mvn test
 
 模型输出不可完全信任。即使 Prompt 中限制“只生成 SELECT”，仍可能输出多语句、系统表访问、敏感字段或危险函数，因此必须通过 `SqlSafetyValidator` 进行结构化安全校验。
 
-### 15.2 pgvector 不可用会影响查询吗？
+### 15.2 为什么 SQL 修复后还要重新校验？
+
+SQL 修复仍然是模型输出，不能直接执行。修复后的 SQL 必须再次经过 AST 安全校验和 LIMIT 规范化；执行失败只重试一次，避免无限循环和资源消耗。
+
+### 15.3 为什么模糊问题返回澄清而不是直接猜测？
+
+“最近怎么样”“看一下数据”这类问题缺少指标和对象，直接生成 SQL 容易产生错误查询。澄清式响应把用户选择前置，降低模型误判，也能在历史中沉淀用户意图。
+
+### 15.4 pgvector 不可用会影响查询吗？
 
 不会阻塞主流程。语义检索和向量保存异常都会记录 warning 并降级跳过，查询仍可继续走 LLM 实时生成。
 
-### 15.3 为什么查询历史只保存前 20 行？
+### 15.5 为什么查询历史只保存前 20 行？
 
 为了控制历史表体积和敏感数据扩散面。完整结果仍在本次响应中返回，历史只保存裁剪后的样本和原始行数。
 
-### 15.4 文件分析为什么要校验魔数？
+### 15.6 文件分析为什么要校验魔数？
 
 Content-Type 可以被客户端伪造。魔数校验通过文件头验证真实类型，避免伪装文件进入模型或后续处理链路。
 
-### 15.5 为什么限流器 Redis 异常时默认放行？
+### 15.7 为什么限流器 Redis 异常时默认放行？
 
 限流属于保护性基础设施。若 Redis 故障时默认拒绝，会导致 AI 功能不可用；当前选择默认放行，保证业务可用性，同时记录错误日志。
 
@@ -519,4 +585,3 @@ Content-Type 可以被客户端伪造。魔数校验通过文件头验证真实�
 - 新增文件类型时必须同步补 Content-Type 白名单、魔数校验和测试。
 - 修改 SSE 协议字段时需要同步前端 EventSource 消费逻辑。
 - 修改模型 Prompt 后需要验证：SQL 安全、空结果、模型返回非 JSON、网络异常、限流、历史落库等路径。
-

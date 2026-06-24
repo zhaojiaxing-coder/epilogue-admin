@@ -53,7 +53,7 @@ class SqlSafetyValidatorTest {
     }
 
     @Test
-    @DisplayName("扩展后的业务表白名单允许菜单、字典、配置、通知和 AI 历史查询")
+    @DisplayName("扩展后的业务表白名单允许菜单、字典、配置、通知、AI 历史和指标事件查询")
     void allowExpandedBusinessTables() {
         assertTrue(validator.validateAndNormalize("select id, title from sys_menu where status = '0'").valid());
         assertTrue(validator.validateAndNormalize("select id, dict_name from sys_dict_type").valid());
@@ -62,6 +62,7 @@ class SqlSafetyValidatorTest {
         assertTrue(validator.validateAndNormalize("select id, title from sys_notification where is_read = 0").valid());
         assertTrue(validator.validateAndNormalize("select id, query_text, status from ai_query_history").valid());
         assertTrue(validator.validateAndNormalize("select id, file_name, status from ai_file_analysis_history").valid());
+        assertTrue(validator.validateAndNormalize("select event_type, count(id) as event_count from ai_metric_event group by event_type").valid());
     }
 
     @Test
@@ -77,6 +78,17 @@ class SqlSafetyValidatorTest {
     @DisplayName("拒绝查询敏感字段 password")
     void rejectSensitiveColumn() {
         SqlSafetyValidator.ValidationResult result = validator.validateAndNormalize("select id, username, password from sys_user");
+
+        assertFalse(result.valid());
+        assertTrue(result.reason().contains("敏感字段"));
+    }
+
+    @Test
+    @DisplayName("拒绝查询指标事件明细 detail_json")
+    void rejectMetricDetailJson() {
+        SqlSafetyValidator.ValidationResult result = validator.validateAndNormalize(
+                "select id, detail_json from ai_metric_event"
+        );
 
         assertFalse(result.valid());
         assertTrue(result.reason().contains("敏感字段"));

@@ -297,6 +297,9 @@ public class AiQueryController {
                 .intent(result.getIntent())
                 .agentPlan(result.getAgentPlan())
                 .toolCalls(result.getToolCalls())
+                .requiresClarification(result.isRequiresClarification())
+                .clarificationQuestion(result.getClarificationQuestion())
+                .clarificationOptions(result.getClarificationOptions())
                 .build();
     }
 }

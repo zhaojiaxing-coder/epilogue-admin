@@ -37,4 +37,7 @@ public class Nl2SqlResponse implements Serializable {
     private IntentResult intent;
     private AgentPlan agentPlan;
     private List<ToolCallTrace> toolCalls;
+    private boolean requiresClarification;
+    private String clarificationQuestion;
+    private List<String> clarificationOptions;
 }

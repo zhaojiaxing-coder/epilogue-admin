@@ -12,6 +12,8 @@ public enum AiPipelineStage {
     INTENT_RECOGNIZED("INTENT_RECOGNIZED", 12),
     /** 已完成 Agent 路由计划生成。 */
     AGENT_PLANNED("AGENT_PLANNED", 14),
+    /** 问题信息不足，进入澄清式对话。 */
+    CLARIFY("CLARIFY", 24),
     /** 查询精确缓存。 */
     CACHE_LOOKUP("CACHE_LOOKUP", 18),
     /** 查询语义相似缓存。 */
@@ -24,6 +26,8 @@ public enum AiPipelineStage {
     GENERATE_SQL("GENERATE_SQL", 48),
     /** SQL 已生成，准备安全校验。 */
     SQL_GENERATED("SQL_GENERATED", 58),
+    /** SQL 校验或执行失败，进入自动修复。 */
+    REPAIR_SQL("REPAIR_SQL", 62),
     /** 在只读数据源执行 SQL。 */
     EXECUTE_SQL("EXECUTE_SQL", 66),
     /** SQL 执行完成，准备整理结果。 */

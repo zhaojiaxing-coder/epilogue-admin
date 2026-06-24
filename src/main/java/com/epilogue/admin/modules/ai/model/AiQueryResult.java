@@ -39,6 +39,9 @@ public class AiQueryResult implements Serializable {
     private IntentResult intent;
     private AgentPlan agentPlan;
     private List<ToolCallTrace> toolCalls = new ArrayList<>();
+    private boolean requiresClarification;
+    private String clarificationQuestion;
+    private List<String> clarificationOptions = new ArrayList<>();
 
     public AiQueryResult() {}
 
@@ -73,6 +76,12 @@ public class AiQueryResult implements Serializable {
 
     public void applyToolCalls(List<ToolCallTrace> toolCalls) {
         this.toolCalls = toolCalls == null ? new ArrayList<>() : toolCalls;
+    }
+
+    public void applyClarification(String question, List<String> options) {
+        this.requiresClarification = true;
+        this.clarificationQuestion = question;
+        this.clarificationOptions = options == null ? new ArrayList<>() : options;
     }
 
 }

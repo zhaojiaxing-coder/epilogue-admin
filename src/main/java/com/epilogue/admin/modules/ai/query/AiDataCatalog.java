@@ -21,12 +21,14 @@ public final class AiDataCatalog {
             "sys_config",
             "sys_notification",
             "ai_query_history",
-            "ai_file_analysis_history"
+            "ai_file_analysis_history",
+            "ai_metric_event"
     );
 
     /** 全局敏感字段黑名单，避免 LLM 即使知道表名也读出凭证类字段。 */
     private static final Set<String> FORBIDDEN_COLUMNS = Set.of(
-            "password"
+            "password",
+            "detail_json"
     );
 
     private AiDataCatalog() {}
@@ -41,7 +43,7 @@ public final class AiDataCatalog {
 
     public static String schemaContext() {
         return """
-            你可以查询以下业务表。只能生成只读 SELECT SQL；不要查询未列出的表；不要使用 SELECT *；不要查询敏感字段 password。
+            你可以查询以下业务表。只能生成只读 SELECT SQL；不要查询未列出的表；不要使用 SELECT *；不要查询敏感字段 password、detail_json。
 
             === table_data（业务数据表 / 项目经营数据）===
             列：id(BIGINT, 主键), name(VARCHAR, 项目名称), category(VARCHAR, 分类：科技/教育/金融/医疗),
@@ -117,6 +119,13 @@ public final class AiDataCatalog {
                 duration_ms(BIGINT, 耗时毫秒), status(VARCHAR, SUCCESS/FAILURE), error_message(TEXT, 失败原因),
                 create_time(DATETIME)
             常见问题：文件分析成功率、文件类型分布、失败原因、重复文件分析。
+
+            === ai_metric_event（AI 指标事件表 / 可观测性事件）===
+            列：id(BIGINT, 主键), user_id(BIGINT, 用户ID), event_type(VARCHAR, 事件类型),
+                event_name(VARCHAR, 事件名称), operator(VARCHAR, 工具或执行者), status(VARCHAR, SUCCESS/FAILURE),
+                level(VARCHAR, 缓存层级或事件等级), latency_ms(BIGINT, 耗时毫秒), create_time(DATETIME)
+            禁止查询 detail_json 明细字段，只能做事件数量、成功率、平均耗时、缓存命中、工具调用、失败分布等聚合分析。
+            常见问题：AI 调用成功率、各工具平均耗时、SQL 修复次数、缓存命中分布、近 7 天失败趋势。
             """;
     }
 }

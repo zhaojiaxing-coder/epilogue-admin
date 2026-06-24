@@ -4,9 +4,12 @@ import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.constant.AiCacheLevel;
+import com.epilogue.admin.modules.ai.constant.AiChartType;
 import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
 import com.epilogue.admin.modules.ai.constant.AiPipelineStage;
 import com.epilogue.admin.modules.ai.query.ChartTypeDetector;
+import com.epilogue.admin.modules.ai.query.ClarificationAdvisor;
+import com.epilogue.admin.modules.ai.query.ClarificationResult;
 import com.epilogue.admin.modules.ai.query.SchemaContextProvider;
 import com.epilogue.admin.modules.ai.query.SqlSafetyValidator;
 import com.epilogue.admin.modules.ai.query.AgentOrchestrator;
@@ -63,6 +66,7 @@ public class AiQueryServiceImpl implements AiQueryService {
     private final IntentRecognizer intentRecognizer;
     private final AgentOrchestrator agentOrchestrator;
     private final AgentRuntime agentRuntime;
+    private final ClarificationAdvisor clarificationAdvisor;
 
     @Value("${ai.nl2sql.cache.max-results:500}")
     private int maxResults;
@@ -78,7 +82,8 @@ public class AiQueryServiceImpl implements AiQueryService {
                               AiMetricsService metricsService,
                               IntentRecognizer intentRecognizer,
                               AgentOrchestrator agentOrchestrator,
-                              AgentRuntime agentRuntime) {
+                              AgentRuntime agentRuntime,
+                              ClarificationAdvisor clarificationAdvisor) {
         this.deepSeekProvider = deepSeekProvider;
         this.cacheService = cacheService;
         this.sqlSafetyValidator = sqlSafetyValidator;
@@ -91,6 +96,7 @@ public class AiQueryServiceImpl implements AiQueryService {
         this.intentRecognizer = intentRecognizer;
         this.agentOrchestrator = agentOrchestrator;
         this.agentRuntime = agentRuntime;
+        this.clarificationAdvisor = clarificationAdvisor;
     }
 
     @Override
@@ -128,6 +134,16 @@ public class AiQueryServiceImpl implements AiQueryService {
                 Map.of("agentPlan", agentPlan)
         ));
         emitProgress(progressListener, AiPipelineStage.AGENT_PLANNED, "已生成 Agent 编排计划：" + agentPlan.getPrimaryAgentName(), Map.of("agentPlan", agentPlan));
+
+        Optional<ClarificationResult> clarification = clarificationAdvisor.advise(trimmedQuestion, intent);
+        if (clarification.isPresent()) {
+            AiQueryResult result = buildClarificationResult(
+                    trimmedQuestion, clarification.get(), intent, agentPlan, toolCalls, startTime, progressListener);
+            metricsService.recordToolCalls(result.getToolCalls());
+            metricsService.recordPipelineEvent("AI 查询进入澄清式对话：" + trimmedQuestion, agentPlan.getPrimaryAgent(), true);
+            saveHistory(result);
+            return result;
+        }
 
         Optional<AiQueryResult> routedResult = agentRuntime.tryExecute(
                 trimmedQuestion, intent, agentPlan, toolCalls, startTime, progressListener);
@@ -189,69 +205,22 @@ public class AiQueryServiceImpl implements AiQueryService {
         ));
         emitProgress(progressListener, AiPipelineStage.SQL_GENERATED, "SQL 已生成，正在进行安全校验", Map.of("sql", sql));
 
-        // SQL 安全校验与 LIMIT 规范化
-        toolStart = System.currentTimeMillis();
-        SqlSafetyValidator.ValidationResult validation = sqlSafetyValidator.validateAndNormalize(sql);
-        if (!validation.valid()) {
-            String errorMessage = "生成的 SQL 不安全，已被拦截：" + validation.reason();
-            toolCalls.add(ToolCallTrace.failure(
-                    "validate_sql",
-                    "SQL 安全校验工具",
-                    "SQL 被安全策略拦截：" + validation.reason(),
-                    System.currentTimeMillis() - toolStart,
-                    Map.of("sql", sql, "reason", validation.reason())
-            ));
-            metricsService.recordSqlSafetyBlocked(validation.reason());
-            metricsService.recordToolCalls(toolCalls);
-            saveFailureHistory(trimmedQuestion, sql, intent, agentPlan, toolCalls, startTime, errorMessage);
-            metricsService.recordAiFailure(errorMessage);
-            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, errorMessage);
-        }
-        sql = validation.normalizedSql();
-        toolCalls.add(ToolCallTrace.success(
-                "validate_sql",
-                "SQL 安全校验工具",
-                "SQL 只读校验通过，已完成 LIMIT 规范化",
-                System.currentTimeMillis() - toolStart,
-                Map.of("readonly", true, "sql", sql)
-        ));
-
-        // 执行 SQL（使用只读数据源）
-        List<Map<String, Object>> rows;
-        List<String> columns;
+        QueryExecution execution;
         try {
-            emitProgress(progressListener, AiPipelineStage.EXECUTE_SQL, "正在只读数据源中执行查询", Map.of("sql", sql));
-            toolStart = System.currentTimeMillis();
-            rows = readOnlyJdbcTemplate.queryForList(sql);
-            if (rows.size() > maxResults) {
-                rows = rows.subList(0, maxResults);
-            }
-            columns = rows.isEmpty() ? List.of() : new ArrayList<>(rows.get(0).keySet());
-            toolCalls.add(ToolCallTrace.success(
-                    "query_database",
-                    "只读数据库查询工具",
-                    "查询完成，返回 " + rows.size() + " 条结果",
-                    System.currentTimeMillis() - toolStart,
-                    Map.of("rowCount", rows.size(), "columns", columns)
-            ));
-            emitProgress(progressListener, AiPipelineStage.SQL_EXECUTED, "查询执行完成，正在整理结果", Map.of("rowCount", rows.size()));
-        } catch (Exception e) {
-            String errorMessage = "查询执行失败: " + e.getMessage();
-            toolCalls.add(ToolCallTrace.failure(
-                    "query_database",
-                    "只读数据库查询工具",
-                    "查询执行失败：" + e.getMessage(),
-                    System.currentTimeMillis() - toolStart,
-                    Map.of("sql", sql)
-            ));
-            log.error("SQL 执行失败: {}", sql, e);
-            saveFailureHistory(trimmedQuestion, sql, intent, agentPlan, toolCalls, startTime, errorMessage);
-            metricsService.recordAiFailure(errorMessage);
-            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, errorMessage);
+            sql = validateSqlWithRepair(trimmedQuestion, schemaContext, sql, toolCalls, progressListener);
+            execution = executeSqlWithRepair(trimmedQuestion, schemaContext, sql, toolCalls, progressListener);
+        } catch (ServiceException e) {
+            saveFailureHistory(trimmedQuestion, sql, intent, agentPlan, toolCalls, startTime, e.getMessage());
+            metricsService.recordToolCalls(toolCalls);
+            metricsService.recordAiFailure(e.getMessage());
+            throw e;
         }
+        sql = execution.sql();
+        List<Map<String, Object>> rows = execution.rows();
+        List<String> columns = execution.columns();
 
         // 推断图表类型
-        String chartType = chartTypeDetector.detect(sql);
+        String chartType = chartTypeDetector.detect(sql, columns, rows);
 
         // 构建结果
         AiQueryResult result = AiQueryResult.of(
@@ -298,6 +267,193 @@ public class AiQueryServiceImpl implements AiQueryService {
 
     private void emitProgress(ProgressListener listener, AiPipelineStage stage, String message, Object payload) {
         emitProgress(listener, stage.code(), message, stage.progress(), payload);
+    }
+
+    private AiQueryResult buildClarificationResult(String question,
+                                                   ClarificationResult clarification,
+                                                   IntentResult intent,
+                                                   AgentPlan agentPlan,
+                                                   List<ToolCallTrace> toolCalls,
+                                                   long startTime,
+                                                   ProgressListener progressListener) {
+        emitProgress(progressListener, AiPipelineStage.CLARIFY, "问题信息不足，已生成澄清选项", Map.of(
+                "clarificationQuestion", clarification.question(),
+                "clarificationOptions", clarification.options()
+        ));
+        long toolStart = System.currentTimeMillis();
+        toolCalls.add(ToolCallTrace.success(
+                "clarify_question",
+                "澄清式对话工具",
+                "问题缺少明确范围或指标，返回候选追问",
+                System.currentTimeMillis() - toolStart,
+                Map.of("question", clarification.question(), "options", clarification.options())
+        ));
+        AiQueryResult result = AiQueryResult.of(
+                question,
+                null,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                AiChartType.TABLE.code(),
+                AiCacheLevel.CLARIFICATION.code(),
+                System.currentTimeMillis() - startTime
+        );
+        result.applyIntent(intent);
+        result.applyAgentPlan(agentPlan);
+        result.applyToolCalls(toolCalls);
+        result.applyClarification(clarification.question(), clarification.options());
+        result.applyInsight(
+                clarification.question(),
+                List.of("当前问题缺少明确的数据范围、指标或分析对象。"),
+                clarification.options(),
+                0.7
+        );
+        return result;
+    }
+
+    private String validateSqlWithRepair(String question, String schemaContext, String sql,
+                                         List<ToolCallTrace> toolCalls,
+                                         ProgressListener progressListener) {
+        long toolStart = System.currentTimeMillis();
+        SqlSafetyValidator.ValidationResult validation = sqlSafetyValidator.validateAndNormalize(sql);
+        if (validation.valid()) {
+            String normalized = validation.normalizedSql();
+            toolCalls.add(ToolCallTrace.success(
+                    "validate_sql",
+                    "SQL 安全校验工具",
+                    "SQL 只读校验通过，已完成 LIMIT 规范化",
+                    System.currentTimeMillis() - toolStart,
+                    Map.of("readonly", true, "sql", normalized)
+            ));
+            return normalized;
+        }
+
+        toolCalls.add(ToolCallTrace.failure(
+                "validate_sql",
+                "SQL 安全校验工具",
+                "候选 SQL 未通过安全校验，准备自动修复：" + validation.reason(),
+                System.currentTimeMillis() - toolStart,
+                Map.of("sql", sql, "reason", validation.reason())
+        ));
+        metricsService.recordSqlSafetyBlocked(validation.reason());
+
+        String repairedSql = repairSql(question, schemaContext, sql, validation.reason(), toolCalls, progressListener);
+        toolStart = System.currentTimeMillis();
+        SqlSafetyValidator.ValidationResult repairedValidation = sqlSafetyValidator.validateAndNormalize(repairedSql);
+        if (!repairedValidation.valid()) {
+            String errorMessage = "修复后的 SQL 仍不安全，已被拦截：" + repairedValidation.reason();
+            toolCalls.add(ToolCallTrace.failure(
+                    "validate_repaired_sql",
+                    "SQL 安全校验工具",
+                    "修复 SQL 被安全策略拦截：" + repairedValidation.reason(),
+                    System.currentTimeMillis() - toolStart,
+                    Map.of("sql", repairedSql, "reason", repairedValidation.reason())
+            ));
+            metricsService.recordSqlSafetyBlocked(repairedValidation.reason());
+            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, errorMessage);
+        }
+        String normalized = repairedValidation.normalizedSql();
+        toolCalls.add(ToolCallTrace.success(
+                "validate_repaired_sql",
+                "SQL 安全校验工具",
+                "修复 SQL 校验通过，已完成 LIMIT 规范化",
+                System.currentTimeMillis() - toolStart,
+                Map.of("readonly", true, "sql", normalized)
+        ));
+        return normalized;
+    }
+
+    private QueryExecution executeSqlWithRepair(String question, String schemaContext, String sql,
+                                                List<ToolCallTrace> toolCalls,
+                                                ProgressListener progressListener) {
+        try {
+            return executeSql(sql, "query_database", toolCalls, progressListener);
+        } catch (Exception e) {
+            String errorMessage = "查询执行失败: " + e.getMessage();
+            log.warn("SQL 首次执行失败，准备自动修复: {}", sql, e);
+            String repairedSql = repairSql(question, schemaContext, sql, errorMessage, toolCalls, progressListener);
+            String safeRepairedSql = validateRepairedExecutionSql(repairedSql, toolCalls);
+            try {
+                return executeSql(safeRepairedSql, "query_database_after_repair", toolCalls, progressListener);
+            } catch (Exception retryError) {
+                String retryMessage = "修复后查询仍执行失败: " + retryError.getMessage();
+                log.error("修复 SQL 执行失败: {}", safeRepairedSql, retryError);
+                throw new ServiceException(ErrorCode.AI_QUERY_FAILED, retryMessage);
+            }
+        }
+    }
+
+    private QueryExecution executeSql(String sql, String toolName,
+                                      List<ToolCallTrace> toolCalls,
+                                      ProgressListener progressListener) {
+        emitProgress(progressListener, AiPipelineStage.EXECUTE_SQL, "正在只读数据源中执行查询", Map.of("sql", sql));
+        long toolStart = System.currentTimeMillis();
+        try {
+            List<Map<String, Object>> rows = readOnlyJdbcTemplate.queryForList(sql);
+            if (rows.size() > maxResults) {
+                rows = rows.subList(0, maxResults);
+            }
+            List<String> columns = rows.isEmpty() ? List.of() : new ArrayList<>(rows.get(0).keySet());
+            toolCalls.add(ToolCallTrace.success(
+                    toolName,
+                    "只读数据库查询工具",
+                    "查询完成，返回 " + rows.size() + " 条结果",
+                    System.currentTimeMillis() - toolStart,
+                    Map.of("rowCount", rows.size(), "columns", columns, "sql", sql)
+            ));
+            emitProgress(progressListener, AiPipelineStage.SQL_EXECUTED, "查询执行完成，正在整理结果", Map.of("rowCount", rows.size()));
+            return new QueryExecution(sql, rows, columns);
+        } catch (Exception e) {
+            toolCalls.add(ToolCallTrace.failure(
+                    toolName,
+                    "只读数据库查询工具",
+                    "查询执行失败：" + e.getMessage(),
+                    System.currentTimeMillis() - toolStart,
+                    Map.of("sql", sql)
+            ));
+            throw e;
+        }
+    }
+
+    private String repairSql(String question, String schemaContext, String failedSql, String reason,
+                             List<ToolCallTrace> toolCalls,
+                             ProgressListener progressListener) {
+        emitProgress(progressListener, AiPipelineStage.REPAIR_SQL, "正在根据失败原因自动修复 SQL", Map.of("reason", reason));
+        long toolStart = System.currentTimeMillis();
+        String repairedSql = deepSeekProvider.repairSql(question, schemaContext, failedSql, reason);
+        toolCalls.add(ToolCallTrace.success(
+                "repair_sql",
+                "SQL 自动修复工具",
+                "已根据失败原因生成修复 SQL",
+                System.currentTimeMillis() - toolStart,
+                Map.of("before", failedSql, "after", repairedSql, "reason", reason)
+        ));
+        emitProgress(progressListener, AiPipelineStage.SQL_GENERATED, "SQL 已完成自动修复，正在重新校验", Map.of("sql", repairedSql));
+        return repairedSql;
+    }
+
+    private String validateRepairedExecutionSql(String repairedSql, List<ToolCallTrace> toolCalls) {
+        long toolStart = System.currentTimeMillis();
+        SqlSafetyValidator.ValidationResult validation = sqlSafetyValidator.validateAndNormalize(repairedSql);
+        if (!validation.valid()) {
+            toolCalls.add(ToolCallTrace.failure(
+                    "validate_repaired_sql",
+                    "SQL 安全校验工具",
+                    "修复 SQL 被安全策略拦截：" + validation.reason(),
+                    System.currentTimeMillis() - toolStart,
+                    Map.of("sql", repairedSql, "reason", validation.reason())
+            ));
+            metricsService.recordSqlSafetyBlocked(validation.reason());
+            throw new ServiceException(ErrorCode.AI_QUERY_FAILED, "修复后的 SQL 不安全，已被拦截：" + validation.reason());
+        }
+        String normalized = validation.normalizedSql();
+        toolCalls.add(ToolCallTrace.success(
+                "validate_repaired_sql",
+                "SQL 安全校验工具",
+                "修复 SQL 校验通过，已完成 LIMIT 规范化",
+                System.currentTimeMillis() - toolStart,
+                Map.of("readonly", true, "sql", normalized)
+        ));
+        return normalized;
     }
 
     /**
@@ -427,5 +583,8 @@ public class AiQueryServiceImpl implements AiQueryService {
         } catch (Exception e) {
             log.warn("保存 AI 查询历史失败: {}", e.getMessage());
         }
+    }
+
+    private record QueryExecution(String sql, List<Map<String, Object>> rows, List<String> columns) {
     }
 }

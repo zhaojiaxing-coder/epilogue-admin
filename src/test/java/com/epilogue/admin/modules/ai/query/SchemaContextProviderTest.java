@@ -22,8 +22,10 @@ class SchemaContextProviderTest {
         assertTrue(context.contains("sys_notification"));
         assertTrue(context.contains("ai_query_history"));
         assertTrue(context.contains("ai_file_analysis_history"));
+        assertTrue(context.contains("ai_metric_event"));
         assertTrue(context.contains("不要使用 SELECT *"));
-        assertTrue(context.contains("不要查询敏感字段 password"));
+        assertTrue(context.contains("不要查询敏感字段 password、detail_json"));
+        assertTrue(context.contains("禁止查询 detail_json 明细字段"));
         assertFalse(context.contains("secret_table"));
     }
 }

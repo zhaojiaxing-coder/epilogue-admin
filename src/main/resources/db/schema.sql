@@ -29,7 +29,7 @@ CREATE TABLE sys_user (
 
 -- 插入默认管理员（密码 admin123 的 BCrypt 哈希值）
 INSERT INTO sys_user (username, password, nickname, email, phone, status, role)
-VALUES ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', '系统管理员', 'admin@example.com', '13800000000', '0', '超级管理员');
+VALUES ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EO', '系统管理员', 'admin@example.com', '13800000000', '0', '系统管理员');
 
 -- =============================================
 -- 业务数据表（CRUD 演示用）
@@ -231,23 +231,9 @@ CREATE TABLE ai_query_history (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI查询历史表';
 
 -- =============================================
--- AI 查询向量缓存表（pgvector，需在 PostgreSQL 中执行）
+-- AI 查询向量缓存表
 -- =============================================
--- CREATE EXTENSION IF NOT EXISTS vector;
--- DROP TABLE IF EXISTS ai_query_embedding;
--- CREATE TABLE ai_query_embedding (
---     id            BIGSERIAL PRIMARY KEY,
---     question_hash VARCHAR(64)  NOT NULL UNIQUE,
---     question_text VARCHAR(500) NOT NULL,
---     embedding     vector(1024) NOT NULL,
---     sql_text      TEXT,
---     result_json   TEXT,
---     chart_type    VARCHAR(30),
---     cache_level   VARCHAR(20) DEFAULT 'SEMANTIC',
---     created_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP,
---     updated_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP
--- );
--- CREATE INDEX idx_ai_embedding_vector ON ai_query_embedding USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+-- PostgreSQL + pgvector 初始化脚本见 src/main/resources/db/pgvector-init.sql。
 
 -- =============================================
 -- AI 文件分析历史表
@@ -272,6 +258,26 @@ CREATE TABLE ai_file_analysis_history (
     INDEX idx_ai_file_status (status),
     INDEX idx_ai_file_time (create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI文件分析历史表';
+
+-- =============================================
+-- AI 指标事件表
+-- =============================================
+DROP TABLE IF EXISTS ai_metric_event;
+CREATE TABLE ai_metric_event (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '指标事件ID',
+    user_id     BIGINT       DEFAULT NULL COMMENT '用户ID',
+    event_type  VARCHAR(50)  NOT NULL COMMENT '事件类型：LLM/CACHE/INTENT/TOOL/PIPELINE等',
+    event_name  VARCHAR(200) DEFAULT NULL COMMENT '事件名称',
+    operator    VARCHAR(100) DEFAULT NULL COMMENT '执行者或工具名称',
+    status      VARCHAR(20)  DEFAULT NULL COMMENT '状态：SUCCESS/FAILURE',
+    level       VARCHAR(30)  DEFAULT NULL COMMENT '缓存层级或事件等级',
+    latency_ms  BIGINT       DEFAULT NULL COMMENT '耗时毫秒',
+    detail_json TEXT         DEFAULT NULL COMMENT '事件详情JSON',
+    create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_ai_metric_type_time (event_type, create_time),
+    INDEX idx_ai_metric_user_time (user_id, create_time),
+    INDEX idx_ai_metric_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI指标事件表';
 
 -- =============================================
 -- 通知表
