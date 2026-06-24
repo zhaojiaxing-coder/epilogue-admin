@@ -1,8 +1,34 @@
-# 架构地图
+# 架构导航
 
-本文档描述项目的结构边界和新增能力的落点。它不是业务说明书，而是给开发者和 AI agent 用的导航图。
+本目录是项目级 agent skill 的细节层。入口是根目录 `AGENTS.md`；这里负责按任务类型渐进式披露上下文。
 
-## 总体分层
+## 目录
+
+```text
+docs/architecture/
+  README.md                    当前导航
+  new-feature-playbook.md      新功能接入路由
+  references/
+    backend.md                 后端模块、API、权限、事务
+    frontend.md                Vue 页面、路由、菜单、状态、交互
+    ai.md                      NL2SQL、Agent、模型、文件分析
+    data.md                    schema、model、初始化数据、AI 数据安全
+    verification.md            测试、构建、交付前检查
+```
+
+## 加载策略
+
+1. 先读 `AGENTS.md` 判断任务类型。
+2. 任务是新增功能时读 `new-feature-playbook.md`。
+3. 只读相关 reference：
+   - API 或后端流程：`references/backend.md`
+   - 前端页面或菜单：`references/frontend.md`
+   - AI 能力或协议：`references/ai.md`
+   - 数据库或字段：`references/data.md`
+   - 验证策略：`references/verification.md`
+4. 如果任务跨端，按实际改动面读取多个 reference。
+
+## 项目地图
 
 ```text
 frontend/src
@@ -24,67 +50,11 @@ src/main/java/com/epilogue/admin
     ai/             NL2SQL、Agent 编排、文件分析、AI 历史
 ```
 
-后端按领域模块分包，前端按页面域分目录。新增内容优先落到既有领域模块；只有存在独立生命周期和独立接口面时才新增 `modules/<domain>`。
+## 架构原则
 
-## 依赖方向
-
-- `controller -> service -> mapper/model`。
-- `controller` 不直接访问 mapper。
-- `service` 可以组合同模块 mapper，也可以调用其他模块 service；跨模块直接访问 mapper 前先确认是否破坏业务边界。
-- `common` 不能依赖任何 `modules` 包。
-- `provider` 只封装外部模型/API，不写业务编排。
-- `runtime` 只放运行态基础设施，不写具体业务页面逻辑。
-
-## 后端模块标准形状
-
-```text
-modules/<domain>/
-  controller/       HTTP API、参数校验、响应转换
-  service/          业务流程、事务、权限内聚
-  mapper/           MyBatis Plus Mapper
-  model/            持久化模型、运行模型
-  dto/              请求/响应 DTO
-```
-
-不是每个模块都必须有全部目录。目录是否存在由业务需要决定，避免空壳包。
-
-## AI 模块结构
-
-```text
-modules/ai/
-  controller/       /api/ai 查询、文件分析、历史接口
-  service/          查询主链路、文件分析主链路、历史服务
-  query/            意图识别、Agent 计划、NL2SQL、SQL 安全、图表推断
-  provider/         DeepSeek、Embedding、Qwen-VL 等模型供应商
-  runtime/          限流、任务注册、指标、工具调用轨迹
-  constant/         AI 前后端协议常量
-```
-
-当前 AI 查询主链路在 `AiQueryServiceImpl` 中串联：意图识别、Agent 计划、澄清、非 NL2SQL Agent、缓存、SQL 生成、安全校验、执行、洞察、缓存和历史。
-
-这条链路的扩展风险点是协议同步：新增意图、阶段、缓存层级、图表类型或工具轨迹字段时，必须同步前端 `AiQueryView.vue` 的展示逻辑。
-
-## 前端结构
-
-前端菜单和路由是两个概念：
-
-- 菜单：后端 `sys_menu` 表和 `/api/system/menu/routes` 提供显示项。
-- 路由：`frontend/src/router/index.ts` 决定哪些路径能被 Vue 加载。
-
-新增页面时只加菜单不够，必须同时加路由和页面组件。权限类页面还要更新路由守卫里的权限路径。
-
-## 数据结构
-
-- 初始化 SQL：`src/main/resources/db/schema.sql`。
-- 持久化模型：对应 `modules/<domain>/model`。
-- MyBatis Plus mapper：对应 `modules/<domain>/mapper`。
-- 前端列表/表单字段：对应 `frontend/src/views/<domain>`。
-
-数据库变更必须把初始化脚本、模型字段、测试和前端展示作为一个整体处理。
-
-## 结构优化原则
-
-- 用模块边界减少搜索空间，让 agent 先定位再改代码。
-- 用 DTO 和常量稳定协议，不让字符串散落到 controller、service 和前端页面里。
-- 用测试锁住安全边界，例如 SQL 安全、历史权限、文件魔数校验。
-- 用文档记录新增能力的落点，避免每次从全仓反推架构。
+- 先定位模块，再改代码。
+- 让协议字段集中在 DTO、常量或类型定义，不散落字符串。
+- 后端按 `controller -> service -> mapper/model` 流动。
+- 前端菜单和路由分开维护。
+- AI 协议变化必须同步后端、前端、历史、测试。
+- 数据库变化必须同步 schema、model、前端展示和测试。

@@ -1,42 +1,41 @@
-# 新功能接入清单
+# 新功能接入 Playbook
 
-本文档用于新增功能前快速确认落点，避免跨模块随手修改。
+用于从需求快速定位改动面。先选择场景，再读取列出的 reference。
 
-## 1. 后端业务能力
+## 场景路由
 
-1. 在 `src/main/java/com/epilogue/admin/modules/<domain>` 下延续既有分层。
-2. Controller 只处理 HTTP 协议、参数校验和 DTO 转换。
-3. Service 承载业务流程、权限判断和事务边界。
-4. Mapper 只做数据访问，不写业务分支。
-5. 新增表时同步模型、Mapper、`schema.sql` 和必要测试。
+| 需求类型 | 必读 reference | 常见文件 |
+| --- | --- | --- |
+| 新增后端 API / 业务模块 | `references/backend.md`, `references/data.md`, `references/verification.md` | `modules/<domain>`, `schema.sql`, `src/test/java` |
+| 新增前端页面 / 菜单 | `references/frontend.md`, `references/data.md`, `references/verification.md` | `frontend/src/router`, `frontend/src/views`, `sys_menu` |
+| 新增 AI 查询能力 | `references/ai.md`, `references/frontend.md`, `references/verification.md` | `modules/ai/query`, `AiQueryServiceImpl`, `AiQueryView.vue` |
+| 新增可查询数据 | `references/ai.md`, `references/data.md`, `references/verification.md` | `AiDataCatalog`, `SqlSafetyValidatorTest`, `schema.sql` |
+| 新增文件分析能力 | `references/ai.md`, `references/data.md`, `references/frontend.md` | `AiFileServiceImpl`, `QwenVlProvider`, `AiFileView.vue` |
+| 修改前后端协议 | `references/backend.md`, `references/frontend.md`, `references/verification.md` | DTO、常量、Vue 消费点、历史模型 |
+| 修改数据库字段 | `references/data.md`, `references/backend.md`, `references/frontend.md` | `schema.sql`, model, mapper 使用点, 页面字段 |
 
-## 2. 前端页面
+## 通用执行顺序
 
-1. 页面放在 `frontend/src/views/<domain>`。
-2. 可复用组件放在 `frontend/src/components`。
-3. 新增页面必须同步路由、菜单种子数据和权限守卫。
-4. 复杂列表使用稳定列宽、加载态和空态，避免布局跳动。
+1. 写下任务类型和将要读取的 reference。
+2. 查找同域已有实现，优先复用本仓模式。
+3. 先改数据结构和 DTO，再改 service/controller，最后改前端展示。
+4. 对 AI 或 SSE 协议，先确认前端 fallback，再增加后端枚举。
+5. 补测试或更新既有测试。
+6. 按 `references/verification.md` 选择最小验证命令。
 
-## 3. AI 能力
+## 新功能最小完成定义
 
-1. 新增意图：改 `IntentType`、`IntentRecognizer`、`AgentOrchestrator` 和前端展示。
-2. 新增 SQL 能力：先补 `AiDataCatalog` 和 `SqlSafetyValidator` 测试，再放开查询。
-3. 新增模型调用：封装在 `provider`，成功/失败写入 `AiMetricsService`。
-4. 新增响应字段：同步 DTO、运行结果模型、历史落库、前端渲染和 README。
-5. 新增链路阶段：同步 `AiPipelineStage`、SSE 进度和前端步骤条。
+- 用户入口可见：页面、菜单、API 或命令入口已接上。
+- 权限边界清楚：普通用户和管理员行为明确。
+- 数据边界清楚：schema、model、DTO 和前端字段一致。
+- 失败路径清楚：参数错误、权限错误、外部服务失败有明确响应。
+- AI 接入清楚：若影响 AI，prompt、SQL 安全、前端展示和历史均同步。
+- 验证结果清楚：最终说明跑了什么，没跑什么。
 
-## 4. 数据库变更
+## 需要先停下确认的情况
 
-1. 初始化脚本放在 `src/main/resources/db/schema.sql`。
-2. PostgreSQL/pgvector 独立脚本放在 `src/main/resources/db/pgvector-init.sql`。
-3. 只读账号授权放在 `src/main/resources/db/mysql-readonly.sql`。
-4. 敏感字段必须加入 SQL 安全黑名单或从 AI 数据目录中隐藏。
-
-## 5. 验证
-
-按改动范围选择最小验证：
-
-- 后端编译：`mvn -DskipTests compile`
-- 后端相关单测：`mvn -Dtest=<TestClass> test`
-- 前端构建：`cd frontend && npm run build`
-- 格式检查：`git diff --check`
+- 需求会改变认证、角色、权限模型。
+- 需求会暴露新的敏感数据给 NL2SQL。
+- 需求需要删除表、清空数据或迁移生产数据。
+- 前后端协议不兼容且没有旧数据 fallback。
+- 外部模型供应商、API Key 或部署环境不明确。
