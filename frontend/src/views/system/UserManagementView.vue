@@ -34,8 +34,9 @@
       </div>
     </div>
 
-    <!-- 表格 -->
-    <div class="table-container glass-card">
+    <!-- 骨架屏 / 表格 -->
+    <SkeletonTable v-if="tableLoading && tableData.length === 0" :row-count="5" :columns="8" />
+    <div v-else class="table-container glass-card">
       <el-table :data="tableData" stripe style="width: 100%" v-loading="tableLoading">
         <el-table-column type="index" label="#" width="60" align="center" />
         <el-table-column prop="username" label="用户名" min-width="120" show-overflow-tooltip />
@@ -44,7 +45,9 @@
         <el-table-column prop="phone" label="手机号" width="120" />
         <el-table-column prop="role" label="角色" width="100">
           <template #default="{ row }">
-            <el-tag size="small" effect="plain" :type="row.role === '超级管理员' ? 'danger' : ''">{{ row.role }}</el-tag>
+            <el-tag size="small" effect="plain" :type="isAdminRole(row.role) ? 'danger' : ''">
+              {{ displayRole(row.role) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="80">
@@ -106,7 +109,7 @@
         </el-form-item>
         <el-form-item label="角色">
           <el-select v-model="formData.role" placeholder="请选择角色" style="width: 100%">
-            <el-option label="超级管理员" value="超级管理员" />
+            <el-option label="系统管理员" value="系统管理员" />
             <el-option label="普通用户" value="普通用户" />
           </el-select>
         </el-form-item>
@@ -123,11 +126,20 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
+import SkeletonTable from '@/components/SkeletonTable.vue'
 
 const searchForm = reactive({ keyword: '', status: '' })
 const tableLoading = ref(false)
 const tableData = ref([])
 const pagination = reactive({ page: 1, size: 10, total: 0 })
+
+function isAdminRole(role) {
+  return role === '系统管理员'
+}
+
+function displayRole(role) {
+  return isAdminRole(role) ? '系统管理员' : (role || '普通用户')
+}
 
 async function fetchData() {
   tableLoading.value = true
@@ -189,7 +201,7 @@ function openEditDialog(row) {
     nickname: row.nickname,
     email: row.email,
     phone: row.phone,
-    role: row.role
+    role: displayRole(row.role)
   })
   dialogVisible.value = true
 }

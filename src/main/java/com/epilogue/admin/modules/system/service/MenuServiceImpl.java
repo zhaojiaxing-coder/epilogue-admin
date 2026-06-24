@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.epilogue.admin.common.foundation.RoleConstants;
 import com.epilogue.admin.modules.system.mapper.MenuMapper;
 import com.epilogue.admin.modules.system.model.Menu;
 import com.epilogue.admin.modules.system.model.MenuStatus;
@@ -48,7 +49,7 @@ public class MenuServiceImpl implements MenuService {
         w.eq(Menu::getStatus, MenuStatus.ACTIVE)
          .orderByAsc(Menu::getSort).orderByAsc(Menu::getId);
         List<Menu> all = menuMapper.selectList(w);
-        if ("超级管理员".equals(role)) {
+        if (RoleConstants.isAdminRole(role)) {
             return all;
         }
         return all.stream()

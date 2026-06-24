@@ -22,7 +22,7 @@
               </transition>
             </div>
             <h3 class="profile-name">{{ userStore.userInfo?.nickname || userStore.userInfo?.username || '管理员' }}</h3>
-            <el-tag size="small" effect="plain" round>{{ userStore.userInfo?.role || '超级管理员' }}</el-tag>
+            <el-tag size="small" effect="plain" round>{{ userStore.userInfo?.role || '系统管理员' }}</el-tag>
           </div>
 
           <div class="profile-meta">

@@ -29,8 +29,7 @@ public class SecurityUtils {
 
     public static boolean isAdmin() {
         User user = getLoginUser();
-        return user != null && (RoleConstants.SYSTEM_ADMIN.equals(user.getRole())
-                || RoleConstants.SUPER_ADMIN.equals(user.getRole()));
+        return user != null && RoleConstants.isAdminRole(user.getRole());
     }
 
     public static void requireAdmin() {
