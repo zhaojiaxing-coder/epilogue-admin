@@ -68,8 +68,9 @@
       </div>
     </div>
 
-    <!-- ========== 表格 ========== -->
-    <div class="table-container glass-card">
+    <!-- ========== 骨架屏 / 表格 ========== -->
+    <SkeletonTable v-if="tableLoading && tableData.length === 0" :row-count="5" :columns="8" />
+    <div v-else class="table-container glass-card">
       <el-table
         :data="tableData"
         stripe
@@ -182,6 +183,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
 import { useDebounce } from '@/composables/useDebounce'
 import { exportExcel, exportPDF } from '@/composables/useExport'
+import SkeletonTable from '@/components/SkeletonTable.vue'
 
 // ---------- 搜索表单 ----------
 const searchForm = reactive({
