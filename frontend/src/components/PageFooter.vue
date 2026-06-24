@@ -7,7 +7,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 const year = new Date().getFullYear()
 const appTitle = import.meta.env.VITE_APP_TITLE || '毕业设计系统'
 </script>

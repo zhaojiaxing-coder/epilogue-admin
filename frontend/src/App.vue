@@ -23,7 +23,7 @@
   </router-view>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // 根组件，通过路由动态渲染登录页或主布局
 </script>
 

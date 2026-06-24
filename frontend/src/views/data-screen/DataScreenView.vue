@@ -62,7 +62,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Aim, Connection, DataAnalysis, Monitor } from '@element-plus/icons-vue'
 import VChart from 'vue-echarts'
@@ -92,7 +92,7 @@ const chinaGeo = {
 
 // 当前时间
 const currentTime = ref('')
-let timeTimer = null
+let timeTimer: ReturnType<typeof setInterval> | null = null
 
 function updateTime() {
   const now = new Date()
@@ -137,7 +137,16 @@ const statusDistribution = ref([
   { name: '安全拦截', value: 6 },
   { name: '失败重试', value: 4 }
 ])
-const recentLogs = ref([
+
+interface PipelineLog {
+  time: string
+  title?: string
+  uri?: string
+  operator: string
+  status: string
+}
+
+const recentLogs = ref<PipelineLog[]>([
   { time: '10:42:31', title: 'DATA_QUERY → NL2SQL Agent → SQL 安全校验 → 查询执行', operator: 'AI', status: '0' },
   { time: '10:39:12', title: 'FILE_ANALYSIS → OCR 抽取 → 摘要生成', operator: 'File', status: '0' },
   { time: '10:35:08', title: 'SEMANTIC_CACHE 命中，跳过 LLM 生成', operator: 'Cache', status: '0' },
@@ -196,7 +205,7 @@ async function fetchData() {
   }
 }
 
-let refreshTimer = null
+let refreshTimer: ReturnType<typeof setInterval> | null = null
 
 onMounted(() => {
   updateTime()
@@ -206,8 +215,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  clearInterval(timeTimer)
-  clearInterval(refreshTimer)
+  if (timeTimer) clearInterval(timeTimer)
+  if (refreshTimer) clearInterval(refreshTimer)
 })
 </script>
 

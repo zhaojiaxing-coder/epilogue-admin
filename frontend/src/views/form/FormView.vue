@@ -174,7 +174,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * 表单页 — 组合式 API
  * 新增/编辑双模式，三区段表单 + 文件上传

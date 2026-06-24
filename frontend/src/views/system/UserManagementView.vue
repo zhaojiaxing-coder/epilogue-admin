@@ -119,7 +119,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api'
@@ -200,7 +200,14 @@ async function handleSubmit() {
 
   submitLoading.value = true
   try {
-    const payload = {
+    const payload: {
+      username: string
+      nickname: string
+      email: string
+      phone: string
+      role: string
+      password?: string
+    } = {
       username: formData.username,
       nickname: formData.nickname,
       email: formData.email,

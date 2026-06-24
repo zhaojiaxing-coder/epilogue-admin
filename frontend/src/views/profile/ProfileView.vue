@@ -136,7 +136,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
@@ -147,15 +147,16 @@ const userStore = useUserStore()
 
 // ---------- 头像 ----------
 const avatarHover = ref(false)
-const avatarUrl = ref(userStore.userInfo?.avatar || '')
-const fileInput = ref(null)
+const avatarUrl = ref(String(userStore.userInfo?.avatar || ''))
+const fileInput = ref<HTMLInputElement | null>(null)
 
 function triggerUpload() {
   fileInput.value?.click()
 }
 
-async function handleFileChange(e) {
-  const file = e.target.files[0]
+async function handleFileChange(e: Event) {
+  const target = e.target as HTMLInputElement
+  const file = target.files?.[0]
   if (!file) return
   const formData = new FormData()
   formData.append('file', file)
@@ -171,7 +172,7 @@ async function handleFileChange(e) {
   } catch {
     ElMessage.error('头像上传失败')
   }
-  e.target.value = ''
+  target.value = ''
 }
 
 // ---------- Tab 状态 ----------
@@ -192,8 +193,8 @@ const infoRules = {
 
 function initInfoForm() {
   infoForm.nickname = userStore.userInfo?.nickname || ''
-  infoForm.email = userStore.userInfo?.email || ''
-  infoForm.phone = userStore.userInfo?.phone || ''
+  infoForm.email = String(userStore.userInfo?.email || '')
+  infoForm.phone = String(userStore.userInfo?.phone || '')
 }
 
 async function handleUpdateProfile(silent = false) {

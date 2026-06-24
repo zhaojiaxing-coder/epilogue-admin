@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .js,.vue",
+    "lint": "eslint src --ext .js,.ts,.vue",
     "format": "prettier --write \"src/**/*.{js,ts,vue,scss,css}\""
   },
   "dependencies": {
@@ -26,6 +26,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.35.0",
+    "@typescript-eslint/parser": "^8.35.0",
     "@types/node": "^20.14.0",
     "@vitejs/plugin-vue": "^5.0.0",
     "eslint": "^10.5.0",

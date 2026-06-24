@@ -261,7 +261,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * 数据看板 — 实时数据流动画版
  * 特征：发光图表、脉冲指示器、数字跳动、动态绘制

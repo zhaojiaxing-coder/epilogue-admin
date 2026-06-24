@@ -172,7 +172,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * 数据列表页 — 组合式 API
  * 搜索筛选 + 表格分页 + CRUD 弹窗 + 批量操作
