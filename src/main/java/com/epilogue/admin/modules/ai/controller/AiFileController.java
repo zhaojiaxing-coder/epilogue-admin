@@ -66,6 +66,7 @@ public class AiFileController {
                 .description(result.getDescription())
                 .summary(result.getSummary())
                 .analysisTimeMs(result.getAnalysisTimeMs())
+                .toolCalls(result.getToolCalls())
                 .build();
     }
 }

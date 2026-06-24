@@ -1,10 +1,13 @@
 package com.epilogue.admin.modules.ai.model;
 
+import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * AI 文件分析结果模型
@@ -24,6 +27,7 @@ public class AiFileAnalysisResult implements Serializable {
     private String description;
     private String summary;
     private long analysisTimeMs;
+    private List<ToolCallTrace> toolCalls = new ArrayList<>();
 
     public AiFileAnalysisResult() {}
 
@@ -38,6 +42,10 @@ public class AiFileAnalysisResult implements Serializable {
         result.summary = summary;
         result.analysisTimeMs = analysisTimeMs;
         return result;
+    }
+
+    public void applyToolCalls(List<ToolCallTrace> toolCalls) {
+        this.toolCalls = toolCalls == null ? new ArrayList<>() : toolCalls;
     }
 
 }

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -90,6 +91,9 @@ class AiFileServiceImplTest {
         assertEquals("hello", result.getOcrText());
         assertEquals("desc", result.getDescription());
         assertEquals("sum", result.getSummary());
+        assertEquals(4, result.getToolCalls().size());
+        assertEquals("validate_file_metadata", result.getToolCalls().get(0).getToolName());
+        assertEquals("parse_file_insight", result.getToolCalls().get(3).getToolName());
         ArgumentCaptor<AiFileAnalysisHistory> captor = ArgumentCaptor.forClass(AiFileAnalysisHistory.class);
         verify(historyMapper).insert(captor.capture());
         AiFileAnalysisHistory history = captor.getValue();
@@ -103,7 +107,7 @@ class AiFileServiceImplTest {
         assertNotNull(history.getCreateTime());
         assertNotNull(history.getFileHash());
         assertEquals(64, history.getFileHash().length());
-        verify(metricsService).recordToolCall("SUCCESS");
+        verify(metricsService).recordToolCalls(anyList());
     }
 
     @Test
@@ -125,5 +129,6 @@ class AiFileServiceImplTest {
         assertEquals("model down", history.getErrorMessage());
         assertTrue(history.getFileHash().length() == 64);
         verify(metricsService).recordAiFailure("文件分析失败：model down");
+        verify(metricsService).recordToolCalls(anyList());
     }
 }

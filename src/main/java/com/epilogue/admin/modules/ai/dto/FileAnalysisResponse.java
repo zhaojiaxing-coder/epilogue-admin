@@ -1,10 +1,12 @@
 package com.epilogue.admin.modules.ai.dto;
 
+import com.epilogue.admin.modules.ai.runtime.ToolCallTrace;
 import lombok.Builder;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 文件分析响应。
@@ -24,4 +26,5 @@ public class FileAnalysisResponse implements Serializable {
     private String description;
     private String summary;
     private long analysisTimeMs;
+    private List<ToolCallTrace> toolCalls;
 }

@@ -202,14 +202,14 @@
       </div>
 
       <!-- 工具调用链路 -->
-      <div class="file-tool-panel">
+      <div v-if="resultToolCalls.length" class="file-tool-panel">
         <div class="file-tool-panel__header">
           <span>Tool Execution Chain</span>
           <strong>{{ resultToolCalls.length }} 个工具已调用</strong>
         </div>
         <div class="file-tool-chain">
-          <template v-for="(tool, index) in resultToolCalls" :key="tool.name">
-            <div class="file-tool-node">
+          <template v-for="(tool, index) in resultToolCalls" :key="tool.name + index">
+            <div class="file-tool-node" :class="{ 'is-failure': tool.status === 'FAILURE' }">
               <span>{{ String(index + 1).padStart(2, '0') }}</span>
               <strong>{{ tool.label }}</strong>
               <code>{{ tool.name }}</code>
@@ -295,14 +295,14 @@ const analysisCards = computed(() => {
 })
 
 const resultToolCalls = computed(() => {
-  if (!result.value) return []
-  const total = result.value.analysisTimeMs || 0
-  return [
-    { name: 'detect_file_type', label: '文件类型检测', message: `识别为 ${result.value.fileType || fileProfile.value.typeLabel}`, cost: Math.max(8, Math.round(total * 0.08)) },
-    { name: 'extract_content', label: '内容抽取', message: result.value.ocrText ? '已完成 OCR / 文本抽取' : '已完成文件内容读取', cost: Math.max(18, Math.round(total * 0.42)) },
-    { name: 'describe_content', label: '语义理解', message: '生成文件内容描述与结构化理解', cost: Math.max(22, Math.round(total * 0.28)) },
-    { name: 'summarize_file', label: '摘要生成', message: '输出面向前端展示的摘要结果', cost: Math.max(12, Math.round(total * 0.22)) }
-  ]
+  if (!result.value?.toolCalls?.length) return []
+  return result.value.toolCalls.map(tool => ({
+    name: tool.toolName,
+    label: tool.displayName,
+    message: tool.message,
+    cost: tool.costMs,
+    status: tool.status
+  }))
 })
 
 function handleFileChange(file) {
@@ -876,6 +876,10 @@ onBeforeUnmount(() => stopPipelineTimer())
   border-radius: 16px;
   border: 1px solid rgba(22, 184, 166, 0.2);
   background: rgba(255, 255, 255, 0.84);
+
+  &.is-failure {
+    border-color: rgba(245, 108, 108, 0.3);
+  }
 
   span {
     display: block;
