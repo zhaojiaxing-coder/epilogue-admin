@@ -32,25 +32,25 @@ interface AppTab {
 // 主题色配置表
 const themeConfig: Record<ThemeKey, ThemeConfigItem> = {
   blue: {
-    primary: '#4F7EE8',
-    primaryLight: '#7EA6F7',
-    primaryDark: '#315EC7',
-    primaryBg: 'rgba(79, 126, 232, 0.09)',
-    name: '蓝图'
+    primary: '#4268F6',
+    primaryLight: '#7C9CFF',
+    primaryDark: '#243FC7',
+    primaryBg: 'rgba(66, 104, 246, 0.10)',
+    name: '极光蓝'
   },
   indigo: {
     primary: '#6366F1',
     primaryLight: '#818CF8',
     primaryDark: '#4F46E5',
-    primaryBg: 'rgba(99, 102, 241, 0.08)',
+    primaryBg: 'rgba(99, 102, 241, 0.10)',
     name: '靛蓝'
   },
   emerald: {
     primary: '#10B981',
     primaryLight: '#34D399',
     primaryDark: '#059669',
-    primaryBg: 'rgba(16, 185, 129, 0.08)',
-    name: '墨绿'
+    primaryBg: 'rgba(16, 185, 129, 0.10)',
+    name: '实验绿'
   }
 }
 

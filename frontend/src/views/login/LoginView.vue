@@ -26,16 +26,22 @@
             <text x="24" y="32" text-anchor="middle" fill="white" font-size="26" font-weight="bold">B</text>
           </svg>
         </div>
-        <h1 class="brand-title">毕业设计系统</h1>
+        <div class="brand-kicker">Epilogue Admin</div>
+        <h1 class="brand-title">AI 数据管理工作台</h1>
         <p class="brand-desc">
-          蓝图式后台模板<br />
-          先搭好通用能力，再承接任何主题
+          面向毕业设计展示的智能后台<br />
+          把查询、文件分析与系统管理收束在一个控制台
         </p>
+        <div class="brand-orbit">
+          <span>Query</span>
+          <span>File</span>
+          <span>Log</span>
+        </div>
         <!-- 特性列表 -->
         <div class="brand-features">
           <div class="feature-item">
             <span class="feature-dot"></span>
-            <span>Vue3 + Element Plus 前端基座</span>
+            <span>Vue3 + TypeScript 前端基座</span>
           </div>
           <div class="feature-item">
             <span class="feature-dot"></span>
@@ -53,8 +59,8 @@
     <div class="login-form">
       <div class="login-form__card">
         <p class="login-form__eyebrow">Admin workspace</p>
-        <h2 class="login-form__title">进入管理工作台</h2>
-        <p class="login-form__subtitle">使用演示账号体验系统能力</p>
+        <h2 class="login-form__title">欢迎回来</h2>
+        <p class="login-form__subtitle">登录后进入 AI 数据管理与系统运维中心</p>
 
         <el-form
           ref="formRef"
@@ -189,8 +195,9 @@ async function handleLogin() {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 18% 48%, rgba(126,166,247,0.24) 0%, transparent 44%),
-      radial-gradient(circle at 78% 20%, rgba(22,184,166,0.22) 0%, transparent 44%);
+      radial-gradient(circle at 18% 48%, rgba(124,156,255,0.28) 0%, transparent 44%),
+      radial-gradient(circle at 78% 20%, rgba(24,200,184,0.24) 0%, transparent 44%),
+      linear-gradient(120deg, transparent 0 42%, rgba(255,255,255,0.08) 42% 43%, transparent 43% 100%);
   }
 
   &__content {
@@ -242,12 +249,29 @@ async function handleLogin() {
   margin-bottom: 24px;
 }
 
+.brand-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .brand-title {
-  font-size: 32px;
+  font-family: var(--font-family-display);
+  font-size: 42px;
   font-weight: 700;
   color: #fff;
-  margin-bottom: 12px;
-  letter-spacing: 2px;
+  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
 }
 
 .brand-desc {
@@ -255,6 +279,47 @@ async function handleLogin() {
   color: rgba(255, 255, 255, 0.8);
   line-height: 1.8;
   margin-bottom: 40px;
+}
+
+.brand-orbit {
+  position: relative;
+  width: 250px;
+  height: 86px;
+  margin: 0 auto 34px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  transform: rotate(-8deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 18px 42px;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    border-radius: inherit;
+  }
+
+  span {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: #fff;
+    font-family: var(--font-family-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    background: rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    transform: rotate(8deg);
+  }
+
+  span:nth-child(1) { left: 8px; top: 28px; }
+  span:nth-child(2) { right: 0; top: 10px; }
+  span:nth-child(3) { right: 54px; bottom: -8px; }
 }
 
 .brand-features {
@@ -288,17 +353,21 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(circle at 68% 18%, rgba(66, 104, 246, 0.14), transparent 34%),
+    rgba(255, 255, 255, 0.72);
   padding: 40px;
 
   &__card {
     width: 100%;
     max-width: 380px;
-    padding: 34px;
-    border-radius: 24px;
-    background: rgba(255, 255, 255, 0.78);
-    box-shadow: 0 24px 60px rgba(23, 32, 51, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    padding: 38px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 32px 80px rgba(40, 62, 110, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   &__eyebrow {
@@ -311,7 +380,8 @@ async function handleLogin() {
   }
 
   &__title {
-    font-size: 26px;
+    font-family: var(--font-family-display);
+    font-size: 31px;
     font-weight: 700;
     color: var(--color-text);
     margin-bottom: 8px;
@@ -345,10 +415,10 @@ async function handleLogin() {
 /* 登录按钮 */
 .login-btn {
   width: 100%;
-  height: 44px;
+  height: 48px;
   font-size: 16px;
-  letter-spacing: 4px;
-  border-radius: var(--radius-md);
+  letter-spacing: 0.2em;
+  border-radius: 14px;
 }
 
 /* 提示信息 */

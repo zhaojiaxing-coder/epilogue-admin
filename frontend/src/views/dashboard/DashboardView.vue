@@ -29,10 +29,15 @@
         <div class="hero-content">
           <div class="hero-live-indicator">
             <span class="live-pulse"></span>
-            <span class="live-text">LIVE DATA</span>
+            <span class="live-text">EPILOGUE AI OPS</span>
           </div>
           <h1>AI 智能分析控制中心</h1>
           <p>实时追踪自然语言查询、意图识别、工具调用与缓存命中效果</p>
+          <div class="hero-chips">
+            <span>NL2SQL</span>
+            <span>Vision OCR</span>
+            <span>Semantic Cache</span>
+          </div>
         </div>
         <div class="hero-gauges">
           <div class="gauge-item">
@@ -432,7 +437,9 @@ onUnmounted(() => {
   padding: 24px 28px;
   border-radius: 20px;
   background:
-    linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(30, 41, 59, 0.92));
+    radial-gradient(circle at 74% 28%, rgba(24, 200, 184, 0.22), transparent 34%),
+    radial-gradient(circle at 12% 10%, rgba(124, 156, 255, 0.2), transparent 30%),
+    linear-gradient(135deg, rgba(13, 20, 38, 0.97), rgba(26, 38, 67, 0.94));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
     0 20px 40px rgba(17, 24, 39, 0.25),
@@ -447,8 +454,20 @@ onUnmounted(() => {
     right: -10%;
     width: 400px;
     height: 400px;
-    background: radial-gradient(circle, rgba(79, 126, 232, 0.15), transparent 70%);
+    background: radial-gradient(circle, rgba(66, 104, 246, 0.18), transparent 70%);
     pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(90deg, rgba(0,0,0,0.72), transparent 80%);
   }
 }
 
@@ -458,7 +477,8 @@ onUnmounted(() => {
 
   h1 {
     margin: 8px 0 6px;
-    font-size: 26px;
+    font-family: var(--font-family-display);
+    font-size: 34px;
     line-height: 1.25;
     letter-spacing: -0.02em;
     color: #fff;
@@ -468,6 +488,23 @@ onUnmounted(() => {
   p {
     color: rgba(255, 255, 255, 0.55);
     font-size: 14px;
+  }
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+
+  span {
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.74);
+    font-family: var(--font-family-mono);
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.06);
   }
 }
 
@@ -569,7 +606,9 @@ onUnmounted(() => {
 /* ========== 统计卡片：发光边框 + 实时跳动 ========== */
 .stat-card {
   background: var(--color-bg-card);
-  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px;
   padding: var(--spacing-lg);
   display: flex;
   align-items: center;
@@ -579,7 +618,7 @@ onUnmounted(() => {
   cursor: pointer;
   overflow: hidden;
   position: relative;
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.76);
   animation: cardSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes cardSlideUp {
@@ -751,7 +790,9 @@ onUnmounted(() => {
 /* ========== 图表卡片 ========== */
 .chart-card {
   background: var(--color-bg-card);
-  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px;
   box-shadow: var(--shadow-card);
   padding: var(--spacing-lg);
   transition: all 0.3s ease;

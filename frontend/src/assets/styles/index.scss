@@ -4,17 +4,20 @@
 
 /* ---------- CSS 变量（设计令牌） ---------- */
 :root {
-  /* 主色系：蓝图纸 + 冷静管理台 */
-  --color-primary: #4F7EE8;
-  --color-primary-light: #7EA6F7;
-  --color-primary-dark: #315EC7;
-  --color-primary-bg: rgba(79, 126, 232, 0.09);
-  --color-accent: #16B8A6;
-  --color-accent-bg: rgba(22, 184, 166, 0.1);
+  /* 主色系：AI 蓝图 + 极光青 */
+  --color-primary: #4268F6;
+  --color-primary-light: #7C9CFF;
+  --color-primary-dark: #243FC7;
+  --color-primary-bg: rgba(66, 104, 246, 0.1);
+  --color-accent: #18C8B8;
+  --color-accent-bg: rgba(24, 200, 184, 0.12);
+  --color-violet: #8B5CF6;
+  --color-amber: #F7B955;
 
   /* 背景与卡片 */
-  --color-bg: #EEF3FA;
-  --color-bg-card: #FFFFFF;
+  --color-bg: #EDF3FF;
+  --color-bg-card: rgba(255, 255, 255, 0.86);
+  --color-bg-card-solid: #FFFFFF;
 
   /* 侧边栏 */
   --color-sidebar: #111827;
@@ -22,8 +25,8 @@
   --color-sidebar-active: rgba(79, 126, 232, 0.16);
 
   /* 文字 */
-  --color-text: #172033;
-  --color-text-secondary: #718096;
+  --color-text: #111A2E;
+  --color-text-secondary: #65758F;
   --color-text-placeholder: #C9CDD4;
 
   /* 边框 */
@@ -39,13 +42,14 @@
   /* 圆角 */
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-lg: 14px;
+  --radius-xl: 22px;
 
   /* 阴影 */
-  --shadow-card: 0 10px 30px rgba(23, 32, 51, 0.06);
-  --shadow-card-hover: 0 16px 38px rgba(79, 126, 232, 0.14);
-  --shadow-popup: 0 6px 24px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 18px 44px rgba(40, 62, 110, 0.09);
+  --shadow-card-hover: 0 24px 54px rgba(66, 104, 246, 0.17);
+  --shadow-popup: 0 18px 44px rgba(17, 26, 46, 0.13);
+  --shadow-glow: 0 0 0 1px rgba(255,255,255,0.72), 0 22px 55px rgba(66,104,246,0.14);
 
   /* 间距 */
   --spacing-xs: 8px;
@@ -55,7 +59,8 @@
   --spacing-xl: 32px;
 
   /* 字体 */
-  --font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-family-display: "DIN Alternate", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-family-mono: "SF Mono", "Fira Code", "Consolas", monospace;
 
   /* 布局 */
@@ -81,9 +86,10 @@ html, body {
   font-size: 14px;
   color: var(--color-text);
   background:
-    radial-gradient(circle at 14% 12%, rgba(79, 126, 232, 0.14), transparent 28%),
-    radial-gradient(circle at 88% 8%, rgba(22, 184, 166, 0.12), transparent 26%),
-    linear-gradient(135deg, #F6F9FF 0%, var(--color-bg) 48%, #F7FAFC 100%);
+    radial-gradient(circle at 10% 10%, rgba(66, 104, 246, 0.18), transparent 30%),
+    radial-gradient(circle at 78% 4%, rgba(24, 200, 184, 0.16), transparent 28%),
+    radial-gradient(circle at 62% 94%, rgba(139, 92, 246, 0.11), transparent 30%),
+    linear-gradient(135deg, #F8FBFF 0%, var(--color-bg) 45%, #F7FAFF 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -137,9 +143,11 @@ a {
 
 /* ---------- 页面通用容器 ---------- */
 .page-container {
-  padding: var(--spacing-lg);
+  padding: 26px;
   height: 100%;
   overflow-y: auto;
+  position: relative;
+  isolation: isolate;
 }
 
 .page-container::before {
@@ -156,6 +164,20 @@ a {
   background-size: 28px 28px;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 70%);
   transition: left 0.3s ease;
+  z-index: -1;
+}
+
+.page-container::after {
+  content: '';
+  position: fixed;
+  width: 360px;
+  height: 360px;
+  right: 42px;
+  top: 96px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(24, 200, 184, 0.11), transparent 68%);
+  filter: blur(4px);
+  z-index: -1;
 }
 
 .sidebar-collapsed .page-container::before {
@@ -182,18 +204,23 @@ a {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--spacing-md);
-  padding: 22px 24px;
-  border-radius: 18px;
+  padding: 26px 28px;
+  border-radius: 24px;
   background:
-    linear-gradient(135deg, rgba(91, 141, 239, 0.12), rgba(123, 165, 245, 0.03)),
-    repeating-linear-gradient(90deg, rgba(91, 141, 239, 0.12) 0 1px, transparent 1px 18px),
-    #fff;
-  border: 1px solid rgba(91, 141, 239, 0.14);
+    radial-gradient(circle at 82% 18%, rgba(24, 200, 184, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(66, 104, 246, 0.13), rgba(139, 92, 246, 0.04)),
+    repeating-linear-gradient(90deg, rgba(66, 104, 246, 0.1) 0 1px, transparent 1px 18px),
+    rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow: var(--shadow-glow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 
   h1 {
     margin: 4px 0 6px;
-    font-size: 24px;
-    letter-spacing: 0.02em;
+    font-family: var(--font-family-display);
+    font-size: 27px;
+    letter-spacing: 0.01em;
   }
 
   p {

@@ -19,7 +19,7 @@
         </svg>
       </div>
       <transition name="fade">
-        <span v-show="!appStore.sidebarCollapsed" class="sidebar-logo__text">毕业设计系统</span>
+        <span v-show="!appStore.sidebarCollapsed" class="sidebar-logo__text">Epilogue AI</span>
       </transition>
     </div>
 
@@ -86,7 +86,8 @@ onMounted(() => {
   width: var(--sidebar-width);
   height: 100%;
   background:
-    linear-gradient(180deg, rgba(79, 126, 232, 0.12), transparent 220px),
+    radial-gradient(circle at 24px 18px, rgba(24, 200, 184, 0.22), transparent 90px),
+    linear-gradient(180deg, rgba(66, 104, 246, 0.18), transparent 260px),
     var(--color-sidebar);
   display: flex;
   flex-direction: column;
@@ -127,14 +128,16 @@ onMounted(() => {
     flex-shrink: 0;
     display: flex;
     align-items: center;
+    filter: drop-shadow(0 10px 18px rgba(66, 104, 246, 0.25));
   }
 
   &__text {
-    font-size: 16px;
+    font-family: var(--font-family-display);
+    font-size: 17px;
     font-weight: 700;
     color: #fff;
     white-space: nowrap;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
 }
 
@@ -159,15 +162,18 @@ onMounted(() => {
     position: relative;
 
     &:hover {
-      background-color: var(--color-sidebar-hover) !important;
+      background: rgba(255, 255, 255, 0.07) !important;
       color: #fff !important;
+      transform: translateX(2px);
     }
 
     &.is-active {
-      background: linear-gradient(135deg, rgba(79, 126, 232, 0.24), rgba(22, 184, 166, 0.1)) !important;
+      background: linear-gradient(135deg, rgba(66, 104, 246, 0.28), rgba(24, 200, 184, 0.13)) !important;
       color: var(--color-primary-light) !important;
       font-weight: 500;
-      box-shadow: inset 0 0 0 1px rgba(126, 166, 247, 0.12);
+      box-shadow:
+        inset 0 0 0 1px rgba(124, 156, 255, 0.18),
+        0 12px 28px rgba(0, 0, 0, 0.12);
 
       // 左侧高亮指示条
       &::before {

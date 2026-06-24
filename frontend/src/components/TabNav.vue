@@ -98,9 +98,9 @@ onUnmounted(() => document.removeEventListener('click', hideContextMenu))
 <style lang="scss" scoped>
 .tab-nav {
   height: var(--tab-height);
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   padding: 0 var(--spacing-sm);
@@ -124,9 +124,9 @@ onUnmounted(() => document.removeEventListener('click', hideContextMenu))
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 30px;
-    padding: 0 12px;
-    border-radius: var(--radius-sm);
+    height: 31px;
+    padding: 0 13px;
+    border-radius: 999px;
     font-size: 13px;
     color: var(--color-text-secondary);
     cursor: pointer;
@@ -135,15 +135,15 @@ onUnmounted(() => document.removeEventListener('click', hideContextMenu))
     user-select: none;
 
     &:hover {
-      background: var(--color-bg);
+      background: rgba(255, 255, 255, 0.76);
       color: var(--color-text);
     }
 
     &.active {
-      background: linear-gradient(135deg, var(--color-primary-bg), rgba(22, 184, 166, 0.08));
+      background: linear-gradient(135deg, var(--color-primary-bg), rgba(24, 200, 184, 0.1));
       color: var(--color-primary);
       font-weight: 500;
-      box-shadow: inset 0 0 0 1px rgba(79, 126, 232, 0.1);
+      box-shadow: inset 0 0 0 1px rgba(66, 104, 246, 0.12), 0 8px 18px rgba(66, 104, 246, 0.08);
     }
   }
 

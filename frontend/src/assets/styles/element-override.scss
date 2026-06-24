@@ -4,26 +4,27 @@
 
 /* ---------- CSS 变量覆盖 ---------- */
 :root {
-  --el-color-primary: #4F7EE8;
-  --el-color-primary-light-3: #7EA6F7;
-  --el-color-primary-light-5: #A8C3FA;
-  --el-color-primary-light-7: #CDDDFD;
-  --el-color-primary-light-8: #DFE9FE;
-  --el-color-primary-light-9: #EFF5FF;
-  --el-color-primary-dark-2: #315EC7;
+  --el-color-primary: #4268F6;
+  --el-color-primary-light-3: #7C9CFF;
+  --el-color-primary-light-5: #A9BCFF;
+  --el-color-primary-light-7: #D2DCFF;
+  --el-color-primary-light-8: #E1E8FF;
+  --el-color-primary-light-9: #F0F4FF;
+  --el-color-primary-dark-2: #243FC7;
   --el-border-radius-base: 8px;
   --el-border-radius-small: 6px;
   --el-border-radius-round: 20px;
-  --el-box-shadow-light: 0 2px 12px rgba(0, 0, 0, 0.04);
-  --el-box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  --el-font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --el-box-shadow-light: 0 8px 24px rgba(40, 62, 110, 0.08);
+  --el-box-shadow: 0 18px 44px rgba(17, 26, 46, 0.13);
+  --el-font-family: var(--font-family);
 }
 
 /* ---------- 按钮 ---------- */
 .el-button {
   font-weight: 500;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.02em;
   transition: all 0.25s ease;
+  border-radius: 10px;
 }
 
 .el-button:hover {
@@ -36,9 +37,11 @@
 }
 
 .el-button--primary {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.22), transparent),
+    linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
   border: none;
-  box-shadow: 0 8px 18px rgba(79, 126, 232, 0.22);
+  box-shadow: 0 10px 22px rgba(66, 104, 246, 0.25);
 }
 
 .el-button--primary:hover {
@@ -47,8 +50,9 @@
 
 /* ---------- 输入框 ---------- */
 .el-input__wrapper {
-  border-radius: var(--radius-md);
-  box-shadow: 0 0 0 1px var(--color-border) inset;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 0 1px rgba(213, 222, 239, 0.9) inset;
   transition: all 0.25s ease;
 }
 
@@ -57,15 +61,23 @@
 }
 
 .el-input__wrapper.is-focus {
-  box-shadow: 0 0 0 1px var(--color-primary) inset, 0 0 0 3px var(--color-primary-bg);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-primary) inset, 0 0 0 4px var(--color-primary-bg);
+}
+
+.el-select__wrapper,
+.el-textarea__inner,
+.el-input-number .el-input__wrapper {
+  border-radius: 12px;
 }
 
 /* ---------- 表格 ---------- */
 .el-table {
   --el-table-border-color: var(--color-border-light);
-  --el-table-header-bg-color: #F6F8FC;
-  border-radius: var(--radius-lg);
+  --el-table-header-bg-color: rgba(244, 247, 253, 0.92);
+  border-radius: 16px;
   overflow: hidden;
+  background: transparent;
 }
 
 .el-table th.el-table__cell {
@@ -77,7 +89,7 @@
 }
 
 .el-table .el-table__row:hover > td.el-table__cell {
-  background-color: rgba(91, 141, 239, 0.03);
+  background-color: rgba(66, 104, 246, 0.045);
 }
 
 .el-table__body tr.el-table__row--striped td.el-table__cell {
@@ -97,8 +109,9 @@
 
 /* ---------- 弹窗 ---------- */
 .el-dialog {
-  border-radius: var(--radius-xl);
+  border-radius: 24px;
   box-shadow: var(--shadow-popup);
+  overflow: hidden;
 }
 
 .el-dialog__header {
@@ -123,14 +136,18 @@
 
 /* ---------- 卡片 ---------- */
 .el-card {
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   box-shadow: var(--shadow-card);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   transition: all 0.3s ease;
+  background: var(--color-bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .el-card:hover {
   box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
 }
 
 .el-card__header {
@@ -156,9 +173,15 @@
 
 /* ---------- 下拉菜单 ---------- */
 .el-dropdown-menu {
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   box-shadow: var(--shadow-popup);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  padding: 8px;
+}
+
+.el-dropdown-menu__item {
+  border-radius: 10px;
+  margin: 2px 0;
 }
 
 /* ---------- 消息提示 ---------- */
@@ -212,8 +235,9 @@
 
 /* ---------- 标签 ---------- */
 .el-tag {
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-weight: 500;
+  padding: 0 10px;
 }
 
 /* ---------- 头像 ---------- */

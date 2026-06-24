@@ -18,7 +18,7 @@
     </div>
 
     <div class="top-navbar__center">
-      <span class="status-pill"><span></span> 系统运行中</span>
+      <span class="status-pill"><span></span> AI 工作台在线</span>
     </div>
 
     <div class="top-navbar__right">
@@ -176,12 +176,14 @@ onMounted(() => {
 <style lang="scss" scoped>
 .top-navbar {
   height: var(--header-height);
-  background: var(--color-bg-card);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--spacing-lg);
-  box-shadow: 0 1px 0 rgba(23, 32, 51, 0.06);
+  box-shadow: 0 1px 0 rgba(23, 32, 51, 0.06), 0 10px 30px rgba(40, 62, 110, 0.04);
   z-index: 100;
   position: relative;
 
@@ -211,7 +213,8 @@ onMounted(() => {
   padding: 6px 12px;
   border-radius: 999px;
   color: var(--color-text-secondary);
-  background: rgba(79, 126, 232, 0.08);
+  background: linear-gradient(135deg, rgba(66, 104, 246, 0.09), rgba(24, 200, 184, 0.08));
+  border: 1px solid rgba(66, 104, 246, 0.1);
   font-family: var(--font-family-mono);
   font-size: 12px;
 
