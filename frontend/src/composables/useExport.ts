@@ -5,13 +5,22 @@ import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 
+interface ExportColumn<T extends Record<string, unknown> = Record<string, unknown>> {
+  prop: keyof T & string
+  label: string
+}
+
+type AutoTableDoc = jsPDF & {
+  autoTable: (options: Record<string, unknown>) => void
+}
+
 /**
  * 导出 Excel
  * @param {Array} rows - 数据行数组
  * @param {Array} columns - 列定义 [{ prop, label }]
  * @param {string} filename - 文件名（不含扩展名）
  */
-export function exportExcel(rows, columns, filename = 'export') {
+export function exportExcel<T extends Record<string, unknown>>(rows: T[], columns: ExportColumn<T>[], filename = 'export') {
   const data = rows.map(row => {
     const obj = {}
     columns.forEach(col => {
@@ -33,8 +42,8 @@ export function exportExcel(rows, columns, filename = 'export') {
  * @param {string} filename - 文件名（不含扩展名）
  * @param {string} title - PDF 标题
  */
-export function exportPDF(rows, columns, filename = 'export', title = '数据报表') {
-  const doc = new jsPDF()
+export function exportPDF<T extends Record<string, unknown>>(rows: T[], columns: ExportColumn<T>[], filename = 'export', title = '数据报表') {
+  const doc = new jsPDF() as AutoTableDoc
 
   // 标题
   doc.setFontSize(16)

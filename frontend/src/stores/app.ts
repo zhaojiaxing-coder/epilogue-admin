@@ -1,10 +1,36 @@
 // 应用全局状态 — 侧边栏折叠、标签页管理、主题切换
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import request from '@/api'
 
+type ThemeKey = 'blue' | 'indigo' | 'emerald'
+
+interface ThemeConfigItem {
+  primary: string
+  primaryLight: string
+  primaryDark: string
+  primaryBg: string
+  name: string
+}
+
+interface AppMenu {
+  path: string
+  name?: string
+  title?: string
+  icon?: string
+  children?: AppMenu[]
+  [key: string]: unknown
+}
+
+interface AppTab {
+  path: string
+  title: string
+  closable: boolean
+}
+
 // 主题色配置表
-const themeConfig = {
+const themeConfig: Record<ThemeKey, ThemeConfigItem> = {
   blue: {
     primary: '#4F7EE8',
     primaryLight: '#7EA6F7',
@@ -37,20 +63,20 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // ---------- 动态菜单 ----------
-  const menus = ref([])
+  const menus = ref<AppMenu[]>([])
 
   async function fetchMenus() {
     const res = await request.get('/system/menu/routes')
-    menus.value = res.data || []
+    menus.value = (res.data || []) as AppMenu[]
     return menus.value
   }
 
   // ---------- 标签页管理 ----------
-  const tabs = ref([])          // 已打开的标签页列表
+  const tabs = ref<AppTab[]>([])          // 已打开的标签页列表
   const activeTab = ref('')     // 当前激活的标签页路径
 
   // 添加或激活标签页
-  function addTab(route) {
+  function addTab(route: RouteLocationNormalizedLoaded) {
     const { path, meta } = route
     // 隐藏页面不加入标签页
     if (meta.hidden) return
@@ -59,7 +85,7 @@ export const useAppStore = defineStore('app', () => {
     if (!exist) {
       tabs.value.push({
         path,
-        title: meta.title || path,
+        title: String(meta.title || path),
         closable: path !== '/dashboard' // 首页不可关闭
       })
     }
@@ -67,7 +93,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // 关闭标签页
-  function removeTab(path) {
+  function removeTab(path: string) {
     const idx = tabs.value.findIndex(t => t.path === path)
     if (idx === -1) return
 
@@ -81,7 +107,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // 关闭其他标签页
-  function closeOtherTabs(path) {
+  function closeOtherTabs(path: string) {
     tabs.value = tabs.value.filter(t => t.path === path || t.path === '/dashboard')
     activeTab.value = path
   }
@@ -93,10 +119,11 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // ---------- 主题切换 ----------
-  const currentTheme = ref(localStorage.getItem('theme') || 'blue')
+  const storedTheme = localStorage.getItem('theme') as ThemeKey | null
+  const currentTheme = ref<ThemeKey>(storedTheme && storedTheme in themeConfig ? storedTheme : 'blue')
 
   // 应用主题色到 CSS 变量
-  function applyTheme(themeKey) {
+  function applyTheme(themeKey: ThemeKey) {
     const theme = themeConfig[themeKey] || themeConfig.blue
     const root = document.documentElement
     root.style.setProperty('--color-primary', theme.primary)
@@ -113,8 +140,8 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // 颜色混合辅助函数
-  function mixColor(c1, c2, weight) {
-    const hex = (x) => {
+  function mixColor(c1: string, c2: string, weight: number) {
+    const hex = (x: string) => {
       const n = parseInt(x, 16)
       return isNaN(n) ? 0 : n
     }
@@ -127,7 +154,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // 切换主题
-  function setTheme(themeKey) {
+  function setTheme(themeKey: ThemeKey) {
     currentTheme.value = themeKey
     localStorage.setItem('theme', themeKey)
     applyTheme(themeKey)

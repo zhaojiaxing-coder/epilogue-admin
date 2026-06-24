@@ -32,6 +32,7 @@ public enum ErrorCode {
     AI_RATE_LIMITED(500103, "AI 请求过于频繁，请稍后重试"),
     AI_UNSUPPORTED_FILE(500104, "不支持的文件类型");
 
+    // Explicit getters
     private final int code;
     private final String message;
 
@@ -40,7 +41,4 @@ public enum ErrorCode {
         this.message = message;
     }
 
-    // Explicit getters
-    public int getCode() { return code; }
-    public String getMessage() { return message; }
 }

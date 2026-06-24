@@ -1,9 +1,24 @@
 // API 封装 — Axios 实例 + 请求/响应拦截器 + 重试
-import axios from 'axios'
+import axios, { type AxiosResponse } from 'axios'
 import { ElMessage } from 'element-plus'
 
 const SUCCESS_CODE = 200
 const HTTP_STATUS = { UNAUTHORIZED: 401, FORBIDDEN: 403, NOT_FOUND: 404, SERVER_ERROR: 500 }
+
+export interface ApiResponse<T = unknown> {
+  code?: number
+  message?: string
+  msg?: string
+  data: T
+  traceId?: string
+  details?: unknown
+}
+
+interface ApiError extends Error {
+  response?: AxiosResponse<ApiResponse>
+  traceId?: string
+  details?: unknown
+}
 
 // 创建 Axios 实例
 const request = axios.create({
@@ -25,12 +40,12 @@ request.interceptors.request.use(
 
 // 响应拦截器 — 统一错误处理
 request.interceptors.response.use(
-  response => {
-    const { data } = response
+  (response): any => {
+    const { data } = response as AxiosResponse<ApiResponse>
     // 根据后端约定的数据结构判断
     if (data.code && data.code !== SUCCESS_CODE) {
-      const message = data.message || '请求失败'
-      const error = new Error(message)
+      const message = data.message || data.msg || '请求失败'
+      const error = new Error(message) as ApiError
       error.response = response
       error.traceId = data.traceId
       error.details = data.details
@@ -60,7 +75,7 @@ request.interceptors.response.use(
           ElMessage.error('服务器内部错误')
           break
         default:
-          ElMessage.error(formatErrorMessage(response.data?.message || '网络错误', response.data?.traceId))
+          ElMessage.error(formatErrorMessage(response.data?.message || response.data?.msg || '网络错误', response.data?.traceId))
       }
     } else if (error.code === 'ECONNABORTED') {
       ElMessage.error('请求超时，请重试')
@@ -72,7 +87,7 @@ request.interceptors.response.use(
   }
 )
 
-function formatErrorMessage(message, traceId) {
+function formatErrorMessage(message: string, traceId?: string) {
   return traceId ? `${message}（追踪ID：${traceId}）` : message
 }
 

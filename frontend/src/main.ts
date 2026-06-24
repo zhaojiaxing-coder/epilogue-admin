@@ -17,7 +17,7 @@ const app = createApp(App)
 
 // 全局错误处理 — 防止未捕获异常导致白屏
 app.config.errorHandler = (err, instance, info) => {
-  console.error('[全局错误]', err, info)
+  console.error('[全局错误]', err, instance, info)
   // 生产环境可接入错误上报服务（如 Sentry）
 }
 

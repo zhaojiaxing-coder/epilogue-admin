@@ -1,19 +1,19 @@
 // 防抖 composable — 延迟执行回调，适用于搜索输入
-import { ref, watch, onUnmounted } from 'vue'
+import { ref, watch, onUnmounted, type Ref } from 'vue'
 
-export function useDebounce(valueRef, delay = 300) {
+export function useDebounce<T>(valueRef: Ref<T>, delay = 300) {
   const debouncedValue = ref(valueRef.value)
-  let timer = null
+  let timer: ReturnType<typeof setTimeout> | null = null
 
   watch(valueRef, (val) => {
-    clearTimeout(timer)
+    if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
       debouncedValue.value = val
     }, delay)
   })
 
   onUnmounted(() => {
-    clearTimeout(timer)
+    if (timer) clearTimeout(timer)
   })
 
   return debouncedValue

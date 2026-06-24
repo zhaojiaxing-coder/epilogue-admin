@@ -4,10 +4,19 @@
 import { ref, onUnmounted } from 'vue'
 import request from '@/api'
 
+export interface NotificationItem {
+  id: number | string
+  isRead: boolean
+  title?: string
+  content?: string
+  createTime?: string
+  [key: string]: unknown
+}
+
 export function useSSE() {
-  const notifications = ref([])
+  const notifications = ref<NotificationItem[]>([])
   const unreadCount = ref(0)
-  let eventSource = null
+  let eventSource: EventSource | null = null
 
   function connect() {
     const token = sessionStorage.getItem('token')
@@ -24,7 +33,7 @@ export function useSSE() {
 
     eventSource.addEventListener('notification', (event) => {
       try {
-        const data = JSON.parse(event.data)
+        const data = JSON.parse(event.data) as NotificationItem
         notifications.value.unshift(data)
         if (!data.isRead) {
           unreadCount.value++
@@ -49,7 +58,7 @@ export function useSSE() {
   async function fetchList() {
     try {
       const res = await request.get('/notification/list')
-      notifications.value = res.data || []
+      notifications.value = (res.data || []) as NotificationItem[]
     } catch {
       // ignore
     }
@@ -64,7 +73,7 @@ export function useSSE() {
     }
   }
 
-  async function markAsRead(id) {
+  async function markAsRead(id: number | string) {
     try {
       await request.put(`/notification/read/${id}`)
       const item = notifications.value.find(n => n.id === id)

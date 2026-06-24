@@ -3,6 +3,7 @@
  * 包含路由守卫：未登录跳转登录页，已登录访问登录页跳转首页
  */
 import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
@@ -11,7 +12,7 @@ NProgress.configure({ showSpinner: false })
 
 const appTitle = import.meta.env.VITE_APP_TITLE || '毕业设计系统'
 
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: 'Login',

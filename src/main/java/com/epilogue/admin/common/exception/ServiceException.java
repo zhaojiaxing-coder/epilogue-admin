@@ -15,6 +15,7 @@ public class ServiceException extends RuntimeException {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    // Explicit getters
     // 错误码
     private int code;
 
@@ -62,8 +63,4 @@ public class ServiceException extends RuntimeException {
         this.details = details;
     }
 
-    // Explicit getters
-    public int getCode() { return code; }
-    public String getMessage() { return message; }
-    public Object getDetails() { return details; }
 }
