@@ -124,6 +124,17 @@ ai:
       max-results: 500
       semantic-threshold: 0.85
       semantic-topk: 3
+      # 双判据语义缓存匹配算法配置
+      dual:
+        enabled: true            # 是否启用判据二（结构一致性校验）；false 则退化为纯向量基线
+        theta1: 0.80             # 判据一宽松召回阈值（低于 semantic-threshold，多召回交判据二过滤）
+        theta2: 0.60             # 判据二结构一致性阈值
+        topk: 5                  # 向量召回候选数
+        alpha: 0.35              # J_ent 权重（实体一致性）
+        beta: 0.45               # J_pred 权重（过滤谓词一致性）
+        gamma: 0.20              # J_ast 权重（结构相似度）
+        min-extract-confidence: 0.5  # q 侧结构抽取置信度下限，低于此降级为仅判据一
+        fallback-theta1: 0.90    # 降级时采用的保守向量阈值
   ratelimit:
     file-analysis:
       max-requests: 5

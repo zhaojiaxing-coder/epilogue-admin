@@ -78,21 +78,72 @@ public class AiQueryVectorRepository {
     }
 
     /**
+     * 双判据算法候选：向量相似度 + 结果 + 候选侧结构指纹 JSON。
+     */
+    public record Candidate(double similarity, AiQueryResult result, String skeletonJson) {
+    }
+
+    /**
+     * 判据一：以给定阈值召回 Top-K 候选（含结构指纹），供双判据算法的判据二精确校验。
+     *
+     * @param queryEmbedding 查询向量
+     * @param theta1 宽松召回阈值
+     * @param k 候选数
+     * @return 候选列表（按相似度降序）
+     */
+    public List<Candidate> findTopKCandidates(List<Double> queryEmbedding, double theta1, int k) {
+        PGvector vector = new PGvector(queryEmbedding);
+        try {
+            return pgJdbcTemplate.query(
+                    "SELECT question_text, sql_text, result_json, chart_type, skeleton_json, " +
+                    "1 - (embedding <=> ?) AS similarity " +
+                    "FROM ai_query_embedding " +
+                    "WHERE 1 - (embedding <=> ?) > ? " +
+                    "ORDER BY embedding <=> ? " +
+                    "LIMIT ?",
+                    ps -> {
+                        ps.setObject(1, vector);
+                        ps.setObject(2, vector);
+                        ps.setDouble(3, theta1);
+                        ps.setObject(4, vector);
+                        ps.setInt(5, k);
+                    },
+                    (rs, rowNum) -> new Candidate(
+                            rs.getDouble("similarity"),
+                            mapToResult(rs),
+                            rs.getString("skeleton_json"))
+            );
+        } catch (Exception e) {
+            log.warn("pgvector TopK 候选检索失败，降级跳过: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
      * 保存向量和查询结果
      */
     public void save(String questionHash, String questionText, List<Double> embedding, AiQueryResult result) {
+        save(questionHash, questionText, embedding, result, null);
+    }
+
+    /**
+     * 保存向量、查询结果与候选侧结构指纹（双判据算法用）。
+     */
+    public void save(String questionHash, String questionText, List<Double> embedding,
+                     AiQueryResult result, String skeletonJson) {
         PGvector vector = new PGvector(embedding);
 
         try {
             String resultJson = objectMapper.writeValueAsString(result);
             pgJdbcTemplate.update(
-                    "INSERT INTO ai_query_embedding (question_hash, question_text, embedding, sql_text, result_json, chart_type, cache_level) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+                    "INSERT INTO ai_query_embedding (question_hash, question_text, embedding, sql_text, result_json, chart_type, skeleton_json, cache_level) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
                     "ON CONFLICT (question_hash) DO UPDATE SET " +
-                    "embedding = EXCLUDED.embedding, result_json = EXCLUDED.result_json, created_at = CURRENT_TIMESTAMP",
+                    "embedding = EXCLUDED.embedding, result_json = EXCLUDED.result_json, " +
+                    "skeleton_json = EXCLUDED.skeleton_json, created_at = CURRENT_TIMESTAMP",
                     questionHash, questionText, vector,
                     result.getGeneratedSql(), resultJson,
-                    result.getChartType(), AiCacheLevel.SEMANTIC.code()
+                    result.getChartType(), skeletonJson, AiCacheLevel.SEMANTIC.code()
             );
             log.debug("向量缓存已保存: hash={}", questionHash);
         } catch (Exception e) {
