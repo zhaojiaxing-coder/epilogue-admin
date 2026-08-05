@@ -49,6 +49,16 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # 开启发布确认与返回，broker 不可达或路由失败时 producer 端可感知（配合 RabbitTemplate 回调）
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
 
 mybatis-plus:
   configuration:
@@ -97,9 +107,11 @@ ai:
     model: deepseek-chat
     timeout: 60s
     embedding:
-      base-url: https://api.deepseek.com
-      api-key: ${DEEPSEEK_API_KEY:sk-your-api-key}
-      model: deepseek-chat
+      # DeepSeek 不提供 embedding 模型；复用阿里 DashScope 兼容端点的 text-embedding-v3。
+      # 端点拼接：base-url + provider 的 /v1/embeddings = .../compatible-mode/v1/embeddings
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: ${AI_EMBEDDING_API_KEY:${QWEN_VL_API_KEY:sk-your-api-key}}
+      model: text-embedding-v3
   qwen-vl:
     api-key: ${QWEN_VL_API_KEY:sk-your-api-key}
     base-url: https://dashscope.aliyuncs.com/compatible-mode/v1

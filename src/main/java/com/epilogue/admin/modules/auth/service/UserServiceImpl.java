@@ -150,6 +150,9 @@ public class UserServiceImpl implements UserService {
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
             throw new ServiceException(Messages.WRONG_OLD_PASSWORD);
         }
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new ServiceException("新密码不能与当前密码相同");
+        }
         user.changePassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(user);
     }

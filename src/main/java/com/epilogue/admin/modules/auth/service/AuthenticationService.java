@@ -19,9 +19,16 @@ public class AuthenticationService {
     private final UserMapper userMapper;
     private final BCryptPasswordEncoder passwordEncoder;
 
+    /**
+     * 构造时用注入的 encoder 真实生成一个哑 BCrypt 哈希。用户不存在时对其执行一次比对，
+     * 抹平「用户存在 vs 不存在」的响应时间差，防止基于时序的用户名枚举。
+     */
+    private final String dummyHash;
+
     public AuthenticationService(UserMapper userMapper, BCryptPasswordEncoder passwordEncoder) {
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.dummyHash = passwordEncoder.encode("__timing_safe_dummy__");
     }
 
     /**
@@ -36,6 +43,8 @@ public class AuthenticationService {
         wrapper.eq(User::getUsername, username);
         User user = userMapper.selectOne(wrapper);
         if (user == null) {
+            // 执行一次哑校验以消除时序侧信道，避免用户名枚举
+            passwordEncoder.matches(rawPassword, dummyHash);
             return Optional.empty();
         }
         if (!user.isActive()) {

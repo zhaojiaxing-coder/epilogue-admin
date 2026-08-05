@@ -61,4 +61,14 @@ public class TableDataServiceImpl implements TableDataService {
     public void delete(Long id) {
         tableDataMapper.deleteById(id);
     }
+
+    @Override
+    @Transactional
+    public void deleteBatch(java.util.List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        // 单条 SQL 批量逻辑删除 + 单一事务，整体成功或整体回滚
+        tableDataMapper.deleteByIds(ids);
+    }
 }

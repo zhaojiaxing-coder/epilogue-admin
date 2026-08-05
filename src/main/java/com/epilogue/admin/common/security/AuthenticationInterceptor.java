@@ -22,6 +22,9 @@ import java.util.Optional;
  * Token 刷新仅在请求成功时执行，避免无效刷新。
  * 使用 TransmittableThreadLocal 支持跨线程池传递 token。
  *
+ * <p>SSE 端点（原生 EventSource 无法携带 Authorization 头）不走本拦截器，
+ * 改由各自的短期一次性票据/任务在 Controller 层校验，避免登录 token 暴露到 URL。</p>
+ *
  * @author epilogue
  */
 @Component
@@ -43,11 +46,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             throws Exception {
         String authHeader = request.getHeader(Constants.HEADER_AUTHORIZATION);
         String token = tokenService.extractToken(authHeader);
-
-        // SSE 不支持自定义 header，fallback 到 query param
-        if (token == null) {
-            token = request.getParameter("token");
-        }
 
         if (token == null) {
             writeJsonResponse(response, 401, ApiResponse.error(ErrorCode.UNAUTHORIZED, Messages.UNAUTHORIZED));

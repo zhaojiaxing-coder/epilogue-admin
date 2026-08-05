@@ -77,29 +77,44 @@ public class AuthServiceImpl implements AuthService {
         UserLoggedInEvent event = new UserLoggedInEvent(
                 user.getId(), user.getUsername(), clientIp);
 
-        // 事务提交后发送 RabbitMQ 消息和通知，保证一致性
+        // 注册事务同步：在事务提交后再发送 MQ 事件和站内通知。
+        // 说明：login 内的 token/限流均为 Redis 操作，不参与 DB 事务回滚；
+        // 此处 @Transactional 的作用仅是提供 afterCommit 挂载点，确保副作用在主流程成功后触发。
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                try {
-                    rabbitTemplate.convertAndSend(Constants.LOGIN_EVENT_EXCHANGE, "", event);
-                    log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
-
-                    Notification notification = Notification.create(
-                            Messages.LOGIN_SUCCESS,
-                            "欢迎回来，" + user.getNickname() + "！",
-                            "INFO",
-                            null,
-                            user.getId()
-                    );
-                    notificationService.createAndPush(notification);
-                } catch (Exception e) {
-                    log.warn("发送登录事件/通知失败: userId={}", event.getUserId(), e);
-                }
+                publishLoginEvent(event);
+                pushLoginNotification(user);
             }
         });
 
         return new LoginResult(tokenValue, new UserProfileResponse(user));
+    }
+
+    /** 发送登录事件（失败不影响登录主流程，独立捕获）。 */
+    private void publishLoginEvent(UserLoggedInEvent event) {
+        try {
+            rabbitTemplate.convertAndSend(Constants.LOGIN_EVENT_EXCHANGE, "", event);
+            log.info("登录事件已发送: userId={}, username={}", event.getUserId(), event.getUsername());
+        } catch (Exception e) {
+            log.warn("发送登录事件失败: userId={}", event.getUserId(), e);
+        }
+    }
+
+    /** 推送登录站内通知（失败不影响登录主流程，独立捕获，避免与 MQ 发送互相连累）。 */
+    private void pushLoginNotification(User user) {
+        try {
+            Notification notification = Notification.create(
+                    Messages.LOGIN_SUCCESS,
+                    "欢迎回来，" + user.getNickname() + "！",
+                    "INFO",
+                    null,
+                    user.getId()
+            );
+            notificationService.createAndPush(notification);
+        } catch (Exception e) {
+            log.warn("推送登录通知失败: userId={}", user.getId(), e);
+        }
     }
 
     @Override

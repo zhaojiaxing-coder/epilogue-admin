@@ -1,6 +1,5 @@
 package com.epilogue.admin.common.security;
 
-import cn.hutool.core.util.IdUtil;
 import com.epilogue.admin.common.foundation.Constants;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
@@ -9,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -42,14 +42,20 @@ public class TokenService {
         if (user.getId() == null) {
             throw new IllegalArgumentException("User id cannot be null");
         }
-        String token = IdUtil.fastSimpleUUID();
+        // 使用 UUID.randomUUID()（底层 SecureRandom，密码学安全），避免会话令牌被预测
+        String token = UUID.randomUUID().toString().replace("-", "");
         String key = Constants.LOGIN_TOKEN_KEY + token;
         redisTemplate.opsForValue().set(key, user, Constants.TOKEN_EXPIRE_MINUTES, TimeUnit.MINUTES);
         return token;
     }
 
     /**
-     * 根据 Token 从 Redis 获取用户
+     * 根据 Token 从 Redis 获取用户。
+     *
+     * <p>以数据库中的当前用户为准（Redis 仅作会话存在性凭证）：校验用户仍存在且处于启用状态。
+     * 注意：不比对密码——因为 {@link User#getPassword()} 标注了 {@code @JsonIgnore}，
+     * 存入 Redis 时会被剔除，取回恒为 null，比对必然失败。改密后使旧会话失效应由
+     * 改密时主动 {@link #removeToken(String)} 或清理该用户的会话来实现。</p>
      */
     public Optional<User> validateToken(String token) {
         if (token == null || token.isBlank()) {
@@ -61,8 +67,7 @@ public class TokenService {
             return Optional.empty();
         }
         User currentUser = userMapper.selectById(cachedUser.getId());
-        if (currentUser == null || !currentUser.isActive()
-                || !Objects.equals(currentUser.getPassword(), cachedUser.getPassword())) {
+        if (currentUser == null || !currentUser.isActive()) {
             redisTemplate.delete(key);
             return Optional.empty();
         }

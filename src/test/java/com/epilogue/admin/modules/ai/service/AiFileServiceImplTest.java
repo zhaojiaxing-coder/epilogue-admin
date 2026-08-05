@@ -91,9 +91,9 @@ class AiFileServiceImplTest {
         assertEquals("hello", result.getOcrText());
         assertEquals("desc", result.getDescription());
         assertEquals("sum", result.getSummary());
-        assertEquals(4, result.getToolCalls().size());
+        assertEquals(5, result.getToolCalls().size());
         assertEquals("validate_file_metadata", result.getToolCalls().get(0).getToolName());
-        assertEquals("parse_file_insight", result.getToolCalls().get(3).getToolName());
+        assertEquals("parse_file_insight", result.getToolCalls().get(4).getToolName());
         ArgumentCaptor<AiFileAnalysisHistory> captor = ArgumentCaptor.forClass(AiFileAnalysisHistory.class);
         verify(historyMapper).insert(captor.capture());
         AiFileAnalysisHistory history = captor.getValue();

@@ -81,10 +81,10 @@ public class FileUploadUtils {
         String relativePath = datePath + "/" + newFileName;
         String fullPath = getDefaultBaseDir() + File.separator + relativePath;
 
-        // 规范化路径，防止路径遍历
+        // 规范化路径，防止路径遍历（比较时带上分隔符，避免 /app/upload 与 /app/upload_evil 前缀误判）
         File dest = new File(fullPath).getCanonicalFile();
         File baseDir = new File(getDefaultBaseDir()).getCanonicalFile();
-        if (!dest.getPath().startsWith(baseDir.getPath())) {
+        if (!dest.toPath().startsWith(baseDir.toPath())) {
             throw new SecurityException(Messages.ILLEGAL_PATH);
         }
 

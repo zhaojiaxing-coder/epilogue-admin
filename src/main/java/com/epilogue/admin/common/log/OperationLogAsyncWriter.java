@@ -65,7 +65,7 @@ public class OperationLogAsyncWriter {
         logEntity.setOperatorIp(ServletUtils.getClientIp(request));
         logEntity.setOperatorName(getOperatorName());
         logEntity.setParams(serializeArgs(args));
-        logEntity.setResult(truncate(JsonUtils.toJson(result), Constants.LOG_TRUNCATE_LENGTH));
+        logEntity.setResult(truncate(maskSensitive(JsonUtils.toJson(result)), Constants.LOG_TRUNCATE_LENGTH));
         logEntity.setStatus(success ? OperationStatus.SUCCESS : OperationStatus.FAILURE);
         logEntity.setErrorMsg(success ? null : buildErrorMsg(traceId, errorCode, errorMessage));
         logEntity.setCostTime(costTime);

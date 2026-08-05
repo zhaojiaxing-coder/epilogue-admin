@@ -92,14 +92,13 @@ public class TableDataController {
     @OperationLog(title = "数据管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/batch")
     public ApiResponse batchDelete(@RequestBody @NotEmpty(message = "删除 ID 列表不能为空") List<Long> ids) {
-        for (Long id : ids) {
-            tableDataService.delete(id);
-        }
+        tableDataService.deleteBatch(ids);
         return ApiResponse.success();
     }
 
     private TableDataResponse toResponse(TableData entity) {
-        String statusType = switch (entity.getStatus()) {
+        String status = entity.getStatus() == null ? "" : entity.getStatus();
+        String statusType = switch (status) {
             case "已完成" -> "success";
             case "待审核" -> "warning";
             default -> "";
