@@ -126,12 +126,13 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const userStore = useUserStore()
 
-const formRef = ref(null)
+const formRef = ref<FormInstance>()
 const loading = ref(false)
 
 // 表单数据
@@ -155,7 +156,7 @@ const rules = {
 
 // 登录
 async function handleLogin() {
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
 
   loading.value = true

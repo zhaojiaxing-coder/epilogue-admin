@@ -40,7 +40,7 @@ request.interceptors.request.use(
 
 // 响应拦截器 — 统一错误处理
 request.interceptors.response.use(
-  (response): any => {
+  (response) => {
     const { data } = response as AxiosResponse<ApiResponse>
     // 根据后端约定的数据结构判断
     if (data.code && data.code !== SUCCESS_CODE) {
@@ -52,7 +52,8 @@ request.interceptors.response.use(
       ElMessage.error(formatErrorMessage(message, data.traceId))
       return Promise.reject(error)
     }
-    return data
+    // 拦截器解包为业务 data 返回（非标准 AxiosResponse），调用方通过泛型断言消费
+    return data as unknown as AxiosResponse
   },
   async error => {
     const { response, config } = error

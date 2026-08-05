@@ -140,6 +140,15 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
+import type { FormInstance } from 'element-plus'
+
+interface ProfileLogItem {
+  id: number | string
+  content: string
+  time?: string
+  type: string
+  ip: string
+}
 import { Camera } from '@element-plus/icons-vue'
 import request from '@/api'
 
@@ -179,7 +188,7 @@ async function handleFileChange(e: Event) {
 const activeTab = ref('info')
 
 // ---------- 基本信息 ----------
-const infoFormRef = ref(null)
+const infoFormRef = ref<FormInstance>()
 const infoLoading = ref(false)
 const infoForm = reactive({
   nickname: '',
@@ -224,11 +233,11 @@ async function handleUpdateProfile(silent = false) {
 }
 
 // ---------- 修改密码 ----------
-const pwdFormRef = ref(null)
+const pwdFormRef = ref<FormInstance>()
 const pwdLoading = ref(false)
 const pwdForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
 
-const validateConfirmPwd = (rule, value, callback) => {
+const validateConfirmPwd = (_rule: unknown, value: string, callback: (error?: Error) => void) => {
   if (value !== pwdForm.newPassword) {
     callback(new Error('两次输入的密码不一致'))
   } else {
@@ -249,7 +258,7 @@ const pwdRules = {
 }
 
 async function handleChangePwd() {
-  const valid = await pwdFormRef.value.validate().catch(() => false)
+  const valid = await pwdFormRef.value?.validate().catch(() => false)
   if (!valid) return
   pwdLoading.value = true
   try {
@@ -275,18 +284,18 @@ function resetPwdForm() {
 }
 
 // ---------- 操作日志 ----------
-const operationLogs = ref([])
+const operationLogs = ref<ProfileLogItem[]>([])
 
 async function fetchLogs() {
   try {
     const res = await request.get('/operation-log/list', { params: { page: 1, size: 10 } })
     const rows = res.data?.rows || []
-    operationLogs.value = rows.map((log, idx) => ({
-      id: log.id || idx,
-      content: log.title || log.requestUri || '未知操作',
-      time: log.createTime,
+    operationLogs.value = rows.map((log: Record<string, unknown>, idx: number) => ({
+      id: (log.id as number | string) || idx,
+      content: (log.title as string) || (log.requestUri as string) || '未知操作',
+      time: log.createTime as string,
       type: log.status === '0' ? 'success' : 'danger',
-      ip: log.operatorIp || '-'
+      ip: (log.operatorIp as string) || '-'
     }))
   } catch {
     operationLogs.value = []

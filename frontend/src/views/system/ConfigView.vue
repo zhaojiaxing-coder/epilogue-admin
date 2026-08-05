@@ -140,7 +140,7 @@ async function submitForm() {
   }
 }
 
-function handleDelete(row) {
+function handleDelete(row: Record<string, any>) {
   ElMessageBox.confirm('删除参数后相关功能会使用默认值，确定继续吗？', '删除参数', { type: 'warning' })
     .then(async () => {
       await request.delete(`/system/config/${row.id}`)

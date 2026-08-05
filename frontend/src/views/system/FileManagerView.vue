@@ -83,7 +83,7 @@ import request from '@/api'
 import { useDebounce } from '@/composables/useDebounce'
 
 const loading = ref(false)
-const rows = ref([])
+const rows = ref<Record<string, any>[]>([])
 const query = reactive({ keyword: '' })
 const pagination = reactive({ page: 1, size: 10, total: 0 })
 
@@ -118,7 +118,7 @@ function handleReset() {
   handleSearch()
 }
 
-async function uploadFile({ file }) {
+async function uploadFile({ file }: { file: File }) {
   try {
     const form = new FormData()
     form.append('file', file)
@@ -130,11 +130,11 @@ async function uploadFile({ file }) {
   }
 }
 
-function openFile(row) {
+function openFile(row: Record<string, any>) {
   window.open(row.fileUrl, '_blank')
 }
 
-function handleDelete(row) {
+function handleDelete(row: Record<string, any>) {
   ElMessageBox.confirm('仅删除文件记录，不会影响已生成的业务数据，确定继续吗？', '删除文件记录', { type: 'warning' })
     .then(async () => {
       await request.delete(`/file/${row.id}`)
@@ -151,7 +151,7 @@ function formatSize(size = 0) {
   return `${(value / 1024 / 1024).toFixed(1)} MB`
 }
 
-function fileTypeTag(extension) {
+function fileTypeTag(extension: string) {
   const ext = String(extension || '').toLowerCase()
   if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return 'success'
   if (['zip'].includes(ext)) return 'warning'

@@ -8,7 +8,7 @@ import { ElMessageBox, ElMessage } from 'element-plus'
  */
 export async function confirmDelete(
   message: string,
-  apiCall: () => Promise<any>,
+  apiCall: () => Promise<unknown>,
   onSuccess?: () => void
 ): Promise<void> {
   try {
@@ -20,9 +20,10 @@ export async function confirmDelete(
     await apiCall()
     ElMessage.success('删除成功')
     onSuccess?.()
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error !== 'cancel') {
-      ElMessage.error(error?.message || '删除失败')
+      const message = error instanceof Error ? error.message : '删除失败'
+      ElMessage.error(message)
     }
   }
 }

@@ -122,14 +122,14 @@ import { useDebounce } from '@/composables/useDebounce'
 import { exportExcel, exportPDF } from '@/composables/useExport'
 
 const loading = ref(false)
-const rows = ref([])
+const rows = ref<Record<string, any>[]>([])
 const query = reactive({ keyword: '', businessType: '', status: '' })
 const pagination = reactive({ page: 1, size: 10, total: 0 })
 
 const keywordRef = ref('')
 const debouncedKeyword = useDebounce(keywordRef, 300)
 
-const businessTypeMap = {
+const businessTypeMap: Record<string, string> = {
   QUERY: '查询',
   CREATE: '新增',
   UPDATE: '修改',
@@ -140,18 +140,18 @@ const businessTypeMap = {
   LOGOUT: '登出'
 }
 
-function businessTypeText(type) {
+function businessTypeText(type: string) {
   return businessTypeMap[type] || type || '其他'
 }
 
-function businessTypeTag(type) {
+function businessTypeTag(type: string) {
   if (['DELETE', 'CLEAN'].includes(type)) return 'danger'
   if (['CREATE', 'UPLOAD'].includes(type)) return 'success'
   if (type === 'UPDATE') return 'warning'
   return 'info'
 }
 
-function formatJson(value) {
+function formatJson(value: string) {
   if (!value) return '-'
   try {
     return JSON.stringify(JSON.parse(value), null, 2)
@@ -186,7 +186,7 @@ function handleReset() {
   handleSearch()
 }
 
-function handleDelete(row) {
+function handleDelete(row: Record<string, any>) {
   ElMessageBox.confirm('删除后无法在页面中恢复，确定继续吗？', '删除日志', { type: 'warning' })
     .then(async () => {
       await request.delete(`/system/operation-log/${row.id}`)
@@ -221,8 +221,8 @@ const exportColumns = [
   { prop: 'createTime', label: '时间' }
 ]
 
-function handleExport(command) {
-  const data = rows.value.map(r => ({
+function handleExport(command: string) {
+  const data: Record<string, any>[] = rows.value.map(r => ({
     ...r,
     businessType: businessTypeText(r.businessType),
     status: r.status === '0' ? '成功' : '失败'

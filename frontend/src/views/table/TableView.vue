@@ -180,6 +180,7 @@
  */
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import request from '@/api'
 import { useDebounce } from '@/composables/useDebounce'
 import { exportExcel, exportPDF } from '@/composables/useExport'
@@ -199,8 +200,8 @@ const debouncedKeyword = useDebounce(keywordRef, 300)
 
 // ---------- 表格数据 ----------
 const tableLoading = ref(false)
-const tableData = ref([])
-const selectedRows = ref([])
+const tableData = ref<Record<string, any>[]>([])
+const selectedRows = ref<Record<string, any>[]>([])
 
 const pagination = reactive({ page: 1, size: 10, total: 0 })
 
@@ -240,15 +241,15 @@ function handleReset() {
 }
 
 // 表格选中变化
-function handleSelectionChange(rows) {
+function handleSelectionChange(rows: Record<string, any>[]) {
   selectedRows.value = rows
 }
 
 // ---------- 弹窗 ----------
 const dialogVisible = ref(false)
 const submitLoading = ref(false)
-const formRef = ref(null)
-const editingId = ref(null)
+const formRef = ref<FormInstance>()
+const editingId = ref<number | string | null>(null)
 
 const formData = reactive({
   name: '', category: '', amount: undefined, status: '', date: ''
@@ -275,7 +276,7 @@ function openAddDialog() {
 }
 
 // 打开编辑弹窗
-function openEditDialog(row) {
+function openEditDialog(row: Record<string, any>) {
   editingId.value = row.id
   Object.assign(formData, {
     name: row.name,
@@ -289,7 +290,7 @@ function openEditDialog(row) {
 
 // 提交表单
 async function handleSubmit() {
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
 
   submitLoading.value = true
@@ -318,7 +319,7 @@ async function handleSubmit() {
 }
 
 // 删除单条
-function handleDelete(row) {
+function handleDelete(row: Record<string, any>) {
   ElMessageBox.confirm(
     `确定要删除「${row.name}」吗？此操作不可恢复。`,
     '删除确认',
@@ -357,7 +358,7 @@ const exportColumns = [
   { prop: 'date', label: '日期' }
 ]
 
-function handleExport(command) {
+function handleExport(command: string) {
   if (command === 'excel') {
     exportExcel(tableData.value, exportColumns, '数据列表')
   } else if (command === 'pdf') {

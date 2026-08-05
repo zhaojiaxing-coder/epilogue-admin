@@ -51,7 +51,7 @@ export function confirmPasswordRule(
   trigger: string = 'blur'
 ): FormItemRule {
   return {
-    validator: (_rule: any, value: string, callback: (error?: Error) => void) => {
+    validator: (_rule: unknown, value: string, callback: (error?: Error) => void) => {
       if (!value) {
         callback(new Error('请再次输入密码'))
       } else if (value !== passwordRef()) {

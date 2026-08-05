@@ -125,19 +125,20 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import request from '@/api'
 import SkeletonTable from '@/components/SkeletonTable.vue'
 
 const searchForm = reactive({ keyword: '', status: '' })
 const tableLoading = ref(false)
-const tableData = ref([])
+const tableData = ref<Record<string, any>[]>([])
 const pagination = reactive({ page: 1, size: 10, total: 0 })
 
-function isAdminRole(role) {
+function isAdminRole(role: string) {
   return role === '系统管理员'
 }
 
-function displayRole(role) {
+function displayRole(role: string) {
   return isAdminRole(role) ? '系统管理员' : (role || '普通用户')
 }
 
@@ -173,8 +174,8 @@ function handleReset() {
 
 const dialogVisible = ref(false)
 const submitLoading = ref(false)
-const formRef = ref(null)
-const editingId = ref(null)
+const formRef = ref<FormInstance>()
+const editingId = ref<number | string | null>(null)
 
 const formData = reactive({
   username: '', password: '', nickname: '', email: '', phone: '', role: '普通用户'
@@ -193,7 +194,7 @@ function openAddDialog() {
   dialogVisible.value = true
 }
 
-function openEditDialog(row) {
+function openEditDialog(row: Record<string, any>) {
   editingId.value = row.id
   Object.assign(formData, {
     username: row.username,
@@ -207,7 +208,7 @@ function openEditDialog(row) {
 }
 
 async function handleSubmit() {
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
 
   submitLoading.value = true
@@ -245,7 +246,7 @@ async function handleSubmit() {
   }
 }
 
-function handleDelete(row) {
+function handleDelete(row: Record<string, any>) {
   ElMessageBox.confirm(`确定要删除用户「${row.username}」吗？`, '删除确认', {
     confirmButtonText: '确定删除', cancelButtonText: '取消', type: 'warning'
   }).then(async () => {
@@ -255,7 +256,7 @@ function handleDelete(row) {
   }).catch(() => {})
 }
 
-function handleResetPassword(row) {
+function handleResetPassword(row: Record<string, any>) {
   ElMessageBox.confirm(`确定要重置用户「${row.username}」的密码吗？重置后密码为 123456。`, '重置密码', {
     confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
   }).then(async () => {
@@ -264,7 +265,7 @@ function handleResetPassword(row) {
   }).catch(() => {})
 }
 
-async function handleToggleStatus(row) {
+async function handleToggleStatus(row: Record<string, any>) {
   try {
     await request.put(`/user/${row.id}/status`)
     ElMessage.success(row.status === '0' ? '已停用' : '已启用')

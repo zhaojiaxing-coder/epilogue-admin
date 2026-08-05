@@ -18,12 +18,24 @@ export function useSSE() {
   const unreadCount = ref(0)
   let eventSource: EventSource | null = null
 
-  function connect() {
+  async function connect() {
     const token = sessionStorage.getItem('token')
     if (!token) return
 
+    // 先在正常鉴权下换取短期一次性票据，避免登录 token 暴露到 SSE 的 URL
+    let ticket: string
+    try {
+      const res = await request.post('/notification/subscribe-ticket')
+      ticket = (res.data as { ticket?: string })?.ticket || ''
+      if (!ticket) return
+    } catch {
+      // 票据签发失败，稍后重试
+      setTimeout(connect, 5000)
+      return
+    }
+
     const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
-    const url = `${baseUrl}/notification/subscribe?token=${token}`
+    const url = `${baseUrl}/notification/subscribe?ticket=${encodeURIComponent(ticket)}`
 
     eventSource = new EventSource(url)
 

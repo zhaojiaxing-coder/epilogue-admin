@@ -182,13 +182,14 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import type { FormInstance, UploadUserFile } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
 import request from '@/api'
 
 const route = useRoute()
 const router = useRouter()
 const isEdit = computed(() => !!route.params.id)
-const formRef = ref(null)
+const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
 
 // ---------- 表单数据 ----------
@@ -196,15 +197,15 @@ const form = reactive({
   name: '',
   category: '',
   description: '',
-  price: null,
-  stock: null,
+  price: null as number | null,
+  stock: null as number | null,
   owner: '',
   phone: '',
   priority: 'medium',
   status: true,
   effectiveDate: '',
   deadline: '',
-  file: null
+  file: null as UploadUserFile | null
 })
 
 // ---------- 校验规则 ----------
@@ -227,7 +228,7 @@ const rules = {
 }
 
 // ---------- 文件上传 ----------
-function handleFileChange(file) {
+function handleFileChange(file: UploadUserFile) {
   form.file = file
 }
 
@@ -263,7 +264,7 @@ onMounted(async () => {
 
 // ---------- 提交 ----------
 async function handleSubmit() {
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
 
   submitLoading.value = true

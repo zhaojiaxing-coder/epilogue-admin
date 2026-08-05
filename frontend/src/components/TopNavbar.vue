@@ -118,6 +118,7 @@
 import { useRouter } from 'vue-router'
 import { onMounted } from 'vue'
 import { useAppStore } from '@/stores/app'
+import type { ThemeKey } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox } from 'element-plus'
 import { Fold, Expand, FullScreen, Bell, ArrowDown, User, SwitchButton, Brush } from '@element-plus/icons-vue'
@@ -147,12 +148,12 @@ function toggleFullscreen() {
 }
 
 // 主题切换
-function handleThemeChange(themeKey) {
+function handleThemeChange(themeKey: ThemeKey) {
   appStore.setTheme(themeKey)
 }
 
 // 下拉菜单命令
-function handleCommand(command) {
+function handleCommand(command: string) {
   if (command === 'logout') {
     ElMessageBox.confirm('确定要退出登录吗？', '提示', {
       confirmButtonText: '确定',

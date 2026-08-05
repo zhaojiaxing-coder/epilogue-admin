@@ -35,7 +35,7 @@
       class="sidebar-menu__el"
     >
       <el-menu-item v-for="menu in visibleMenus" :key="menu.id || menu.path" :index="menu.path">
-        <el-icon><component :is="iconMap[menu.icon] || iconMap.Menu" /></el-icon>
+        <el-icon><component :is="iconMap[menu.icon || 'Menu'] || iconMap.Menu" /></el-icon>
         <template #title>{{ menu.title }}</template>
       </el-menu-item>
     </el-menu>
@@ -46,12 +46,13 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
+import type { Component } from 'vue'
 import { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const appStore = useAppStore()
 
-const iconMap = { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled }
+const iconMap: Record<string, Component> = { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled }
 
 const fallbackMenus = [
   { id: 1, title: '系统首页', path: '/dashboard', icon: 'Odometer', hidden: false },

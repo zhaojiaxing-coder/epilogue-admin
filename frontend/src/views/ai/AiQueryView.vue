@@ -298,12 +298,19 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import VChart from 'vue-echarts'
 import { useECharts } from '@/composables/useECharts'
 import request from '@/api'
+import type {
+  AiQueryHistory,
+  AiIntent,
+  AiQueryResult,
+  AiQueryRow,
+  AiQueryStreamData
+} from '@/types/ai'
 
 useECharts()
 
 const question = ref('')
 const loading = ref(false)
-const result = ref(null)
+const result = ref<AiQueryResult | null>(null)
 const errorMsg = ref('')
 
 const querySteps = [
@@ -319,11 +326,11 @@ const elapsedTime = ref(0)
 const processStatus = ref('idle')
 const processMessage = ref('')
 const backendProgress = ref(0)
-const currentIntent = ref(null)
-let processTimer = null
-let queryEventSource = null
+const currentIntent = ref<AiIntent | null>(null)
+let processTimer: number | null = null
+let queryEventSource: EventSource | null = null
 
-const stageStepMap = {
+const stageStepMap: Record<string, number> = {
   UNDERSTAND: 0,
   INTENT_RECOGNIZED: 0,
   AGENT_PLANNED: 0,
@@ -345,7 +352,7 @@ const stageStepMap = {
 
 // 历史记录
 const historyVisible = ref(false)
-const historyList = ref([])
+const historyList = ref<AiQueryHistory[]>([])
 const historyPage = ref(1)
 const historyPageSize = ref(10)
 const historyTotal = ref(0)
@@ -362,7 +369,7 @@ async function fetchHistory() {
   }
 }
 
-function loadHistory(item) {
+function loadHistory(item: AiQueryHistory) {
   question.value = item.queryText
   historyVisible.value = false
 }
@@ -400,14 +407,14 @@ const processProgress = computed(() => {
 
 const cacheTagType = computed(() => {
   if (!result.value) return 'info'
-  const map = { EXACT: 'success', SEMANTIC: 'warning', LLM: 'info', AGENT: 'primary', CLARIFICATION: 'warning' }
-  return map[result.value.cacheLevel] || 'info'
+  const map: Record<string, string> = { EXACT: 'success', SEMANTIC: 'warning', LLM: 'info', AGENT: 'primary', CLARIFICATION: 'warning' }
+  return map[result.value.cacheLevel || ''] || 'info'
 })
 
 const cacheLabel = computed(() => {
   if (!result.value) return ''
-  const map = { EXACT: '缓存命中（精确）', SEMANTIC: '缓存命中（语义）', LLM: 'AI 实时生成', AGENT: 'Agent 直接执行', CLARIFICATION: '等待澄清' }
-  return map[result.value.cacheLevel] || result.value.cacheLevel
+  const map: Record<string, string> = { EXACT: '缓存命中（精确）', SEMANTIC: '缓存命中（语义）', LLM: 'AI 实时生成', AGENT: 'Agent 直接执行', CLARIFICATION: '等待澄清' }
+  return map[result.value.cacheLevel || ''] || result.value.cacheLevel
 })
 
 const hasInsight = computed(() => {
@@ -509,7 +516,7 @@ function stopProcessTimer() {
   }
 }
 
-async function startQueryStream(q) {
+async function startQueryStream(q: string) {
   const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
   try {
     const taskRes = await request.post('/ai/query-tasks', { question: q })
@@ -519,7 +526,7 @@ async function startQueryStream(q) {
     }
     queryEventSource = new EventSource(`${baseUrl}/ai/query-tasks/${encodeURIComponent(taskId)}/stream`)
   } catch (error) {
-    errorMsg.value = error.message || 'AI 查询任务创建失败'
+    errorMsg.value = (error instanceof Error ? error.message : '') || 'AI 查询任务创建失败'
     failProcess(errorMsg.value)
     return
   }
@@ -537,7 +544,7 @@ async function startQueryStream(q) {
   queryEventSource.addEventListener('done', event => {
     const data = parseSseData(event)
     updateProcessByStage(data)
-    result.value = data.result
+    result.value = data.result ?? null
     currentIntent.value = data.result?.intent || currentIntent.value
     finishProcess()
     fetchHistory()
@@ -558,7 +565,7 @@ async function startQueryStream(q) {
   }
 }
 
-function updateProcessByStage(data) {
+function updateProcessByStage(data: AiQueryStreamData) {
   if (!data) return
   if (data.stage && stageStepMap[data.stage] !== undefined) {
     activeStep.value = stageStepMap[data.stage]
@@ -574,7 +581,7 @@ function updateProcessByStage(data) {
   }
 }
 
-function parseSseData(event) {
+function parseSseData(event: MessageEvent): AiQueryStreamData {
   try {
     return JSON.parse(event.data || '{}')
   } catch {
@@ -608,21 +615,21 @@ function copySql() {
   }
 }
 
-function askSuggestion(text) {
+function askSuggestion(text: string) {
   question.value = text
   handleQuery()
 }
 
-function askClarification(text) {
+function askClarification(text: string) {
   question.value = text
   handleQuery()
 }
 
-function findNumericColumn(columns, rows) {
+function findNumericColumn(columns: string[], rows: AiQueryRow[]) {
   return columns.find(col => rows.some(row => Number.isFinite(Number(row[col]))))
 }
 
-function findLabelColumn(columns, rows, valueCol) {
+function findLabelColumn(columns: string[], rows: AiQueryRow[], valueCol?: string) {
   const timeCol = columns.find(col => {
     const lower = String(col).toLowerCase()
     return lower.includes('date') || lower.includes('time') || lower.includes('month') || lower.includes('日期') || lower.includes('时间')

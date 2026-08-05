@@ -306,7 +306,7 @@ const statCards = reactive([
 
 const numberPopped = ref([false, false, false, false])
 
-function formatNumber(num) {
+function formatNumber(num: number) {
   if (!Number.isInteger(num)) {
     return num.toFixed(1) + '%'
   }
@@ -317,17 +317,17 @@ function formatNumber(num) {
 }
 
 // ---------- 数字滚动动画 ----------
-let animFrameIds = []
+let animFrameIds: number[] = []
 
-function easeOutCubic(t) {
+function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3)
 }
 
-function animateNumber(card, duration = 1200) {
+function animateNumber(card: (typeof statCards)[number], duration = 1200) {
   const target = card.value
   const startTime = performance.now()
 
-  function step(currentTime) {
+  function step(currentTime: number) {
     const elapsed = currentTime - startTime
     const progress = Math.min(elapsed / duration, 1)
     const eased = easeOutCubic(progress)
@@ -395,7 +395,7 @@ const recentData = [
 ]
 
 // ---------- 生命周期 ----------
-const timeoutIds = []
+const timeoutIds: ReturnType<typeof setTimeout>[] = []
 
 onMounted(() => {
   const t1 = setTimeout(() => {

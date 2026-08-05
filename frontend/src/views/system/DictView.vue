@@ -129,9 +129,9 @@ import request from '@/api'
 import { useDebounce } from '@/composables/useDebounce'
 
 const loading = ref(false)
-const types = ref([])
-const dataRows = ref([])
-const currentType = ref(null)
+const types = ref<Record<string, any>[]>([])
+const dataRows = ref<Record<string, any>[]>([])
+const currentType = ref<Record<string, any> | null>(null)
 const typeDialog = ref(false)
 const dataDialog = ref(false)
 const query = reactive({ keyword: '' })
@@ -150,7 +150,7 @@ async function fetchTypes() {
     })
     types.value = res.data.rows || []
     pagination.total = res.data.total || 0
-    if (currentType.value && !types.value.some((item) => item.id === currentType.value.id)) {
+    if (currentType.value && !types.value.some((item) => item.id === currentType.value?.id)) {
       currentType.value = null
       dataRows.value = []
     }
@@ -182,12 +182,12 @@ function handleReset() {
   handleSearch()
 }
 
-function selectType(row) {
+function selectType(row: Record<string, any>) {
   currentType.value = row
   fetchDataRows()
 }
 
-function openTypeDialog(row = {}) {
+function openTypeDialog(row: Record<string, any> = {}) {
   Object.assign(typeForm, { id: null, dictName: '', dictType: '', remark: '', status: '0' }, row)
   typeDialog.value = true
 }
@@ -204,7 +204,7 @@ async function submitType() {
   }
 }
 
-function deleteType(row) {
+function deleteType(row: Record<string, any>) {
   ElMessageBox.confirm('删除字典类型会影响对应数据项，确定继续吗？', '删除字典', { type: 'warning' })
     .then(async () => {
       await request.delete(`/system/dict/type/${row.id}`)
@@ -214,7 +214,7 @@ function deleteType(row) {
     .catch(() => {})
 }
 
-function openDataDialog(row = {}) {
+function openDataDialog(row: Record<string, any> = {}) {
   Object.assign(dataForm, { id: null, dictType: currentType.value?.dictType, label: '', value: '', sort: 0, status: '0' }, row)
   dataDialog.value = true
 }
@@ -231,7 +231,7 @@ async function submitData() {
   }
 }
 
-function deleteData(row) {
+function deleteData(row: Record<string, any>) {
   ElMessageBox.confirm('确定删除该字典数据吗？', '删除数据', { type: 'warning' })
     .then(async () => {
       await request.delete(`/system/dict/data/${row.id}`)

@@ -107,7 +107,7 @@ const statCards = ref([
   { label: 'Pipeline 执行日志', value: 3294, icon: Monitor, color: 'linear-gradient(135deg, #16B8A6, #34D399)' }
 ])
 
-function formatStatValue(card) {
+function formatStatValue(card: { value: number; suffix?: string }) {
   return `${Number(card.value).toLocaleString()}${card.suffix || ''}`
 }
 

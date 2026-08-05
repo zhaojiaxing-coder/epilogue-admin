@@ -239,22 +239,24 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { MagicStick, UploadFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { UploadInstance, UploadFile } from 'element-plus'
 import request from '@/api'
+import type { AiFileHistory, AiFileAnalysisResult } from '@/types/ai'
 
-const uploadRef = ref(null)
-const currentFile = ref(null)
+const uploadRef = ref<UploadInstance>()
+const currentFile = ref<File | null>(null)
 const analyzing = ref(false)
-const result = ref(null)
+const result = ref<AiFileAnalysisResult | null>(null)
 const errorMsg = ref('')
 const activePipelineIndex = ref(0)
 const historyVisible = ref(false)
-const historyList = ref([])
+const historyList = ref<AiFileHistory[]>([])
 const historyPage = ref(1)
 const historyPageSize = ref(10)
 const historyTotal = ref(0)
 const historyKeyword = ref('')
 const historyStatus = ref('')
-let pipelineTimer = null
+let pipelineTimer: number | null = null
 
 const filePipelineSteps = [
   { key: 'intent', label: '识别文件意图', desc: '判断图片 / PDF 类型与可用解析策略' },
@@ -305,8 +307,8 @@ const resultToolCalls = computed(() => {
   }))
 })
 
-function handleFileChange(file) {
-  currentFile.value = file.raw
+function handleFileChange(file: UploadFile) {
+  currentFile.value = file.raw ?? null
   result.value = null
   errorMsg.value = ''
   activePipelineIndex.value = 0
@@ -320,7 +322,7 @@ function handleRemove() {
   stopPipelineTimer()
 }
 
-function beforeUpload(file) {
+function beforeUpload(file: File) {
   const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'application/pdf']
   if (!allowedTypes.includes(file.type)) {
     ElMessage.error('不支持的文件类型，仅支持 PNG/JPG/GIF/WebP/PDF')
@@ -351,8 +353,9 @@ async function handleAnalyze() {
     activePipelineIndex.value = filePipelineSteps.length - 1
     fetchHistory()
   } catch (e) {
-    const msg = e?.response?.data?.message || e.message || '分析失败'
-    const traceId = e?.response?.data?.traceId || e.traceId
+    const err = e as { response?: { data?: { message?: string; traceId?: string } }; message?: string; traceId?: string }
+    const msg = err?.response?.data?.message || err?.message || '分析失败'
+    const traceId = err?.response?.data?.traceId || err?.traceId
     errorMsg.value = traceId ? `${msg}（追踪ID：${traceId}）` : msg
   } finally {
     analyzing.value = false
@@ -388,7 +391,7 @@ function searchHistory() {
   fetchHistory()
 }
 
-function loadHistory(item) {
+function loadHistory(item: AiFileHistory) {
   if (item.status !== 'SUCCESS') {
     errorMsg.value = item.errorMessage || '该历史记录为失败状态，无分析结果可恢复'
     historyVisible.value = false
@@ -407,7 +410,7 @@ function loadHistory(item) {
   historyVisible.value = false
 }
 
-async function deleteHistory(id) {
+async function deleteHistory(id: number | string) {
   await request.delete(`/ai/file-history/${id}`)
   ElMessage.success('删除成功')
   fetchHistory()
@@ -420,7 +423,7 @@ async function clearHistory() {
   fetchHistory()
 }
 
-function formatFileSize(size) {
+function formatFileSize(size?: number) {
   if (!size) return '0 KB'
   const mb = size / 1024 / 1024
   if (mb >= 1) return `${mb.toFixed(2)} MB`
@@ -429,7 +432,7 @@ function formatFileSize(size) {
 
 function startPipelineTimer() {
   stopPipelineTimer()
-  pipelineTimer = setInterval(() => {
+  pipelineTimer = window.setInterval(() => {
     activePipelineIndex.value = Math.min(activePipelineIndex.value + 1, filePipelineSteps.length - 2)
   }, 650)
 }

@@ -22,7 +22,7 @@ type AutoTableDoc = jsPDF & {
  */
 export function exportExcel<T extends Record<string, unknown>>(rows: T[], columns: ExportColumn<T>[], filename = 'export') {
   const data = rows.map(row => {
-    const obj = {}
+    const obj: Record<string, unknown> = {}
     columns.forEach(col => {
       obj[col.label] = row[col.prop] ?? ''
     })

@@ -5,6 +5,7 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import request from '@/api'
 
 type ThemeKey = 'blue' | 'indigo' | 'emerald'
+export type { ThemeKey }
 
 interface ThemeConfigItem {
   primary: string

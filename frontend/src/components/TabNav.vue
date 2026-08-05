@@ -55,13 +55,13 @@ const contextMenu = reactive({
 })
 
 // 切换标签页
-function switchTab(path) {
+function switchTab(path: string) {
   appStore.activeTab = path
   router.push(path)
 }
 
 // 显示右键菜单
-function showContextMenu(event, tab) {
+function showContextMenu(event: MouseEvent, tab: { path: string }) {
   contextMenu.visible = true
   contextMenu.x = event.clientX
   contextMenu.y = event.clientY
