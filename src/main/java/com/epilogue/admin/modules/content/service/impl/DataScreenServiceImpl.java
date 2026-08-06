@@ -1,4 +1,6 @@
-package com.epilogue.admin.modules.content.service;
+package com.epilogue.admin.modules.content.service.impl;
+
+import com.epilogue.admin.modules.content.service.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;

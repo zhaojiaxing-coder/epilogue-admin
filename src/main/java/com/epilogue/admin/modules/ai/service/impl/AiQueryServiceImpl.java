@@ -1,4 +1,6 @@
-package com.epilogue.admin.modules.ai.service;
+package com.epilogue.admin.modules.ai.service.impl;
+
+import com.epilogue.admin.modules.ai.service.*;
 
 import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;

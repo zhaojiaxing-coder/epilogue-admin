@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.system.service;
 
+import com.epilogue.admin.modules.system.service.impl.ConfigServiceImpl;
+
 import com.epilogue.admin.modules.system.mapper.ConfigMapper;
 import com.epilogue.admin.modules.system.model.Config;
 import org.junit.jupiter.api.BeforeEach;

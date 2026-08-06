@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.auth.service;
 
+import com.epilogue.admin.modules.auth.service.impl.UserServiceImpl;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.epilogue.admin.common.foundation.CommonPageQuery;

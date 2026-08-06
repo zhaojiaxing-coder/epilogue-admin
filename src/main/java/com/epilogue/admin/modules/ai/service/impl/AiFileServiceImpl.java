@@ -1,4 +1,6 @@
-package com.epilogue.admin.modules.ai.service;
+package com.epilogue.admin.modules.ai.service.impl;
+
+import com.epilogue.admin.modules.ai.service.*;
 
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.ai.constant.AiHistoryStatus;
@@ -213,7 +215,7 @@ public class AiFileServiceImpl implements AiFileService {
     /**
      * 魔数校验：读取文件头字节验证真实类型，防止伪造 Content-Type。
      */
-    void validateMagicBytes(byte[] bytes, String declaredType) {
+    public void validateMagicBytes(byte[] bytes, String declaredType) {
         if (bytes == null || bytes.length < MIN_MAGIC_BYTES_LENGTH) {
             throw new IllegalArgumentException("文件内容异常，无法读取文件头");
         }

@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.system.service;
 
+import com.epilogue.admin.modules.system.service.impl.MenuServiceImpl;
+
 import com.epilogue.admin.modules.system.mapper.MenuMapper;
 import com.epilogue.admin.modules.system.model.Menu;
 import com.epilogue.admin.modules.system.model.MenuStatus;

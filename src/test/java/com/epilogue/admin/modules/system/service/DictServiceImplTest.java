@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.system.service;
 
+import com.epilogue.admin.modules.system.service.impl.DictServiceImpl;
+
 import com.epilogue.admin.modules.system.mapper.DictDataMapper;
 import com.epilogue.admin.modules.system.mapper.DictTypeMapper;
 import com.epilogue.admin.modules.system.model.DictData;

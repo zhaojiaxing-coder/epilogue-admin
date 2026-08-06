@@ -1,4 +1,6 @@
-package com.epilogue.admin.modules.notification.service;
+package com.epilogue.admin.modules.notification.service.impl;
+
+import com.epilogue.admin.modules.notification.service.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;

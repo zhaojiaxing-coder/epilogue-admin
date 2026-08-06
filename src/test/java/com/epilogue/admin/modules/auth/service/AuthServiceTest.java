@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.auth.service;
 
+import com.epilogue.admin.modules.auth.service.impl.AuthServiceImpl;
+
 import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.common.security.LoginAttemptService;
 import com.epilogue.admin.common.security.TokenService;

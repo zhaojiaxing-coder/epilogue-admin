@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.notification.service;
 
+import com.epilogue.admin.modules.notification.service.impl.NotificationServiceImpl;
+
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.modules.notification.mapper.NotificationMapper;
 import com.epilogue.admin.modules.notification.model.Notification;

@@ -1,5 +1,7 @@
 package com.epilogue.admin.modules.ai.service;
 
+import com.epilogue.admin.modules.ai.service.impl.AiFileServiceImpl;
+
 import com.epilogue.admin.modules.ai.provider.QwenVlProvider;
 import com.epilogue.admin.modules.ai.runtime.AiMetricsService;
 import com.epilogue.admin.modules.ai.mapper.AiFileAnalysisHistoryMapper;
