@@ -8,14 +8,22 @@ Epilogue Admin 是一个基于 **Spring Boot 3 + Vue 3 + TypeScript** 的全栈�
 
 ## 功能特性
 
-- 用户认证与权限管理（JWT + Redis）
-- 用户 CRUD、角色分配、状态管理
-- AI 自然语言查询（NL2SQL）
-- AI 文件分析（图片识别、文档解析）
-- 数据大屏可视化
-- 操作日志审计
-- 文件管理与上传
-- 字典管理与参数配置
+- **AI 自然语言查询（NL2SQL）** — 输入自然语言，自动生成只读 SQL 并返回表格/图表/洞察
+- **双判据语义缓存**（核心）— 在向量相似度召回基础上叠加 SQL 结构/实体一致性校验，抑制"语义相近但答案不同"的缓存误命中，在保证准确率的同时降低大模型调用成本与延迟
+- AI 文件分析（图片 OCR、PDF 解析，Qwen-VL 多模态）
+- SQL 安全校验（JSqlParser AST 白名单 + 只读数据源，防注入/越权）
+- 用户认证与权限（自研 Redis Token 会话 + BCrypt + 登录限流）
+- 数据大屏可视化、操作日志审计、文件管理、字典与参数配置
+- 实时进度推送（SSE，短期一次性票据鉴权）
+
+## 核心算法：双判据语义缓存匹配
+
+传统 LLM 语义缓存以"向量相似度 + 固定阈值"作为唯一命中判据，在结构化查询场景下会误命中——例如"查询已完成的订单数"与"查询已取消的订单数"向量高度相似但答案相反。本项目提出**双判据匹配算法**：
+
+1. **判据一（向量召回）**：以宽松阈值用 pgvector 近似最近邻检索召回 Top-K 候选，保证召回率；
+2. **判据二（结构校验）**：比较查询在表/列/聚合、过滤谓词、AST 结构上的一致性，滤除答案不同的误命中候选。
+
+判定阶段**不调用生成用大模型**（查询侧结构由本地词典抽取、候选侧结构在写缓存时预解析），因此不抵消降本目标。算法与实验设计详见 [docs/论文初稿.md](docs/论文初稿.md)。
 
 ## 技术架构
 
@@ -75,16 +83,25 @@ docker-compose up --build
 
 **后端启动：**
 ```bash
-# 需要本地安装 MySQL 8、Redis 7、RabbitMQ 3、PostgreSQL
-# 创建数据库 epilogue_admin
+# 需要本地安装 MySQL 8、Redis 7、RabbitMQ 3、PostgreSQL + pgvector
+# 1) 创建数据库
 mysql -u root -p -e "CREATE DATABASE epilogue_admin CHARACTER SET utf8mb4;"
+# 2) 初始化表结构与实验数据
+mysql -u root -p epilogue_admin < src/main/resources/db/schema.sql
+mysql -u root -p epilogue_admin < src/main/resources/db/biz_order.sql   # NL2SQL 实验业务表
+psql -U postgres -d epilogue_vector -f src/main/resources/db/pgvector-init.sql  # 语义缓存向量表
 
-# 启动后端
+# 3) 配置环境变量（复制样例并填入真实值，切勿提交真实密钥）
+cp .env.example .env   # 按需 export，或在启动命令中注入
+
+# 4) 启动后端
 mvn spring-boot:run
 # 或
 mvn clean package -DskipTests
 java -jar target/epilogue-admin-1.0-SNAPSHOT.jar
 ```
+
+> 环境变量清单见 [.env.example](.env.example)：数据库、只读库、pgvector、Redis、RabbitMQ 连接及 DeepSeek / Qwen-VL / Embedding 三个大模型密钥。
 
 **前端启动：**
 ```bash
@@ -148,12 +165,16 @@ epilogue-admin/
 ## 测试
 
 ```bash
-# 运行全部单元测试
+# 后端：全部单元测试（含 JaCoCo 覆盖率门槛校验，当前门槛 30%，实测约 60%）
 mvn test
+# 覆盖率报告
+open target/site/jacoco/index.html
 
-# 查看 JaCoCo 覆盖率报告
-target/site/jacoco/index.html
+# 前端：Vitest 单元测试
+cd frontend && npm run test
 ```
+
+持续集成：`.workflow/` 下提供 Gitee Go 流水线（master 推送与 PR 触发，跑后端测试与前端构建），需在 Gitee 仓库「流水线」中启用。
 
 ## 部署文档
 
