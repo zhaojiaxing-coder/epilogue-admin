@@ -43,3 +43,15 @@ dist/
 ### Mac OS ###
 .DS_Store
 logs/
+
+### 敏感文件（切勿提交真实密钥/凭证）###
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+application-local.yml
+application-secret.yml

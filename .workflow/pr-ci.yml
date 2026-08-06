@@ -1,0 +1,32 @@
+version: '1.0'
+name: pr-ci
+displayName: PullRequestCI
+# Gitee Go 流水线：向 master 发起合并请求（PR）时运行，作为合并前门禁。
+# 说明：本文件需在 Gitee 仓库「流水线（Gitee Go）」中启用后才会生效。
+triggers:
+  pr:
+    branches:
+      precise:
+        - master
+stages:
+  - name: backend-test
+    displayName: 后端构建与测试
+    steps:
+      - step: build@maven
+        name: maven-test
+        displayName: Maven Test（含 JaCoCo 覆盖率门槛 0.55）
+        inputs:
+          jdkVersion: '17'
+          goals: 'clean test'
+  - name: frontend-check
+    displayName: 前端类型检查与构建
+    steps:
+      - step: build@nodejs
+        name: node-build
+        displayName: 前端 vue-tsc 类型检查 + 构建
+        inputs:
+          nodeVersion: '20'
+          commands:
+            - cd frontend
+            - npm ci || npm install
+            - npm run build
