@@ -91,7 +91,7 @@
           <el-form-item>
             <div class="form-extra">
               <el-checkbox v-model="form.remember">记住我</el-checkbox>
-              <span class="form-link">忘记密码？</span>
+              <span class="form-link" @click="forgotVisible = true">忘记密码？</span>
             </div>
           </el-form-item>
 
@@ -107,6 +107,10 @@
           </el-form-item>
         </el-form>
 
+        <div class="login-register-hint">
+          还没有账号？<span class="form-link" @click="registerVisible = true">立即注册</span>
+        </div>
+
         <!-- 提示信息 -->
         <div class="login-tip">
           <el-alert
@@ -118,6 +122,51 @@
         </div>
       </div>
     </div>
+
+    <!-- 注册弹窗 -->
+    <el-dialog v-model="registerVisible" title="用户注册" width="420px">
+      <el-form ref="registerFormRef" :model="registerForm" :rules="registerRules" label-width="80px">
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="registerForm.username" placeholder="3-50 个字符" clearable />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="registerForm.password" type="password" placeholder="至少 6 位" show-password />
+        </el-form-item>
+        <el-form-item label="昵称" prop="nickname">
+          <el-input v-model="registerForm.nickname" placeholder="选填" clearable />
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="registerForm.phone" placeholder="用于找回密码，选填" clearable />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="registerForm.email" placeholder="用于找回密码，选填" clearable />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="registerVisible = false">取消</el-button>
+        <el-button type="primary" :loading="registerLoading" @click="handleRegister">注 册</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 忘记密码弹窗 -->
+    <el-dialog v-model="forgotVisible" title="找回密码" width="420px">
+      <p class="forgot-tip">请输入用户名与注册时预留的手机号或邮箱，核验通过后设置新密码。</p>
+      <el-form ref="forgotFormRef" :model="forgotForm" :rules="forgotRules" label-width="90px">
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="forgotForm.username" clearable />
+        </el-form-item>
+        <el-form-item label="预留信息" prop="credential">
+          <el-input v-model="forgotForm.credential" placeholder="预留的手机号或邮箱" clearable />
+        </el-form-item>
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input v-model="forgotForm.newPassword" type="password" placeholder="至少 6 位" show-password />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="forgotVisible = false">取消</el-button>
+        <el-button type="primary" :loading="forgotLoading" @click="handleForgot">重置密码</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -128,6 +177,7 @@ import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
+import request from '@/api'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -168,6 +218,78 @@ async function handleLogin() {
     // 错误消息已在响应拦截器中统一处理
   } finally {
     loading.value = false
+  }
+}
+
+// ---------- 注册 ----------
+const registerVisible = ref(false)
+const registerLoading = ref(false)
+const registerFormRef = ref<FormInstance>()
+const registerForm = reactive({
+  username: '',
+  password: '',
+  nickname: '',
+  phone: '',
+  email: ''
+})
+const registerRules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 3, max: 50, message: '用户名长度 3-50 个字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, max: 100, message: '密码长度至少 6 位', trigger: 'blur' }
+  ]
+}
+
+async function handleRegister() {
+  const valid = await registerFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  registerLoading.value = true
+  try {
+    await request.post('/register', registerForm)
+    ElMessage.success('注册成功，请登录')
+    registerVisible.value = false
+    form.username = registerForm.username
+  } catch {
+    // 拦截器已提示
+  } finally {
+    registerLoading.value = false
+  }
+}
+
+// ---------- 忘记密码 ----------
+const forgotVisible = ref(false)
+const forgotLoading = ref(false)
+const forgotFormRef = ref<FormInstance>()
+const forgotForm = reactive({
+  username: '',
+  credential: '',
+  newPassword: ''
+})
+const forgotRules = {
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  credential: [{ required: true, message: '请输入预留手机号或邮箱', trigger: 'blur' }],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, max: 100, message: '密码长度至少 6 位', trigger: 'blur' }
+  ]
+}
+
+async function handleForgot() {
+  const valid = await forgotFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  forgotLoading.value = true
+  try {
+    await request.post('/forgot-password', forgotForm)
+    ElMessage.success('密码重置成功，请用新密码登录')
+    forgotVisible.value = false
+    form.username = forgotForm.username
+  } catch {
+    // 拦截器已提示
+  } finally {
+    forgotLoading.value = false
   }
 }
 </script>
@@ -440,5 +562,19 @@ async function handleLogin() {
   .login-form {
     width: 100%;
   }
+}
+
+.login-register-hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
+}
+
+.forgot-tip {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.6;
 }
 </style>

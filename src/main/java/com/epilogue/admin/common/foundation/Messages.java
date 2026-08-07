@@ -18,6 +18,9 @@ public final class Messages {
     // ---- 用户 ----
     public static final String USER_NOT_FOUND = "用户不存在";
     public static final String USERNAME_EXISTS = "用户名已存在";
+    public static final String FORGOT_VERIFY_FAILED = "用户名与预留信息不匹配，无法重置密码";
+    public static final String REGISTER_SUCCESS = "注册成功";
+    public static final String PASSWORD_RESET_SUCCESS = "密码重置成功，请使用新密码登录";
     public static final String CANNOT_DELETE_SELF = "不能删除当前登录用户";
     public static final String WRONG_OLD_PASSWORD = "原密码错误";
     public static final String PASSWORD_REQUIRED = "密码不能为空";

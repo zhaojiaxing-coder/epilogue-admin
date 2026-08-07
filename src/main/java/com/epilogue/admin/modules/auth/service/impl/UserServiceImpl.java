@@ -14,6 +14,8 @@ import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.modules.auth.dto.PasswordRequest;
 import com.epilogue.admin.modules.auth.dto.ProfileRequest;
+import com.epilogue.admin.modules.auth.dto.RegisterRequest;
+import com.epilogue.admin.modules.auth.dto.ForgotPasswordRequest;
 import com.epilogue.admin.modules.auth.dto.UserRequest;
 import com.epilogue.admin.modules.auth.mapper.UserMapper;
 import com.epilogue.admin.modules.auth.model.User;
@@ -157,5 +159,42 @@ public class UserServiceImpl implements UserService {
         }
         user.changePassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(user);
+    }
+
+    @Override
+    public void register(RegisterRequest request) {
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getUsername, request.getUsername());
+        if (userMapper.selectCount(wrapper) > 0) {
+            throw new ServiceException(Messages.USERNAME_EXISTS);
+        }
+        User user = User.create(request.getUsername(),
+                passwordEncoder.encode(request.getPassword()), request.getNickname());
+        user.setPhone(request.getPhone());
+        user.setEmail(request.getEmail());
+        user.setRole(RoleConstants.NORMAL_USER);
+        userMapper.insert(user);
+    }
+
+    @Override
+    public void resetPasswordByVerification(ForgotPasswordRequest request) {
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getUsername, request.getUsername());
+        User user = userMapper.selectOne(wrapper);
+        // 用户不存在或预留凭证（手机号/邮箱）不匹配，均返回统一错误，避免暴露账号是否存在
+        if (user == null || !credentialMatches(user, request.getCredential())) {
+            throw new ServiceException(Messages.FORGOT_VERIFY_FAILED);
+        }
+        user.changePassword(passwordEncoder.encode(request.getNewPassword()));
+        userMapper.updateById(user);
+    }
+
+    /** 预留凭证与用户的手机号或邮箱之一一致即通过。 */
+    private boolean credentialMatches(User user, String credential) {
+        if (credential == null || credential.isBlank()) {
+            return false;
+        }
+        String c = credential.trim();
+        return c.equals(user.getPhone()) || c.equalsIgnoreCase(user.getEmail());
     }
 }

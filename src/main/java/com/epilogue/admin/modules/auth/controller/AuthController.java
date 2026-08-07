@@ -7,8 +7,11 @@ import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.util.ServletUtils;
 import com.epilogue.admin.modules.auth.dto.LoginRequest;
 import com.epilogue.admin.modules.auth.dto.LoginResponse;
+import com.epilogue.admin.modules.auth.dto.RegisterRequest;
+import com.epilogue.admin.modules.auth.dto.ForgotPasswordRequest;
 import com.epilogue.admin.modules.auth.dto.UserProfileResponse;
 import com.epilogue.admin.modules.auth.service.AuthService;
+import com.epilogue.admin.modules.auth.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,9 +32,27 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final UserService userService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, UserService userService) {
         this.authService = authService;
+        this.userService = userService;
+    }
+
+    @Operation(summary = "用户注册")
+    @OperationLog(title = "登录管理", businessType = BusinessType.CREATE)
+    @PostMapping("/register")
+    public ApiResponse register(@Valid @RequestBody RegisterRequest request) {
+        userService.register(request);
+        return ApiResponse.success(Messages.REGISTER_SUCCESS);
+    }
+
+    @Operation(summary = "忘记密码（预留信息核验后重置）")
+    @OperationLog(title = "登录管理", businessType = BusinessType.UPDATE)
+    @PostMapping("/forgot-password")
+    public ApiResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        userService.resetPasswordByVerification(request);
+        return ApiResponse.success(Messages.PASSWORD_RESET_SUCCESS);
     }
 
     @Operation(summary = "用户登录")
