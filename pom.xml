@@ -48,11 +48,25 @@
             <artifactId>spring-boot-starter-log4j2</artifactId>
         </dependency>
 
-        <!-- knife4j API 操作文档 -->
+        <!-- knife4j API 操作文档（4.5.0 UI；springdoc 显式升级见下，适配 Spring Boot 3.5） -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-            <version>4.4.0</version>
+            <version>4.5.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springdoc</groupId>
+                    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 显式升级 springdoc 至 2.7.0，修复 knife4j 内置 2.3.0 与 Spring 6.2
+             （ControllerAdviceBean 构造器变更）的 NoSuchMethodError -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.7.0</version>
         </dependency>
 
         <dependency>
