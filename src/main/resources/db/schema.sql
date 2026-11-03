@@ -75,7 +75,8 @@ CREATE TABLE sys_menu (
     hidden      TINYINT(1)   DEFAULT 0 COMMENT '是否隐藏：0显示，1隐藏',
     status      CHAR(1)      DEFAULT '0' COMMENT '状态：0正常，1停用',
     create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+    update_time DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    del_flag    CHAR(1)      DEFAULT '0' COMMENT '删除标记：0正常，2删除'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统菜单表';
 
 INSERT INTO sys_menu (title, path, component, icon, sort, hidden, status) VALUES
@@ -148,7 +149,8 @@ CREATE TABLE sys_dict_type (
     status      CHAR(1)      DEFAULT '0' COMMENT '状态：0正常，1停用',
     remark      VARCHAR(255) DEFAULT NULL COMMENT '备注',
     create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+    update_time DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    del_flag    CHAR(1)      DEFAULT '0' COMMENT '删除标记：0正常，2删除'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='字典类型表';
 
 CREATE TABLE sys_dict_data (
@@ -161,6 +163,7 @@ CREATE TABLE sys_dict_data (
     remark      VARCHAR(255) DEFAULT NULL COMMENT '备注',
     create_time DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    del_flag    CHAR(1)      DEFAULT '0' COMMENT '删除标记：0正常，2删除',
     INDEX idx_dict_type (dict_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='字典数据表';
 
@@ -192,7 +195,8 @@ CREATE TABLE sys_config (
     config_type  CHAR(1)      DEFAULT 'N' COMMENT '是否系统内置：Y是，N否',
     remark       VARCHAR(255) DEFAULT NULL COMMENT '备注',
     create_time  DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+    update_time  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    del_flag     CHAR(1)      DEFAULT '0' COMMENT '删除标记：0正常，2删除'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='参数配置表';
 
 INSERT INTO sys_config (config_name, config_key, config_value, config_type, remark) VALUES

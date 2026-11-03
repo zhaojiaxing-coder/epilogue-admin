@@ -5,9 +5,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
 
 /**
  * 表格数据列表查询参数
@@ -47,5 +49,15 @@ public class TableDataQuery implements Serializable {
     @Schema(description = "状态，最多 20 个字符", example = "已完成")
     @Size(max = 20, message = "状态长度不能超过 20 个字符")
     private String status;
+
+    // 日期区间起（含），格式 yyyy-MM-dd
+    @Schema(description = "开始日期（含），格式 yyyy-MM-dd", example = "2026-06-01")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateFrom;
+
+    // 日期区间止（含），格式 yyyy-MM-dd
+    @Schema(description = "结束日期（含），格式 yyyy-MM-dd", example = "2026-06-30")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateTo;
 
 }

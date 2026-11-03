@@ -58,6 +58,13 @@ public class DictServiceImpl implements DictService {
     @Transactional
     @CacheEvict(value = "dicts", allEntries = true)
     public void deleteType(Long id) {
+        // 字典值没有外键约束，只删类型会留下孤立的字典数据：
+        // 同名字典类型后来被重建时，会把这些历史字典值一起"复活"出来。
+        DictType type = dictTypeMapper.selectById(id);
+        if (type != null && type.getDictType() != null && !type.getDictType().isBlank()) {
+            dictDataMapper.delete(new LambdaQueryWrapper<DictData>()
+                    .eq(DictData::getDictType, type.getDictType()));
+        }
         dictTypeMapper.deleteById(id);
     }
 

@@ -22,6 +22,8 @@ public final class Constants {
     // Redis Key 前缀
     public static final String LOGIN_TOKEN_KEY = "login_tokens:";
     public static final String LOGIN_FAIL_KEY = "login_fail:";
+    /** 用户 -> 其名下全部登录令牌的集合，改密/重置密码时据此批量踢下线。 */
+    public static final String USER_TOKENS_KEY = "login_user_tokens:";
 
     // RabbitMQ
     public static final String LOGIN_EVENT_EXCHANGE = "auth.user.logged_in";

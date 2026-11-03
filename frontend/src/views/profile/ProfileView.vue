@@ -288,7 +288,7 @@ const operationLogs = ref<ProfileLogItem[]>([])
 
 async function fetchLogs() {
   try {
-    const res = await request.get('/operation-log/list', { params: { page: 1, size: 10 } })
+    const res = await request.get('/system/operation-log/my', { params: { page: 1, size: 10 } })
     const rows = res.data?.rows || []
     operationLogs.value = rows.map((log: Record<string, unknown>, idx: number) => ({
       id: (log.id as number | string) || idx,

@@ -49,6 +49,20 @@ public class OperationLogServiceImpl implements OperationLogService {
     }
 
     @Override
+    public IPage<OperationLog> pageOwn(OperationLogQuery query, String operatorName) {
+        LambdaQueryWrapper<OperationLog> wrapper = new LambdaQueryWrapper<>();
+        // 操作人由登录态决定，忽略前端可能传入的 operatorName，避免越权查看他人日志。
+        wrapper.eq(OperationLog::getOperatorName, operatorName);
+        if (query.getBusinessType() != null && !query.getBusinessType().isBlank()) {
+            wrapper.eq(OperationLog::getBusinessType, query.getBusinessType());
+        }
+        wrapper.orderByDesc(OperationLog::getCreateTime).orderByDesc(OperationLog::getId);
+
+        Page<OperationLog> page = new Page<>(query.getPage(), query.getSize());
+        return operationLogMapper.selectPage(page, wrapper);
+    }
+
+    @Override
     @Transactional
     public void save(OperationLog log) {
         operationLogMapper.insert(log);

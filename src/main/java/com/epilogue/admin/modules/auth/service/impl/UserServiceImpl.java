@@ -12,6 +12,7 @@ import com.epilogue.admin.common.exception.ErrorCode;
 import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.common.foundation.CommonPageQuery;
+import com.epilogue.admin.common.security.TokenService;
 import com.epilogue.admin.modules.auth.dto.PasswordRequest;
 import com.epilogue.admin.modules.auth.dto.ProfileRequest;
 import com.epilogue.admin.modules.auth.dto.RegisterRequest;
@@ -41,6 +42,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final AuthenticationService authenticationService;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     @Override
     public TableDataInfo listPage(CommonPageQuery query) {
@@ -67,9 +69,7 @@ public class UserServiceImpl implements UserService {
             throw new ServiceException(ErrorCode.PARAM_VALIDATION_FAILED, Messages.VALIDATION_FAILED,
                     List.of(Map.of("field", "password", "message", Messages.PASSWORD_REQUIRED)));
         }
-        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(User::getUsername, request.getUsername());
-        if (userMapper.selectCount(wrapper) > 0) {
+        if (userMapper.countByUsernameIncludingDeleted(request.getUsername()) > 0) {
             throw new ServiceException(Messages.USERNAME_EXISTS);
         }
         User user = User.create(request.getUsername(), passwordEncoder.encode(request.getPassword()), request.getNickname());
@@ -110,6 +110,8 @@ public class UserServiceImpl implements UserService {
         }
         user.changePassword(passwordEncoder.encode(Constants.DEFAULT_PASSWORD));
         userMapper.updateById(user);
+        // 管理员重置密码后，被重置账号已存在的会话必须立即失效。
+        tokenService.removeAllTokensForUser(id);
     }
 
     @Override
@@ -159,13 +161,13 @@ public class UserServiceImpl implements UserService {
         }
         user.changePassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(user);
+        // 改密后踢掉其它设备的旧会话：密码泄露场景下，"改密码"必须真的把攻击者挤下线。
+        tokenService.removeAllTokensForUser(userId);
     }
 
     @Override
     public void register(RegisterRequest request) {
-        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(User::getUsername, request.getUsername());
-        if (userMapper.selectCount(wrapper) > 0) {
+        if (userMapper.countByUsernameIncludingDeleted(request.getUsername()) > 0) {
             throw new ServiceException(Messages.USERNAME_EXISTS);
         }
         User user = User.create(request.getUsername(),
@@ -187,6 +189,8 @@ public class UserServiceImpl implements UserService {
         }
         user.changePassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(user);
+        // 忘了密码走这里重置：同样要让旧会话失效，否则被盗号后重置密码形同虚设。
+        tokenService.removeAllTokensForUser(user.getId());
     }
 
     /** 预留凭证与用户的手机号或邮箱之一一致即通过。 */

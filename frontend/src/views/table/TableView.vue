@@ -21,6 +21,7 @@
       <el-date-picker
         v-model="searchForm.dateRange"
         type="daterange"
+        value-format="YYYY-MM-DD"
         range-separator="至"
         start-placeholder="开始日期"
         end-placeholder="结束日期"
@@ -190,7 +191,8 @@ import SkeletonTable from '@/components/SkeletonTable.vue'
 const searchForm = reactive({
   keyword: '',
   category: '',
-  dateRange: null,
+  // element-plus daterange + value-format 返回 [开始, 结束] 字符串数组
+  dateRange: null as [string, string] | null,
   status: ''
 })
 
@@ -209,12 +211,17 @@ const pagination = reactive({ page: 1, size: 10, total: 0 })
 async function fetchData() {
   tableLoading.value = true
   try {
+    // 日期区间是 daterange 的两元素数组（value-format 统一成 YYYY-MM-DD），
+    // 之前完全没带给后端，导致"选了日期也不生效"。
+    const range = searchForm.dateRange
     const params = {
       page: pagination.page,
       size: pagination.size,
       keyword: debouncedKeyword.value || undefined,
       category: searchForm.category || undefined,
-      status: searchForm.status || undefined
+      status: searchForm.status || undefined,
+      dateFrom: range?.[0] || undefined,
+      dateTo: range?.[1] || undefined
     }
     const res = await request.get('/table/list', { params })
     pagination.total = res.data.total

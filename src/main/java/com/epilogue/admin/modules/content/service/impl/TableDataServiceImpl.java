@@ -5,6 +5,7 @@ import com.epilogue.admin.modules.content.service.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.epilogue.admin.modules.content.dto.TableDataQuery;
 import com.epilogue.admin.modules.content.mapper.TableDataMapper;
 import com.epilogue.admin.modules.content.model.TableData;
 import com.epilogue.admin.modules.content.service.TableDataService;
@@ -26,19 +27,26 @@ public class TableDataServiceImpl implements TableDataService {
     }
 
     @Override
-    public IPage<TableData> listPage(int page, int size, String keyword, String category, String status) {
+    public IPage<TableData> listPage(TableDataQuery query) {
         LambdaQueryWrapper<TableData> w = new LambdaQueryWrapper<>();
-        if (keyword != null && !keyword.isEmpty()) {
-            w.like(TableData::getName, keyword);
+        if (query.getKeyword() != null && !query.getKeyword().isEmpty()) {
+            w.like(TableData::getName, query.getKeyword());
         }
-        if (category != null && !category.isEmpty()) {
-            w.eq(TableData::getCategory, category);
+        if (query.getCategory() != null && !query.getCategory().isEmpty()) {
+            w.eq(TableData::getCategory, query.getCategory());
         }
-        if (status != null && !status.isEmpty()) {
-            w.eq(TableData::getStatus, status);
+        if (query.getStatus() != null && !query.getStatus().isEmpty()) {
+            w.eq(TableData::getStatus, query.getStatus());
+        }
+        // 日期筛选是闭区间：用户选的起止日期都应被包含。
+        if (query.getDateFrom() != null) {
+            w.ge(TableData::getDate, query.getDateFrom());
+        }
+        if (query.getDateTo() != null) {
+            w.le(TableData::getDate, query.getDateTo());
         }
         w.orderByDesc(TableData::getCreateTime);
-        return tableDataMapper.selectPage(new Page<>(page, size), w);
+        return tableDataMapper.selectPage(new Page<>(query.getPage(), query.getSize()), w);
     }
 
     @Override

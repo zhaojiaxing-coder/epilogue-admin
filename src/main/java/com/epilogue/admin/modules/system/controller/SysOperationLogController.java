@@ -5,6 +5,8 @@ import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.common.foundation.ApiResponse;
 import com.epilogue.admin.common.foundation.TableDataInfo;
+import com.epilogue.admin.common.exception.ErrorCode;
+import com.epilogue.admin.common.exception.ServiceException;
 import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.system.dto.OperationLogQuery;
@@ -33,6 +35,17 @@ public class SysOperationLogController {
     @RequireAdmin
     public ApiResponse list(@Valid OperationLogQuery query) {
         var page = operationLogService.page(query);
+        return ApiResponse.success(new TableDataInfo(page.getTotal(), page.getRecords()));
+    }
+
+    @Operation(summary = "查询我的操作日志")
+    @GetMapping("/my")
+    public ApiResponse my(@Valid OperationLogQuery query) {
+        String username = SecurityUtils.getUsername();
+        if (username == null) {
+            throw new ServiceException(ErrorCode.UNAUTHORIZED);
+        }
+        var page = operationLogService.pageOwn(query, username);
         return ApiResponse.success(new TableDataInfo(page.getTotal(), page.getRecords()));
     }
 

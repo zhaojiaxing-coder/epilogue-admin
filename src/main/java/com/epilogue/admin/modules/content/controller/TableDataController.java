@@ -41,9 +41,7 @@ public class TableDataController {
     @OperationLog(title = "数据管理", businessType = BusinessType.QUERY)
     @GetMapping("/list")
     public ApiResponse list(@Valid TableDataQuery query) {
-        IPage<TableData> page = tableDataService.listPage(
-                query.getPage(), query.getSize(),
-                query.getKeyword(), query.getCategory(), query.getStatus());
+        IPage<TableData> page = tableDataService.listPage(query);
 
         List<TableDataResponse> responseList = page.getRecords().stream()
                 .map(this::toResponse)

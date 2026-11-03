@@ -11,6 +11,7 @@ import com.epilogue.admin.modules.notification.model.Notification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -52,6 +53,8 @@ public class NotificationServiceImpl implements NotificationService {
         w.eq(Notification::getTargetUser, userId);
         Notification update = new Notification();
         update.setIsRead(1);
+        // read_time 不写就永远为 null：列表里无法展示"何时已读"，也无法按已读时间清理。
+        update.setReadTime(LocalDateTime.now());
         notificationMapper.update(update, w);
     }
 
@@ -66,6 +69,7 @@ public class NotificationServiceImpl implements NotificationService {
             .eq(Notification::getTargetUser, userId);
         Notification update = new Notification();
         update.setIsRead(1);
+        update.setReadTime(LocalDateTime.now());
         notificationMapper.update(update, w);
     }
 

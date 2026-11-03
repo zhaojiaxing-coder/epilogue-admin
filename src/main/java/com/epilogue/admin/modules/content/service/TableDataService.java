@@ -1,6 +1,7 @@
 package com.epilogue.admin.modules.content.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.epilogue.admin.modules.content.dto.TableDataQuery;
 import com.epilogue.admin.modules.content.model.TableData;
 
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.List;
  */
 public interface TableDataService {
 
-    IPage<TableData> listPage(int page, int size, String keyword, String category, String status);
+    IPage<TableData> listPage(TableDataQuery query);
 
     TableData getById(Long id);
 

@@ -3,6 +3,7 @@ package com.epilogue.admin.modules.system.controller;
 import com.epilogue.admin.common.log.OperationLog;
 import com.epilogue.admin.common.log.BusinessType;
 import com.epilogue.admin.common.foundation.ApiResponse;
+import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import com.epilogue.admin.common.util.SecurityUtils;
 import com.epilogue.admin.modules.system.model.Config;
@@ -31,8 +32,8 @@ public class SysConfigController {
     @Operation(summary = "查询参数列表")
     @GetMapping("/list")
     @RequireAdmin
-    public ApiResponse list() {
-        return ApiResponse.success(configService.listAll());
+    public ApiResponse list(@Valid CommonPageQuery query) {
+        return ApiResponse.success(configService.listPage(query));
     }
 
     @Operation(summary = "根据键名查询参数值")

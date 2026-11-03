@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -22,6 +23,9 @@ public class TokenService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final UserMapper userMapper;
+
+    /** 用户 -> 令牌集合 的 key 前缀，与 {@link Constants#LOGIN_TOKEN_KEY} 配套使用。 */
+    private static final String USER_TOKENS_KEY = Constants.USER_TOKENS_KEY;
 
     public TokenService(RedisTemplate<String, Object> redisTemplate, UserMapper userMapper) {
         this.redisTemplate = Objects.requireNonNull(redisTemplate, "RedisTemplate must not be null");
@@ -46,7 +50,36 @@ public class TokenService {
         String token = UUID.randomUUID().toString().replace("-", "");
         String key = Constants.LOGIN_TOKEN_KEY + token;
         redisTemplate.opsForValue().set(key, user, Constants.TOKEN_EXPIRE_MINUTES, TimeUnit.MINUTES);
+        // 额外登记"用户 -> 令牌集合"，改密/重置密码时才能把该用户的全部会话一次性踢掉。
+        redisTemplate.opsForSet().add(USER_TOKENS_KEY + user.getId(), token);
+        // 集合与令牌同寿命：后续每次鉴权都会给集合续期（见 validateToken），
+        // 否则集合先过期、令牌还在，改密时就会漏踢活跃会话。
+        redisTemplate.expire(USER_TOKENS_KEY + user.getId(), Constants.TOKEN_EXPIRE_MINUTES, TimeUnit.MINUTES);
         return token;
+    }
+
+    /**
+     * 清空指定用户的全部登录会话。
+     *
+     * <p>改密、重置密码后必须调用，否则旧令牌在 TTL 到期前仍然有效——
+     * 密码被泄露后"改密码"并不能把攻击者挤下线。</p>
+     *
+     * @param userId 用户 ID
+     */
+    public void removeAllTokensForUser(Long userId) {
+        if (userId == null) {
+            return;
+        }
+        String setKey = USER_TOKENS_KEY + userId;
+        Set<Object> tokens = redisTemplate.opsForSet().members(setKey);
+        if (tokens != null) {
+            for (Object token : tokens) {
+                if (token != null) {
+                    redisTemplate.delete(Constants.LOGIN_TOKEN_KEY + token);
+                }
+            }
+        }
+        redisTemplate.delete(setKey);
     }
 
     /**
@@ -54,8 +87,8 @@ public class TokenService {
      *
      * <p>以数据库中的当前用户为准（Redis 仅作会话存在性凭证）：校验用户仍存在且处于启用状态。
      * 注意：不比对密码——因为 {@link User#getPassword()} 标注了 {@code @JsonIgnore}，
-     * 存入 Redis 时会被剔除，取回恒为 null，比对必然失败。改密后使旧会话失效应由
-     * 改密时主动 {@link #removeToken(String)} 或清理该用户的会话来实现。</p>
+     * 存入 Redis 时会被剔除，取回恒为 null，比对必然失败。改密后使旧会话失效由
+     * {@link #removeAllTokensForUser(Long)} 负责，改密/重置密码的业务代码里已显式调用。</p>
      */
     public Optional<User> validateToken(String token) {
         if (token == null || token.isBlank()) {
@@ -71,6 +104,9 @@ public class TokenService {
             redisTemplate.delete(key);
             return Optional.empty();
         }
+        // 与令牌同步续期"用户 -> 令牌集合"，保证改密时能覆盖长时间活跃的会话。
+        redisTemplate.expire(USER_TOKENS_KEY + currentUser.getId(),
+                Constants.TOKEN_EXPIRE_MINUTES, TimeUnit.MINUTES);
         return Optional.of(currentUser);
     }
 
