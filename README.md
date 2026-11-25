@@ -1,6 +1,49 @@
 # Epilogue Admin
 
-> AI 数据管理工作台 — 面向毕业设计展示的智能后台管理系统
+<p align="center">
+  <b>双判据缓存挡住答案不同的查询。</b><br/>
+  <sub>AI 数据管理工作台 · 自然语言 → SQL 安全校验 → 双判据缓存召回 → 表格/图表/洞察</sub>
+</p>
+
+<p align="center">
+  <a href="https://gitee.com/have-a-cup-of-java11/Epilogue Admin"><img src="https://gitee.com/have-a-cup-of-java11/Epilogue Admin/badge/star.svg?theme=dark" alt="Gitee Star"></a>
+  <a href="https://gitee.com/have-a-cup-of-java11/Epilogue Admin"><img src="https://gitee.com/have-a-cup-of-java11/Epilogue Admin/badge/fork.svg?theme=dark" alt="Gitee Fork"></a>
+  <br/>
+  <img src="https://img.shields.io/badge/Java-17-2F74C0?style=flat-square&logo=openjdk&logoColor=white" alt="Java">
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.14-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring%20Boot">
+  <img src="https://img.shields.io/badge/MyBatis%20Plus-3.5.7-4479A1?style=flat-square" alt="MyBatis%20Plus">
+  <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis">
+  <img src="https://img.shields.io/badge/RabbitMQ-3-FF6600?style=flat-square&logo=rabbitmq&logoColor=white" alt="RabbitMQ">
+  <img src="https://img.shields.io/badge/PostgreSQL-PGVector-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Vue-3.4-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue">
+  <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
+</p>
+
+<p align="center">
+  <sub><code>30% 覆盖率门槛 · 实测约 60%</code> · <code>3 个大模型密钥</code> · <code>8088 前端 / 18080 后端</code> · <code>双判据缓存匹配</code></sub>
+</p>
+
+---
+
+## 流程
+
+```mermaid
+flowchart LR
+  A["Vue 3 前端"] -->|"Nginx / Vite DevServer"| B["Spring Boot 3 后端"]
+  B --> C{"双判据语义缓存"}
+  C -->|"pgvector Top-K 召回"| D["表/列/聚合 · 谓词 · AST 结构校验"]
+  D -->|"命中"| E["返回缓存结果"]
+  D -->|"未命中"| F["JSqlParser AST 白名单 + 只读数据源"]
+  F --> G["大模型生成只读 SQL"]
+  G --> H["MySQL / PGVector 查询"]
+  H --> I["表格 / 图表 / 洞察"]
+  I -->|"写缓存"| C
+  B --> J["Redis Token · SSE 进度推送"]
+```
+
+---
 
 ## 项目简介
 
