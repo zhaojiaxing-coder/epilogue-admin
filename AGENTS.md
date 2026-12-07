@@ -32,6 +32,8 @@ npm --prefix frontend run test                        # 前端 Vitest（单次�
 
 ## 工作流程
 
+架构降熵或连接生命周期任务：先读 `docs/governance/PROGRESS.md` 与 `docs/governance/TASKS.md`，再按需读该目录的 ADR；未运行的守卫不视为验收通过。
+
 1. 复述任务类型和将要读取的 reference。
 2. 只读取相关 reference；不要为了小任务全仓扫描。
 3. 按模块边界修改代码，避免顺手重构无关文件。

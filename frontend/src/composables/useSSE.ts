@@ -17,52 +17,73 @@ export function useSSE() {
   const notifications = ref<NotificationItem[]>([])
   const unreadCount = ref(0)
   let eventSource: EventSource | null = null
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  let generation = 0
+  let connecting = false
+  let active = false
+  let disposed = false
+
+  function scheduleReconnect() {
+    if (!active || reconnectTimer !== null) return
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null
+      void connect()
+    }, 5000)
+  }
 
   async function connect() {
+    if (disposed || connecting || eventSource || reconnectTimer !== null) return
     const token = sessionStorage.getItem('token')
     if (!token) return
 
-    // 先在正常鉴权下换取短期一次性票据，避免登录 token 暴露到 SSE 的 URL
-    let ticket: string
+    active = true
+    connecting = true
+    const currentGeneration = generation
     try {
       const res = await request.post('/notification/subscribe-ticket')
-      ticket = (res.data as { ticket?: string })?.ticket || ''
+      if (!active || currentGeneration !== generation) return
+      const ticket = (res.data as { ticket?: string })?.ticket || ''
       if (!ticket) return
-    } catch {
-      // 票据签发失败，稍后重试
-      setTimeout(connect, 5000)
-      return
-    }
 
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
-    const url = `${baseUrl}/notification/subscribe?ticket=${encodeURIComponent(ticket)}`
+      const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
+      const url = `${baseUrl}/notification/subscribe?ticket=${encodeURIComponent(ticket)}`
+      const source = new EventSource(url)
+      eventSource = source
 
-    eventSource = new EventSource(url)
-
-    eventSource.addEventListener('connected', () => {
-      // SSE 连接成功
-    })
-
-    eventSource.addEventListener('notification', (event) => {
-      try {
-        const data = JSON.parse(event.data) as NotificationItem
-        notifications.value.unshift(data)
-        if (!data.isRead) {
-          unreadCount.value++
+      source.addEventListener('notification', (event) => {
+        if (source !== eventSource) return
+        try {
+          const data = JSON.parse(event.data) as NotificationItem
+          notifications.value.unshift(data)
+          if (!data.isRead) {
+            unreadCount.value++
+          }
+        } catch {
+          // 解析失败忽略
         }
-      } catch {
-        // 解析失败忽略
-      }
-    })
+      })
 
-    eventSource.onerror = () => {
-      eventSource?.close()
-      // 5 秒后重连
-      setTimeout(connect, 5000)
+      source.onerror = () => {
+        if (source !== eventSource) return
+        source.close()
+        eventSource = null
+        scheduleReconnect()
+      }
+    } catch {
+      if (active && currentGeneration === generation) scheduleReconnect()
+    } finally {
+      if (currentGeneration === generation) connecting = false
     }
   }
 
   function disconnect() {
+    active = false
+    generation++
+    connecting = false
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = null
+    }
     eventSource?.close()
     eventSource = null
   }
@@ -109,6 +130,7 @@ export function useSSE() {
   }
 
   onUnmounted(() => {
+    disposed = true
     disconnect()
   })
 
