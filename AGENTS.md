@@ -10,11 +10,14 @@
 mvn test                                              # 后端全量测试
 mvn test -Dtest=XxxTest                               # 单个测试类
 mvn -q test-compile                                   # 编译测试（改完先跑，比跑测试快）
-cd frontend && npm run dev                            # 前端开发服务
-cd frontend && npm run build                          # 前端构建
-cd frontend && npm run lint                           # 前端 lint
-cd frontend && npx vue-tsc --noEmit                   # 前端类型检查
+npm --prefix frontend run dev                         # 前端开发服务
+npm --prefix frontend run build                       # 类型检查 + 前端构建
+npm --prefix frontend run lint                        # 前端 lint
+npm --prefix frontend run test                        # 前端 Vitest（单次执行）
 ```
+
+命令从仓库根执行，前端脚本以 `frontend/package.json` 为准。`build` 已包含
+`vue-tsc --noEmit`；不使用可能临时下载包的 `npx` 来替代仓库已有脚本。
 
 ## 按任务读参考（不要全仓扫描）
 
@@ -25,7 +28,7 @@ cd frontend && npx vue-tsc --noEmit                   # 前端类型检查
 | AI 查询 / NL2SQL / Agent / 模型 / 文件分析 | `docs/architecture/references/ai.md` |
 | 数据库 / schema / 字段 / 初始化数据 | `docs/architecture/references/data.md` |
 | 测试、构建、交付前检查 | `docs/architecture/references/verification.md` |
-| 不确定改动面 | 先读 `docs/architecture/README.md`，再读 `new-feature-playbook.md` |
+| 不确定改动面 | 先读 `docs/architecture/README.md`，再读 `docs/architecture/new-feature-playbook.md` |
 
 ## 工作流程
 
