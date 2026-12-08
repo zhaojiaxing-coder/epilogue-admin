@@ -2,7 +2,7 @@
 
 技术栈：Java 17 · Spring Boot 3.5.14 · MyBatis-Plus · MySQL 8 · Spring Security + JWT · Vue 3.4 + Vite 5.4 + Element Plus 2.7
 
-本文件是 AI 编码 agent 的入口：先用它判断任务类型，再按需读取 `docs/architecture/references/` 中的细节文件。**不要一开始加载所有文档。**
+本文件是 AI 编码 agent 的入口：先用它判断任务类型，再按需读取 `docs/architecture/references/` 中的细节文件。
 
 ## Commands
 
@@ -30,15 +30,9 @@ npm --prefix frontend run test                        # 前端 Vitest（单次�
 | 测试、构建、交付前检查 | `docs/architecture/references/verification.md` |
 | 不确定改动面 | 先读 `docs/architecture/README.md`，再读 `docs/architecture/new-feature-playbook.md` |
 
-## 工作流程
-
-架构降熵或连接生命周期任务：先读 `docs/governance/PROGRESS.md` 与 `docs/governance/TASKS.md`，再按需读该目录的 ADR；未运行的守卫不视为验收通过。
-
-1. 复述任务类型和将要读取的 reference。
-2. 只读取相关 reference；不要为了小任务全仓扫描。
-3. 按模块边界修改代码，避免顺手重构无关文件。
-4. 协议变化必须同时检查后端 DTO/常量、前端消费、历史落库和测试。
-5. 完成后运行最小必要验证；未运行要说明原因。
+- 架构降熵或连接生命周期任务：先读 `docs/governance/PROGRESS.md` 与 `docs/governance/TASKS.md`，再按需读该目录的 ADR。
+- 按模块边界改动，不顺手重构无关文件；协议变化必须同时检查后端 DTO/常量、前端消费、历史落库和测试。
+- 未运行的守卫不视为验收通过；没跑要说明原因。
 
 ## ✅ Always
 
@@ -58,7 +52,3 @@ npm --prefix frontend run test                        # 前端 Vitest（单次�
 - AI 模块新增 stage / cache level / chart type / response field 时不同步 `frontend/src/views/ai`。
 - `git add -A` / `git add .`（工作区可能有其他 agent 的未完成改动）。
 - 密钥写进仓库（一律环境变量）。
-
-## 验证本文件生效
-
-新开一个 agent 会话，先问一句：「你加载了哪些项目指令文件？这个仓库跑后端测试用什么命令？」——答不上 `mvn test` 或上面 Commands 区里的命令，说明本文件没被加载，先解决加载问题再开始干活。
