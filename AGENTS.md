@@ -2,7 +2,7 @@
 
 技术栈：Java 17 · Spring Boot 3.5.14 · MyBatis-Plus · MySQL 8 · Spring Security + JWT · Vue 3.4 + Vite 5.4 + Element Plus 2.7
 
-本文件是 AI 编码 agent 的入口：先用它判断任务类型，再按需读取 `docs/architecture/references/` 中的细节文件。
+先按下表选择对应项目文档。改动涉及多类协议或历史数据时，逐项核对对应契约与消费方。
 
 ## Commands
 
