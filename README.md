@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://gitee.com/have-a-cup-of-java11/Epilogue Admin"><img src="https://gitee.com/have-a-cup-of-java11/Epilogue Admin/badge/star.svg?theme=dark" alt="Gitee Star"></a>
-  <a href="https://gitee.com/have-a-cup-of-java11/Epilogue Admin"><img src="https://gitee.com/have-a-cup-of-java11/Epilogue Admin/badge/fork.svg?theme=dark" alt="Gitee Fork"></a>
+  <a href="https://gitee.com/have-a-cup-of-java11/epilogue-admin"><img src="https://gitee.com/have-a-cup-of-java11/epilogue-admin/badge/star.svg?theme=dark" alt="Gitee Star"></a>
+  <a href="https://gitee.com/have-a-cup-of-java11/epilogue-admin"><img src="https://gitee.com/have-a-cup-of-java11/epilogue-admin/badge/fork.svg?theme=dark" alt="Gitee Fork"></a>
   <br/>
   <img src="https://img.shields.io/badge/Java-17-2F74C0?style=flat-square&logo=openjdk&logoColor=white" alt="Java">
   <img src="https://img.shields.io/badge/Spring%20Boot-3.5.14-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring%20Boot">
