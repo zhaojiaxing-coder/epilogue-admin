@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞
+    url: https://github.com/zhaojiaxing-coder/epilogue-admin/security/advisories/new
+    about: 请勿公开报告安全问题，使用 private advisory
+  - name: 使用问题与讨论
+    url: https://github.com/zhaojiaxing-coder/epilogue-admin/discussions
+    about: 部署、配置或用法问题请在 Discussions 提问
