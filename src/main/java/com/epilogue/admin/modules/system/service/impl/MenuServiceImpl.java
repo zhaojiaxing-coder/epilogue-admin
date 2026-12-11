@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 public class MenuServiceImpl implements MenuService {
 
     private static final Set<String> ADMIN_ONLY_PATHS = Set.of(
-        "/operation-log", "/dict", "/config"
+        "/operation-log", "/dict", "/config", "/ai-query"
     );
 
     private final MenuMapper menuMapper;

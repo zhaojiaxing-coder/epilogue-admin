@@ -95,6 +95,28 @@ class SqlSafetyValidatorTest {
     }
 
     @Test
+    @DisplayName("拒绝查询系统配置值与用户文档正文")
+    void rejectConfigValueAndDocumentText() {
+        assertTrue(validator.validateAndNormalize("select id, config_value from sys_config")
+                .reason().contains("敏感字段"));
+        assertTrue(validator.validateAndNormalize("select id, ocr_text from ai_file_analysis_history")
+                .reason().contains("敏感字段"));
+        assertTrue(validator.validateAndNormalize("select id, description from ai_file_analysis_history")
+                .reason().contains("敏感字段"));
+    }
+
+    @Test
+    @DisplayName("拒绝持有行锁的查询")
+    void rejectLockingSelect() {
+        SqlSafetyValidator.ValidationResult result = validator.validateAndNormalize(
+                "select id from sys_user for update"
+        );
+
+        assertFalse(result.valid());
+        assertTrue(result.reason().contains("行锁"));
+    }
+
+    @Test
     @DisplayName("拒绝多语句和分号拼接")
     void rejectMultiStatements() {
         SqlSafetyValidator.ValidationResult result = validator.validateAndNormalize(

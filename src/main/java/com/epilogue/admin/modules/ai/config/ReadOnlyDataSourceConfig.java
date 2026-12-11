@@ -1,6 +1,8 @@
 package com.epilogue.admin.modules.ai.config;
 
 import com.zaxxer.hikari.HikariDataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.jdbc.DataSourceBuilder;
@@ -18,6 +20,8 @@ import javax.sql.DataSource;
 @Configuration
 public class ReadOnlyDataSourceConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(ReadOnlyDataSourceConfig.class);
+
     @Value("${spring.datasource.readonly.url:${spring.datasource.url}}")
     private String url;
 
@@ -29,6 +33,10 @@ public class ReadOnlyDataSourceConfig {
 
     @Value("${spring.datasource.readonly.driver-class-name:com.mysql.cj.jdbc.Driver}")
     private String driverClassName;
+
+    /** 主数据源账号；用于检测只读配置是否退化为可写账号。 */
+    @Value("${spring.datasource.username:}")
+    private String primaryUsername;
 
     @Value("${ai.nl2sql.cache.max-results:500}")
     private int maxResults;
@@ -49,6 +57,12 @@ public class ReadOnlyDataSourceConfig {
         dataSource.setMaxLifetime(1200000);
         dataSource.setIdleTimeout(300000);
         dataSource.setConnectionTimeout(20000);
+        // 纵深防御：即使账号本身可写，也把连接会话置为只读事务，避免 NL2SQL 链路产生写入。
+        dataSource.setReadOnly(true);
+        if (username != null && username.equals(primaryUsername)) {
+            log.warn("AI 只读数据源与主数据源使用同一账号（{}），已强制会话只读；生产环境应配置独立的只读账号",
+                    username);
+        }
         return dataSource;
     }
 

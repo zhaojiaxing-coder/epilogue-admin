@@ -46,11 +46,13 @@
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
+import { useUserStore } from '@/stores/user'
 import type { Component } from 'vue'
 import { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const appStore = useAppStore()
+const userStore = useUserStore()
 
 const iconMap: Record<string, Component> = { ChatDotRound, Collection, DataAnalysis, Document, Edit, Folder, List, Menu, Odometer, Picture, Setting, User, UserFilled }
 
@@ -69,9 +71,12 @@ const fallbackMenus = [
   { id: 12, title: '数据大屏', path: '/data-screen', icon: 'DataAnalysis', hidden: false }
 ]
 
+// 与后端 MenuServiceImpl.ADMIN_ONLY_PATHS 保持一致：普通用户不展示管理员入口
+const ADMIN_ONLY_PATHS = ['/operation-log', '/dict', '/config', '/user', '/ai-query']
+
 const visibleMenus = computed(() => {
   const menus = appStore.menus.length ? appStore.menus : fallbackMenus
-  return menus.filter(menu => !menu.hidden)
+  return menus.filter(menu => !menu.hidden && (userStore.isAdmin || !ADMIN_ONLY_PATHS.includes(menu.path)))
 })
 
 // 当前激活的菜单项

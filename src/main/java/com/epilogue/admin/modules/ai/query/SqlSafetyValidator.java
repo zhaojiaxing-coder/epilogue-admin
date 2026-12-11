@@ -91,6 +91,12 @@ public class SqlSafetyValidator {
             return ValidationResult.invalid("禁止 SELECT INTO 文件导出");
         }
 
+        // 只读查询不应持有行锁：FOR UPDATE / LOCK IN SHARE MODE 会阻塞正常业务写入。
+        if (Pattern.compile("(?i)\\bfor\\s+update\\b").matcher(withoutLiterals).find()
+                || Pattern.compile("(?i)\\block\\s+in\\s+share\\s+mode\\b").matcher(withoutLiterals).find()) {
+            return ValidationResult.invalid("禁止查询语句持有行锁");
+        }
+
         if (containsSelectAll(withoutLiterals)) {
             return ValidationResult.invalid("禁止使用 SELECT *，请显式选择字段");
         }

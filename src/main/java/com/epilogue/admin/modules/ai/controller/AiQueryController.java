@@ -18,6 +18,7 @@ import com.epilogue.admin.modules.ai.model.AiQueryResult;
 import com.epilogue.admin.modules.ai.service.AiQueryService;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.common.security.AuthenticationContextHolder;
+import com.epilogue.admin.common.security.annotation.RequireAdmin;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
@@ -75,6 +76,7 @@ public class AiQueryController {
 
     @Operation(summary = "自然语言查询", description = "输入自然语言问题，AI 自动生成 SQL 并返回查询结果")
     @OperationLog(title = "AI 智能查询", businessType = BusinessType.QUERY)
+    @RequireAdmin
     @PostMapping("/query")
     public ApiResponse query(@Valid @RequestBody Nl2SqlRequest request) {
         try {
@@ -87,6 +89,7 @@ public class AiQueryController {
     }
 
     @Operation(summary = "创建 AI 查询流式任务", description = "通过正常鉴权创建短期 taskId，避免 EventSource URL 暴露登录 token")
+    @RequireAdmin
     @PostMapping("/query-tasks")
     public ApiResponse<AiQueryTaskResponse> createQueryTask(@Valid @RequestBody Nl2SqlRequest request) {
         try {
@@ -100,6 +103,7 @@ public class AiQueryController {
     }
 
     @Operation(summary = "查询 AI 查询任务状态", description = "用于前端轮询短期 SSE 任务状态和失败原因")
+    @RequireAdmin
     @GetMapping("/query-tasks/{taskId}")
     public ApiResponse<Map<String, Object>> getQueryTask(@PathVariable String taskId) {
         QueryTask task = taskRegistry.get(taskId)
