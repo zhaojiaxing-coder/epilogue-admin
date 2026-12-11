@@ -1,0 +1,55 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量提供可复现的步骤；安全漏洞不要在这里公开，请按 SECURITY.md 私下报告。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么，你期望什么
+      placeholder: 实际行为 / 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 …
+        2. 输入 …
+        3. 看到 …
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: 影响模块
+      options:
+        - NL2SQL / 双判据缓存
+        - 身份与权限
+        - 前端
+        - 部署 / 中间件
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 相关堆栈、接口响应或页面截图
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 分支
+      placeholder: master / commit 短哈希
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      placeholder: OS / JDK / Node / MySQL / PostgreSQL 版本

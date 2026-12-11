@@ -1,0 +1,44 @@
+# Epilogue Admin
+
+> AI 数据管理工作台：自然语言 → 只读 SQL → 双判据语义缓存 → 表格 / 图表 / 洞察。
+
+## 这是什么
+
+Epilogue Admin 是一个 Spring Boot 3 + Vue 3 的管理后台，核心能力是让用户用自然语言查询业务数据。它解决的关键问题是 LLM 语义缓存的误命中：向量相似不代表查询等价，「已完成订单数」和「已取消订单数」在向量空间里很近，但答案相反。
+
+## 核心机制
+
+- 双判据缓存：判据一用 pgvector 做宽松 Top-K 召回；判据二比较表、列、聚合、谓词与 AST 骨架。两条都通过才命中。
+- 判定零生成调用：查询侧结构由本地词典与规则抽取，候选侧结构在写缓存时用 JSqlParser 预解析落库。
+- 只读安全：AST 白名单、独立只读数据源、连接会话只读、NL2SQL 接口要求管理员。
+- AI 文件分析：图片 OCR 与 PDF 解析，结果结构化落库并可继续追问。
+
+## 技术栈
+
+Java 17、Spring Boot 3.5、MyBatis-Plus 3.5、Vue 3、TypeScript、MySQL 8、PostgreSQL + pgvector、Redis 7、RabbitMQ 3。
+
+## 快速开始
+
+```bash
+git clone https://github.com/zhaojiaxing-coder/epilogue-admin.git
+cd epilogue-admin
+docker-compose up --build
+```
+
+前端 http://localhost:8088，后端 http://localhost:18080，API 文档 http://localhost:18080/doc.html。
+
+## 关键文档
+
+- README.md：项目定位、双判据拆解、对比、FAQ、Roadmap
+- docs/判据二-无LLM结构获取设计.md：判据二的结构获取与判定设计
+- docs/双判据算法实现方案.md：缓存匹配算法实现
+- docs/architecture/README.md：模块边界与接入方式
+- docs/deploy.md：部署说明
+- CONTRIBUTING.md：本地开发、测试与 PR 流程
+- SECURITY.md：安全边界与漏洞报告
+
+## 常见问题
+
+- 误命中如何处理：结构不一致直接判未命中，覆盖不足时降级为不命中。
+- 为何判定不调 LLM：判定成本会抵消缓存收益。
+- 只读如何保证：AST 白名单 + 只读数据源 + 会话只读 + 管理员权限。
