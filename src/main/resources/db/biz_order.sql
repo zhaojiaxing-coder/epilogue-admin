@@ -7,6 +7,9 @@
 
 USE epilogue_admin;
 
+-- 造数递归 3000 行，默认 cte_max_recursion_depth=1000 会中止。
+SET SESSION cte_max_recursion_depth = 4000;
+
 DROP TABLE IF EXISTS biz_order;
 CREATE TABLE biz_order (
     id            BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键',
