@@ -66,7 +66,14 @@ public class DualCriteriaMatcher {
     private boolean hasHardConflict(QuerySkeleton q, QuerySkeleton cand) {
         return disjointNonEmpty(q.getAggregations(), cand.getAggregations())
                 || disjointNonEmpty(q.getGroupBy(), cand.getGroupBy())
-                || disjointNonEmpty(q.getPredicates(), cand.getPredicates());
+                || disjointNonEmpty(q.getPredicates(), cand.getPredicates())
+                // 一方带过滤、另一方不带（如「已完成订单数」vs「订单数」）时，答案必然不同。
+                || predicatesPresenceMismatch(q, cand);
+    }
+
+    /** 过滤谓词一方为空、另一方非空 → 硬冲突。 */
+    private boolean predicatesPresenceMismatch(QuerySkeleton q, QuerySkeleton cand) {
+        return q.getPredicates().isEmpty() != cand.getPredicates().isEmpty();
     }
 
     /** 两集合都非空且交集为空 → 冲突。 */

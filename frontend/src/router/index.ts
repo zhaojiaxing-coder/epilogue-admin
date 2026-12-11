@@ -147,7 +147,7 @@ router.beforeEach((to, from, next) => {
   }
 
   // 普通用户访问管理员页面 → 重定向到首页
-  const adminPaths = ['/operation-log', '/dict', '/config', '/user']
+  const adminPaths = ['/operation-log', '/dict', '/config', '/user', '/ai-query']
   if (adminPaths.includes(to.path) && userStore.isLoggedIn && !userStore.isAdmin) {
     NProgress.done()
     return next('/dashboard')

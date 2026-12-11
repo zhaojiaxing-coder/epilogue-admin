@@ -63,6 +63,15 @@ class DualCriteriaMatcherTest {
     }
 
     @Test
+    @DisplayName("陷阱对-过滤缺失：已完成订单数 vs 全部订单数 → 不命中")
+    void trapMissingPredicateNotHit() {
+        QuerySkeleton q = nlExtractor.extract("查已完成的订单数").skeleton();
+        QuerySkeleton cand = sqlExtractor.extract("SELECT COUNT(id) FROM biz_order");
+        assertFalse(matcher.isHit(0.95, q, cand),
+                "一方有状态过滤、一方没有，答案不同，不应命中");
+    }
+
+    @Test
     @DisplayName("同义对：查已完成订单数 vs 缓存同义 SQL → 命中")
     void synonymHit() {
         QuerySkeleton q = nlExtractor.extract("有多少已完成的订单").skeleton();

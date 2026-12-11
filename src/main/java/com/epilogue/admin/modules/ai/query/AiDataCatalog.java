@@ -25,10 +25,17 @@ public final class AiDataCatalog {
             "ai_metric_event"
     );
 
-    /** 全局敏感字段黑名单，避免 LLM 即使知道表名也读出凭证类字段。 */
+    /**
+     * 全局敏感字段黑名单，避免 LLM 即使知道表名也读出凭证类字段或他人内容。
+     * <p>config_value 可能存放密钥；ocr_text/description 是用户上传文档的正文与模型描述，
+     * 不应通过跨用户的 NL2SQL 聚合查询读取。</p>
+     */
     private static final Set<String> FORBIDDEN_COLUMNS = Set.of(
             "password",
-            "detail_json"
+            "detail_json",
+            "config_value",
+            "ocr_text",
+            "description"
     );
 
     private AiDataCatalog() {}
@@ -43,7 +50,7 @@ public final class AiDataCatalog {
 
     public static String schemaContext() {
         return """
-            你可以查询以下业务表。只能生成只读 SELECT SQL；不要查询未列出的表；不要使用 SELECT *；不要查询敏感字段 password、detail_json。
+            你可以查询以下业务表。只能生成只读 SELECT SQL；不要查询未列出的表；不要使用 SELECT *；不要查询敏感字段 password、detail_json、config_value、ocr_text、description。
 
             === table_data（业务数据表 / 项目经营数据）===
             列：id(BIGINT, 主键), name(VARCHAR, 项目名称), category(VARCHAR, 分类：科技/教育/金融/医疗),
@@ -115,7 +122,7 @@ public final class AiDataCatalog {
             === ai_file_analysis_history（AI 文件分析历史表）===
             列：id(BIGINT, 主键), user_id(BIGINT, 用户ID), file_name(VARCHAR, 文件名),
                 file_type(VARCHAR, MIME类型), file_size(BIGINT, 文件大小), file_hash(VARCHAR, SHA-256摘要),
-                ocr_text(MEDIUMTEXT, OCR文本), description(MEDIUMTEXT, 内容描述), summary(TEXT, 摘要),
+                ocr_text(MEDIUMTEXT, OCR文本，禁止查询), description(MEDIUMTEXT, 内容描述，禁止查询), summary(TEXT, 摘要),
                 duration_ms(BIGINT, 耗时毫秒), status(VARCHAR, SUCCESS/FAILURE), error_message(TEXT, 失败原因),
                 create_time(DATETIME)
             常见问题：文件分析成功率、文件类型分布、失败原因、重复文件分析。
