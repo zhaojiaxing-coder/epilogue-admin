@@ -2,6 +2,7 @@ package com.epilogue.admin.modules.content.controller;
 
 import com.epilogue.admin.common.security.TokenService;
 import com.epilogue.admin.modules.auth.model.User;
+import com.epilogue.admin.modules.content.dto.TableDataQuery;
 import com.epilogue.admin.modules.content.model.TableData;
 import com.epilogue.admin.modules.content.service.TableDataService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -65,7 +66,7 @@ class TableDataControllerTest {
                 new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(1, 10);
         page.setRecords(Arrays.asList(createTableData()));
         page.setTotal(1);
-        when(tableDataService.listPage(anyInt(), anyInt(), any(), any(), any())).thenReturn(page);
+        when(tableDataService.listPage(any(TableDataQuery.class))).thenReturn(page);
 
         mockMvc.perform(get("/api/table/list")
                         .header("Authorization", AUTH_HEADER)

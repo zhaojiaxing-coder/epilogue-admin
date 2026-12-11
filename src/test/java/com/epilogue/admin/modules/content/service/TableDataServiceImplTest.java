@@ -4,6 +4,7 @@ import com.epilogue.admin.modules.content.service.impl.TableDataServiceImpl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.epilogue.admin.modules.content.dto.TableDataQuery;
 import com.epilogue.admin.modules.content.mapper.TableDataMapper;
 import com.epilogue.admin.modules.content.model.TableData;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,7 +57,7 @@ class TableDataServiceImplTest {
         page.setTotal(1);
         when(tableDataMapper.selectPage(any(Page.class), any())).thenReturn(page);
 
-        IPage<TableData> result = tableDataService.listPage(1, 10, null, null, null);
+        IPage<TableData> result = tableDataService.listPage(new TableDataQuery());
 
         assertEquals(1, result.getTotal());
         assertEquals("测试数据", result.getRecords().get(0).getName());
@@ -71,7 +72,11 @@ class TableDataServiceImplTest {
         page.setTotal(1);
         when(tableDataMapper.selectPage(any(Page.class), any())).thenReturn(page);
 
-        IPage<TableData> result = tableDataService.listPage(1, 10, "测试", "A类", "已完成");
+        TableDataQuery query = new TableDataQuery();
+        query.setKeyword("测试");
+        query.setCategory("A类");
+        query.setStatus("已完成");
+        IPage<TableData> result = tableDataService.listPage(query);
 
         assertEquals(1, result.getTotal());
         verify(tableDataMapper).selectPage(any(Page.class), any());
