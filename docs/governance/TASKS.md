@@ -5,7 +5,7 @@
 - [x] 将通知连接、重连计时器与晚返回请求统一归 useSSE 所有。
 - [x] 实现前写断开/卸载/重连/旧回调的契约测试，不新增依赖。
 - [ ] 允许测试后运行 `npm --prefix frontend run test` 与 `npm --prefix frontend run build`，再做浏览器卸载/重连回归；本轮未运行。
-- [ ] Gitee Go 的现有前端步骤只执行 build，尚未运行 Vitest；经允许后接入测试门禁并验证失败能阻断。
+- [ ] GitHub Actions 的现有前端步骤只执行 build，尚未运行 Vitest；经允许后接入测试门禁并验证失败能阻断。
   本批只提供可执行守卫，不改流水线来间接触发用户禁止的测试。
 
 ## 后续候选与阻塞

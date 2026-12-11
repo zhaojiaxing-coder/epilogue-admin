@@ -55,3 +55,11 @@ logs/
 *.keystore
 application-local.yml
 application-secret.yml
+
+# 本地毕业论文材料，不纳入版本控制
+docs/开题报告.md
+docs/论文*.md
+docs/毕业设计论文方案.md
+docs/毕设选题-*.md
+docs/后端架构答辩备战.md
+docs/第4章算法设计与数据集深化.md
