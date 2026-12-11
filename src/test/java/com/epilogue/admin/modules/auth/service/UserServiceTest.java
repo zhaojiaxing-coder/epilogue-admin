@@ -8,6 +8,7 @@ import com.epilogue.admin.common.foundation.CommonPageQuery;
 import com.epilogue.admin.common.foundation.Messages;
 import com.epilogue.admin.common.foundation.TableDataInfo;
 import com.epilogue.admin.common.security.AuthenticationContextHolder;
+import com.epilogue.admin.common.security.TokenService;
 import com.epilogue.admin.modules.auth.dto.PasswordRequest;
 import com.epilogue.admin.modules.auth.dto.ProfileRequest;
 import com.epilogue.admin.modules.auth.dto.UserRequest;
@@ -43,6 +44,9 @@ class UserServiceTest {
 
     @Mock
     private BCryptPasswordEncoder passwordEncoder;
+
+    @Mock
+    private TokenService tokenService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -94,7 +98,7 @@ class UserServiceTest {
         request.setPhone("13800138001");
         request.setRole("普通用户");
 
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
+        when(userMapper.countByUsernameIncludingDeleted("newuser")).thenReturn(0L);
         when(passwordEncoder.encode("123456")).thenReturn("encoded-password");
         when(userMapper.insert(any(User.class))).thenReturn(1);
 
@@ -113,7 +117,7 @@ class UserServiceTest {
         request.setUsername("admin");
         request.setPassword("123456");
 
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(1L);
+        when(userMapper.countByUsernameIncludingDeleted("admin")).thenReturn(1L);
 
         // when & then
         Exception exception = assertThrows(Exception.class, () -> userService.add(request));
