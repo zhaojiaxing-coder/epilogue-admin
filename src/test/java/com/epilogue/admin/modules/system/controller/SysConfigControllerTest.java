@@ -1,5 +1,6 @@
 package com.epilogue.admin.modules.system.controller;
 
+import com.epilogue.admin.common.foundation.TableDataInfo;
 import com.epilogue.admin.common.security.TokenService;
 import com.epilogue.admin.modules.auth.model.User;
 import com.epilogue.admin.modules.system.model.Config;
@@ -60,14 +61,14 @@ class SysConfigControllerTest {
     @DisplayName("查询参数列表 - 成功")
     void list_success() throws Exception {
         mockAuth();
-        when(configService.listAll()).thenReturn(Collections.singletonList(
-                Config.create("站点名称", "site.name", "Epilogue", "Y")));
+        when(configService.listPage(any())).thenReturn(new TableDataInfo(1, Collections.singletonList(
+                Config.create("站点名称", "site.name", "Epilogue", "Y"))));
 
         mockMvc.perform(get("/api/system/config/list")
                         .header("Authorization", AUTH_HEADER))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
-                .andExpect(jsonPath("$.data[0].configKey").value("site.name"));
+                .andExpect(jsonPath("$.data.rows[0].configKey").value("site.name"));
     }
 
     @Test
